@@ -1,5 +1,8 @@
 package com.wardrumstudios.utils;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class WarBilling extends WarBase {
     public native void notifyChange(String str, int i);
     public native void changeConnection(boolean z);

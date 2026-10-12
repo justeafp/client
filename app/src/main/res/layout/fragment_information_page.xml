@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D0D12"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:padding="@dimen/_10sdp">
+
+    <!-- Left Panel: Brand, Socials & Welcome Banner -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="@dimen/_8sdp"
+        android:layout_weight="1"
+        android:background="#16161E"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/_12sdp">
+
+        <!-- Logo CCRP -->
+        <ImageView
+            android:id="@+id/logo"
+            android:layout_width="@dimen/_65sdp"
+            android:layout_height="@dimen/_65sdp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/alyn_sa_mp"
+            android:src="@drawable/samp_logo" />
+
+        <!-- Title & Subtitle -->
+        <TextView
+            android:id="@+id/appNameLine1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:fontFamily="@font/montserrat_bold"
+            android:text="CANDA CANDU"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_13ssp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/appNameLine2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/montserrat"
+            android:text="ROLEPLAY MOBILE"
+            android:textColor="@color/colorPrimary"
+            android:textSize="@dimen/_8ssp"
+            android:textStyle="bold" />
+
+        <!-- Quick Social Buttons (Discord & Website Only) -->
+        <LinearLayout
+            android:id="@+id/iconRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_12sdp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Discord Button -->
+            <LinearLayout
+                android:id="@+id/btn_discord"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_32sdp"
+                android:layout_marginEnd="@dimen/_4sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_server_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/_6sdp"
+                android:paddingEnd="@dimen/_6sdp">
+
+                <ImageView
+                    android:id="@+id/icon_discord"
+                    android:layout_width="@dimen/_16sdp"
+                    android:layout_height="@dimen/_16sdp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/discord"
+                    android:src="@drawable/ic_discord"
+                    app:tint="@color/colorPrimary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:text="DISCORD"
+                    android:textColor="#FFFFFF"
+                    android:textSize="@dimen/_8ssp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Website Button -->
+            <LinearLayout
+                android:id="@+id/btn_website"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/_32sdp"
+                android:layout_marginStart="@dimen/_4sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_server_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/_6sdp"
+                android:paddingEnd="@dimen/_6sdp">
+
+                <ImageView
+                    android:id="@+id/icon_website"
+                    android:layout_width="@dimen/_16sdp"
+                    android:layout_height="@dimen/_16sdp"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/website"
+                    android:src="@drawable/ic_website"
+                    app:tint="@color/colorPrimary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_6sdp"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:text="WEBSITE"
+                    android:textColor="#FFFFFF"
+                    android:textSize="@dimen/_8ssp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Welcome Tagline -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:fontFamily="@font/montserrat"
+            android:gravity="center"
+            android:text="Selamat datang di Canda Candu Roleplay!\nServer SA-MP Mobile Indonesia terbaik dengan performa lancar."
+            android:textColor="#9999AA"
+            android:textSize="@dimen/_7ssp" />
+
+    </LinearLayout>
+
+    <!-- Right Panel: Previews & Server Highlights -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.2"
+        android:background="#16161E"
+        android:orientation="vertical"
+        android:padding="@dimen/_12sdp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/montserrat_bold"
+            android:text="SERVER HIGHLIGHTS &amp; PREVIEWS"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_11ssp"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/_6sdp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:overScrollMode="never" />
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "714690716890",
-    "project_id": "gokyo-d27cd",
-    "storage_bucket": "gokyo-d27cd.firebasestorage.app"
+    "project_number": "123456789012",
+    "project_id": "alyn-samp-mobile",
+    "storage_bucket": "alyn-samp-mobile.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:714690716890:android:e8f9d6b1f9c434cfb3b1e3",
+        "mobilesdk_app_id": "1:123456789012:android:abcdef1234567890",
         "android_client_info": {
-          "package_name": "com.sampmobile.xyvern"
+          "package_name": "ren.candacandu.id"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyClHf6D3kSLjxQ4WO_XHeELKICjZ6AitDw"
+          "current_key": "AIzaSyDummyApiKeyForLauncherBuild12345"
         }
       ],
       "services": {

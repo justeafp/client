@@ -24,6 +24,8 @@ package com.nvidia.devtech;
 import android.app.Activity;
 import android.os.Environment;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.util.HashMap;
 
 /**
@@ -31,6 +33,8 @@ import java.util.HashMap;
  * Normally you would not use this code in Java, but rather use the NvUtil* functions
  * in your native code by including <nv_util/nv_util.h>  
  */
+
+@Obfuscate
 public class NvUtil
 {
 	private HashMap<String, String> appLocalValues;

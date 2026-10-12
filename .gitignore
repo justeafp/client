@@ -1,6 +1,5 @@
 *.iml
 .gradle
-.idea
 /local.properties
 /.idea/caches
 /.idea/libraries
@@ -14,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+*.idb
+*.zip
+*.tar.gz
+*.apk
+app/build/
+**/build/
+node_modules/
+discord-bot/node_modules/

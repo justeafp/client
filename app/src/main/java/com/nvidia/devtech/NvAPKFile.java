@@ -1,7 +1,10 @@
 package com.nvidia.devtech;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.io.InputStream;
 
+@Obfuscate
 public class NvAPKFile
 {
     /** The actual data bytes. */

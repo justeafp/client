@@ -6,10 +6,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 
+import com.joom.paranoid.Obfuscate;
 import com.nvidia.devtech.NvUtil;
 
 import java.io.File;
 
+@Obfuscate
 public class WarMedia extends WarGamepad
 {
     private String baseDirectory;
@@ -44,7 +46,7 @@ public class WarMedia extends WarGamepad
     }
     public void ShowKeyboard(int i)
     {
-        System.out.println("**** ShowKeyboard");
+        System.out.println("**** showKeyboard");
     }
 
     public boolean IsKeyboardShown()

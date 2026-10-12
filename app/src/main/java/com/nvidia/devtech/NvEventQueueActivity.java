@@ -1,6 +1,6 @@
 //----------------------------------------------------------------------------------
 // File:            libs\src\com\nvidia\devtech\NvEventQueueActivity.java
-// Samples Version: Android NVIDIA samples 2 
+// Samples Version: Android NVIDIA samples 2
 // Email:           tegradev@nvidia.com
 // Forum:           http://developer.nvidia.com/tegra/forums/tegra-forums/android-development
 //
@@ -23,10 +23,9 @@ package com.nvidia.devtech;
 
 
 import android.annotation.SuppressLint;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
+import android.content.res.AssetManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -48,17 +47,14 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.WindowManager;
-import android.widget.FrameLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.joom.paranoid.Obfuscate;
-import com.sampmobile.xyvern.R;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 
 import javax.microedition.khronos.egl.EGL10;
 import javax.microedition.khronos.egl.EGLConfig;
@@ -69,19 +65,19 @@ import javax.microedition.khronos.opengles.GL10;
 import javax.microedition.khronos.opengles.GL11;
 
 /**
-A base class used to provide a native-code event-loop interface to an
-application.  This class is designed to be subclassed by the application
-with very little need to extend the Java.  Paired with its native static-link
-library, libnv_event.a, this package makes it possible for native applciations
-to avoid any direct use of Java code.  In addition, input and other events are
-automatically queued and provided to the application in native code via a
-classic event queue-like API.  EGL functionality such as bind/unbind and swap
-are also made available to the native code for ease of application porting.
-Please see the external SDK documentation for an introduction to the use of
-this class and its paired native library.
-*/
+ * A base class used to provide a native-code event-loop interface to an
+ * application.  This class is designed to be subclassed by the application
+ * with very little need to extend the Java.  Paired with its native static-link
+ * library, libnv_event.a, this package makes it possible for native applciations
+ * to avoid any direct use of Java code.  In addition, input and other events are
+ * automatically queued and provided to the application in native code via a
+ * classic event queue-like API.  EGL functionality such as bind/unbind and swap
+ * are also made available to the native code for ease of application porting.
+ * Please see the external SDK documentation for an introduction to the use of
+ * this class and its paired native library.
+ */
 @Obfuscate
-public abstract class NvEventQueueActivity extends AppCompatActivity implements SensorEventListener, View.OnTouchListener {
+public abstract class NvEventQueueActivity extends AppCompatActivity implements SensorEventListener {
 
     protected Handler handler = null;
 
@@ -89,16 +85,13 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
 
     protected boolean paused = false;
 
-	protected boolean supportPauseResume = true;
+    protected boolean supportPauseResume = true;
 
     //accelerometer related
-  //  protected boolean wantsAccelerometer = false;
- //   protected SensorManager mSensorManager = null;
-    protected ClipboardManager mClipboardManager = null;
+    //  protected boolean wantsAccelerometer = false;
+    //   protected SensorManager mSensorManager = null;
     protected int mSensorDelay = SensorManager.SENSOR_DELAY_GAME; //other options: SensorManager.SENSOR_DELAY_FASTEST, SensorManager.SENSOR_DELAY_NORMAL and SensorManager.SENSOR_DELAY_UI
-	protected Display display = null;
-
-	FrameLayout mAndroidUI = null;
+    protected Display display = null;
 
     private static final int EGL_RENDERABLE_TYPE = 0x3040;
     private static final int EGL_OPENGL_ES2_BIT = 0x0004;
@@ -113,7 +106,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     protected EGLContext eglContext = null;
     protected EGLConfig eglConfig = null;
 
-	protected SurfaceHolder cachedSurfaceHolder = null;
+    protected SurfaceHolder cachedSurfaceHolder = null;
     private int surfaceWidth = 0;
     private int surfaceHeight = 0;
     protected boolean ResumeEventDone = false;
@@ -127,27 +120,21 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     //private boolean GameIsFocused = false;
     private boolean viewIsActive = false;
 
-    private SurfaceView mSurfaceView = null;
-
     //private HeightProvider mHeightProvider = null;
 
     /* *
      * Helper function to select fixed window size.
-     * */ 
-    public void setFixedSize(int fw, int fh)
-    {
-    	fixedWidth = fw;
-    	fixedHeight = fh;
+     * */
+    public void setFixedSize(int fw, int fh) {
+        fixedWidth = fw;
+        fixedHeight = fh;
     }
 
-    private int mUseFullscreen = 1;
+    private int mUseFullscreen = 0;
 
-    private void processCutout()
-    {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
-        {
-            if(mUseFullscreen == 1)
-            {
+    private void processCutout() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (mUseFullscreen == 1) {
                 getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             }
         }
@@ -161,7 +148,6 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         // Enables regular immersive mode.
         // For "lean back" mode, remove SYSTEM_UI_FLAG_IMMERSIVE.
         // Or for "sticky immersive," replace it with SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-
 
 
         View decorView = getWindow().getDecorView();
@@ -179,51 +165,63 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     }
 
     @Override
-    public boolean onTouch(View view, MotionEvent event) {
-        int x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0;
-        // marshal up the data.
-        int numEvents = event.getPointerCount();
-        for (int i = 0; i < numEvents; i++) {
-            // only use pointers 0 and 1, 2, 3
-            int pointerId = event.getPointerId(i);
-            if (pointerId == 0) {
-                x1 = (int) event.getX(i);
-                y1 = (int) event.getY(i);
-            } else if (pointerId == 1) {
-                x2 = (int) event.getX(i);
-                y2 = (int) event.getY(i);
-            } else if (pointerId == 2) {
-                x3 = (int) event.getX(i);
-                y3 = (int) event.getY(i);
+    public boolean onTouchEvent(MotionEvent event) {
+        boolean ret = super.onTouchEvent(event);
+        if (!ret) {
+            int count = 0;
+            int x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+            // marshal up the data.
+            int numEvents = event.getPointerCount();
+            for (int i = 0; i < numEvents; i++) {
+                // only use pointers 0 and 1...
+                int index = event.getPointerId(i);
+                if (index < 2) {
+                    if (count == 0) {
+                        x1 = (int) event.getX(i);
+                        y1 = (int) event.getY(i);
+                        count++;
+                    } else if (count == 1) {
+                        x2 = (int) event.getX(i);
+                        y2 = (int) event.getY(i);
+                        count++;
+                    }
+                }
+            }
+            try {
+                ret = multiTouchEvent(event.getAction(), count, x1, y1, x2, y2, event);
+            } catch (UnsatisfiedLinkError e) {
+                ret = false;
             }
         }
+        return ret;
 
-        int pointerId = event.getPointerId(event.getActionIndex());
-        int action = event.getActionMasked();
-        customMultiTouchEvent(action, pointerId, x1, y1, x2, y2, x3, y3);
-        return true;
     }
-
-    public native void togglePlayer(int toggle);
 
     /**
      * Helper class used to pass raw data around.
      */
-    public class RawData
-    {
-        /** The actual data bytes. */
+    public class RawData {
+        /**
+         * The actual data bytes.
+         */
         public byte[] data;
-        /** The length of the data. */
+        /**
+         * The length of the data.
+         */
         public int length;
     }
+
     /**
      * Helper class used to pass a raw texture around.
      */
-    public class RawTexture extends RawData
-    {
-        /** The width of the texture. */
+    public class RawTexture extends RawData {
+        /**
+         * The width of the texture.
+         */
         public int width;
-        /** The height of the texture. */
+        /**
+         * The height of the texture.
+         */
         public int height;
     }
 
@@ -235,43 +233,34 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
      * or not be part of the .APK at all during the development phase of the
      * application, decreasing the size needed to be transmitted to the device
      * between changes to the code.
-     * 
+     *
      * @param filename The file to load.
      * @return The RawData object representing the file's fully loaded data,
-     * or null if loading failed. 
+     * or null if loading failed.
      */
-    public RawData loadFile(String filename)
-    {
+    public RawData loadFile(String filename) {
         InputStream is = null;
         RawData ret = new RawData();
         try {
-            try
-            {
+            try {
                 is = new FileInputStream("/data/" + filename);
-            }
-            catch (Exception e)
-            {
-                try
-                {
-                    is = getAssets().open(filename); 
-                }
-                catch (Exception e2)
-                {
+            } catch (Exception e) {
+                try {
+                    is = getAssets().open(filename);
+                } catch (Exception e2) {
                 }
             }
             int size = is.available();
             ret.length = size;
             ret.data = new byte[size];
             is.read(ret.data);
-        }
-        catch (IOException ioe)
-        {
-        }
-        finally
-        {
-            if (is != null)
-            {
-                try { is.close(); } catch (Exception e) {}
+        } catch (IOException ioe) {
+        } finally {
+            if (is != null) {
+                try {
+                    is.close();
+                } catch (Exception e) {
+                }
             }
         }
         return ret;
@@ -285,151 +274,159 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
      * or not be part of the .APK at all during the development phase of the
      * application, decreasing the size needed to be transmitted to the device
      * between changes to the code.
-     * 
+     * <p>
      * The texture data will be flipped and bit-twiddled to fit being loaded directly
      * into OpenGL ES via the glTexImage2D call.
-     * 
+     *
      * @param filename The file to load.
      * @return The RawTexture object representing the texture's fully loaded data,
-     * or null if loading failed. 
+     * or null if loading failed.
      */
-    public RawTexture loadTexture(String filename)
-    {
+    public RawTexture loadTexture(String filename) {
         RawTexture ret = new RawTexture();
         try {
             InputStream is = null;
-            try
-            {
+            try {
                 is = new FileInputStream("/data/" + filename);
-            }
-            catch (Exception e)
-            {
-                try
-                {
-                    is = getAssets().open(filename); 
-                }
-                catch (Exception e2)
-                {
+            } catch (Exception e) {
+                try {
+                    is = getAssets().open(filename);
+                } catch (Exception e2) {
                 }
             }
-            
+
             Bitmap bmp = BitmapFactory.decodeStream(is);
             ret.width = bmp.getWidth();
             ret.height = bmp.getHeight();
             int[] pixels = new int[bmp.getWidth() * bmp.getHeight()];
             bmp.getPixels(pixels, 0, bmp.getWidth(), 0, 0, bmp.getWidth(), bmp.getHeight());
-    
+
             // Flip texture
             int[] tmp = new int[bmp.getWidth()];
-            final int w = bmp.getWidth(); 
+            final int w = bmp.getWidth();
             final int h = bmp.getHeight();
-            for (int i = 0; i < h>>1; i++)
-            {
-                System.arraycopy(pixels, i*w, tmp, 0, w);
-                System.arraycopy(pixels, (h-1-i)*w, pixels, i*w, w);
-                System.arraycopy(tmp, 0, pixels, (h-1-i)*w, w);
+            for (int i = 0; i < h >> 1; i++) {
+                System.arraycopy(pixels, i * w, tmp, 0, w);
+                System.arraycopy(pixels, (h - 1 - i) * w, pixels, i * w, w);
+                System.arraycopy(tmp, 0, pixels, (h - 1 - i) * w, w);
             }
-    
+
             // Convert from ARGB -> RGBA and put into the byte array
             ret.length = pixels.length * 4;
             ret.data = new byte[ret.length];
             int pos = 0;
             int bpos = 0;
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++, pos++)
-                {
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++, pos++) {
                     int p = pixels[pos];
-                    ret.data[bpos++] = (byte) ((p>>16)&0xff);
-                    ret.data[bpos++] = (byte) ((p>> 8)&0xff);
-                    ret.data[bpos++] = (byte) ((p>> 0)&0xff);
-                    ret.data[bpos++] = (byte) ((p>>24)&0xff);
+                    ret.data[bpos++] = (byte) ((p >> 16) & 0xff);
+                    ret.data[bpos++] = (byte) ((p >> 8) & 0xff);
+                    ret.data[bpos++] = (byte) ((p >> 0) & 0xff);
+                    ret.data[bpos++] = (byte) ((p >> 24) & 0xff);
                 }
             }
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return ret;
     }
-    
+
     /**
      * Function called when app requests accelerometer events.
      * Applications need/should NOT overide this function - it will provide
      * accelerometer events into the event queue that is accessible
      * via the calls in nv_event.h
-     * 
+     *
      * @param values0: values[0] passed to onSensorChanged(). For accelerometer: Acceleration minus Gx on the x-axis.
      * @param values1: values[1] passed to onSensorChanged(). For accelerometer: Acceleration minus Gy on the y-axis.
      * @param values2: values[2] passed to onSensorChanged(). For accelerometer: Acceleration minus Gz on the z-axis.
      * @return True if the event was handled.
      */
     public native boolean accelerometerEvent(float values0, float values1, float values2);
-    
+
     /**
      * The following indented function implementations are defined in libnvevent.a
      * The application does not and should not overide this; nv_event handles this internally
      * And remaps as needed into the native calls exposed by nv_event.h
      */
-		public native void cleanup();
-		public native boolean init(boolean z);
-		public native void setWindowSize(int w, int h);
-		public native void quitAndWait();
-		public native void postCleanup();
+    public native void cleanup();
 
-        public native void imeClosed();
+    public native boolean init(boolean z);
 
-        public native void lowMemoryEvent(); // TODO: implement this
-        public native boolean processTouchpadAsPointer(ViewParent viewParent, boolean z);
-        public native void notifyChange(String str, int i);
-        public native void changeConnection(boolean z);
+    public native void setWindowSize(int w, int h);
 
-		public native void pauseEvent();
-		public native void resumeEvent();
-		public native boolean touchEvent(int action, int x, int y, MotionEvent event);
-		public native boolean multiTouchEvent(int action, int count, 
-			int x0, int y0, int x1, int y1, MotionEvent event);
-		public native boolean keyEvent(int action, int keycode, int unicodeChar, int metaState, KeyEvent event);
+    public native void quitAndWait();
+
+    public native void postCleanup();
+
+    public native void imeClosed();
+
+    public native void lowMemoryEvent(); // TODO: implement this
+
+    public native boolean processTouchpadAsPointer(ViewParent viewParent, boolean z);
+
+    public native void notifyChange(String str, int i);
+
+    public native void changeConnection(boolean z);
+
+    public native void pauseEvent();
+
+    public native void resumeEvent();
+
+    public native boolean touchEvent(int action, int x, int y, MotionEvent event);
+
+    public native boolean multiTouchEvent(int action, int count,
+                                          int x0, int y0, int x1, int y1, MotionEvent event);
+
+    public native boolean keyEvent(int action, int keycode, int unicodeChar, int metaState, KeyEvent event);
 
     public native boolean multiTouchEvent4(int i, int i2, int i3, int i4, int i5, int i6, int i7, int i8, int i9, int i10, MotionEvent motionEvent);
 
-    public native boolean customMultiTouchEvent(int action, int count, int x1, int y1, int x2, int y2,
-                                                int x3, int y3);
-	/**
-	 * END indented block, see in comment at top of block
-	 */
+    /**
+     * END indented block, see in comment at top of block
+     */
 
     /**
      * Declaration for function defined in nv_time/nv_time.cpp
      * It initializes and returns time through Nvidia's egl extension for time.
      * It is useful while debugging the demo using PerfHUD.
-     * 
+     *
      * @see: nv_time/nv_time.cpp for implementation details.
      */
     public native void nvAcquireTimeExtension();
+
     public native long nvGetSystemTime();
+
+    public native void jniNvAPKInit(Object obj);
 
     @SuppressLint("SuspiciousIndentation")
     @Override
-    public void onCreate(Bundle savedInstanceState)
-    {
+    public void onCreate(Bundle savedInstanceState) {
         System.out.println("**** onCreate");
         super.onCreate(savedInstanceState);
 
-		if(supportPauseResume)
-		{
-		    System.out.println("Calling init(false)");
-            init(false);
+        if (supportPauseResume) {
+            System.out.println("Calling init(false)");
+            try {
+                init(false);
+            } catch (UnsatisfiedLinkError e) {
+                System.out.println("init(false) failed");
+            }
         }
         handler = new Handler();
 
-        mClipboardManager = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-
         NvUtil.getInstance().setActivity(this);
         NvAPKFileHelper.getInstance().setContext(this);
+        new NvAPKFile().is = null;
 
-        display = ((WindowManager)this.getSystemService(WINDOW_SERVICE)).getDefaultDisplay();
+        try {
+            AssetManager assetMgr = getAssets();
+            jniNvAPKInit(assetMgr);
+        } catch (UnsatisfiedLinkError e) {
+            /* ~ */
+        }
+
+        display = ((WindowManager) this.getSystemService(WINDOW_SERVICE)).getDefaultDisplay();
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
@@ -479,7 +476,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         this.paused = false;
 
         super.onResume();
-       // this.inputPaused = false;
+        // this.inputPaused = false;
     }
 
     /**
@@ -491,7 +488,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     public void onRestart() {
         super.onRestart();
     }
-    
+
     /**
      * Implementation function: defined in libnvevent.a
      * The application does not and should not overide this; nv_event handles this internally
@@ -500,13 +497,13 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     public void onPause() {
         super.onPause();
     }
-    
+
     /**
      * Implementation function: defined in libnvevent.a
      * The application does not and should not overide this; nv_event handles this internally
      * And remaps as needed into the native calls exposed by nv_event.h
      */
-	@Override
+    @Override
     public void onStop() {
 
         super.onStop();
@@ -516,11 +513,11 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
      * Implementation function: defined in libnvevent.a
      * The application should *probably* not overide this; nv_event handles this internally
      * And remaps as needed into the native calls exposed by nv_event.h
-	 *
-	 * NOTE: An application may need to override this if the app has an
-	 *       in-process instance of the Service class and the native side wants to
-	 *       keep running. The app would want to execute the content of the
-	 *       if(supportPauseResume) clause when it is time to exit.
+     * <p>
+     * NOTE: An application may need to override this if the app has an
+     * in-process instance of the Service class and the native side wants to
+     * keep running. The app would want to execute the content of the
+     * if(supportPauseResume) clause when it is time to exit.
      */
     @Override
     public void onDestroy() {
@@ -547,17 +544,17 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         }
     }
 
-	public void onAccuracyChanged(Sensor sensor, int accuracy) {
-		// Auto-generated method stub
-	}
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        // Auto-generated method stub
+    }
 
     /**
      * Implementation function: defined in libnvevent.a
      * The application does not and should not overide this; nv_event handles this internally
      * And remaps as needed into the native calls exposed by nv_event.h
      */
-	public void onSensorChanged(SensorEvent event) {
-		// Auto-generated method stub
+    public void onSensorChanged(SensorEvent event) {
+        // Auto-generated method stub
 //		if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER)
 //        {
 //            float roll = 0.0f;
@@ -582,17 +579,6 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
 //            }
 //            accelerometerEvent(roll, pitch, event.values[2]);
 //        }
-	}
-    
-    /**
-     * Implementation function: defined in libnvevent.a
-     * The application does not and should not overide this; nv_event handles this internally
-     * And remaps as needed into the native calls exposed by nv_event.h
-     */
-    @Override
-    public boolean onTouchEvent(MotionEvent event)
-    {
-        return super.onTouchEvent(event);
     }
 
     /**
@@ -601,8 +587,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
      * And remaps as needed into the native calls exposed by nv_event.h
      */
     @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event)
-    {
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
         boolean ret = false;
 
         if (keyCode == 24 || keyCode == 25) {
@@ -619,27 +604,23 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         }
         return ret;
     }
- 
+
     /**
      * Implementation function: defined in libnvevent.a
      * The application does not and should not overide this; nv_event handles this internally
      * And remaps as needed into the native calls exposed by nv_event.h
      */
     @Override
-    public boolean onKeyUp(int keyCode, KeyEvent event)
-    {
-        if (keyCode == 115 && Build.VERSION.SDK_INT >= 11)
-        {
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (keyCode == 115 && Build.VERSION.SDK_INT >= 11) {
             boolean capsLockOn = event.isCapsLockOn();
             keyEvent(capsLockOn ? 3 : 4, 115, 0, 0, event);
         }
-        if (keyCode == 89 || keyCode == 85 || keyCode == 90)
-        {
+        if (keyCode == 89 || keyCode == 85 || keyCode == 90) {
             return false;
         }
         boolean onKeyUp = super.onKeyUp(keyCode, event);
-        if (onKeyUp)
-        {
+        if (onKeyUp) {
             return onKeyUp;
         }
         return keyEvent(event.getAction(), keyCode, event.getUnicodeChar(), event.getMetaState(), event);
@@ -688,31 +669,50 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         System.out.println("initEGLAndGLES2 failed, core EGL init failure");
         return false;
     }
-		
+
     /**
      * Implementation function: defined in libnvevent.a
      * The application does not and should not overide this; nv_event handles this internally
      * And remaps as needed into the native calls exposed by nv_event.h
      */
 
-    public SurfaceView GetSurfaceView()
-    {
-        return mSurfaceView;
+    protected static class gSurfaceView extends SurfaceView {
+        NvEventQueueActivity myActivity = null;
+
+        public gSurfaceView(Context context) {
+            super(context);
+        }
+
+        public boolean onKeyPreIme(int keyCode, KeyEvent event) {
+            if (event.getAction() == 0 && keyCode == 4) {
+                myActivity.imeClosed();
+            }
+
+            return false;
+        }
     }
 
-    protected boolean systemInit()
-    {
-        final NvEventQueueActivity act = this;
+    protected SurfaceView view;
 
-		System.out.println("ln systemInit");
+    public View GetMainView() {
+        return view;
+    }
 
-        setContentView(R.layout.main_render_screen);
+    protected boolean systemInit() {
+        System.out.println("ln systemInit");
 
-        SurfaceView view = findViewById(R.id.main_sv);
-        getWindow().setSustainedPerformanceMode(true);
-        mSurfaceView = view;
+        view = new gSurfaceView(this);
+        ((gSurfaceView) view).myActivity = this;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            getWindow().setSustainedPerformanceMode(true);
+        }
 
-        mAndroidUI = findViewById(R.id.ui_layout);
+        if (view.getParent() != null) {
+            System.out.println("view.getParent() != null");
+            setContentView((View) view.getParent());
+        } else {
+            setContentView(view);
+        }
 
         SurfaceHolder holder = view.getHolder();
         holder.setType(2);
@@ -721,28 +721,22 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         view.setFocusable(true);
         view.setFocusableInTouchMode(true);
 
-        mSurfaceView.setOnTouchListener(this);
-
         DoResumeEvent();
 
-        holder.addCallback(new Callback()
-        {
+        holder.addCallback(new Callback() {
             // @Override
-            public void surfaceCreated(SurfaceHolder holder)
-            {
+            public void surfaceCreated(SurfaceHolder holder) {
                 System.out.println("systemInit.surfaceCreated");
                 boolean firstRun = NvEventQueueActivity.this.cachedSurfaceHolder == null;
                 cachedSurfaceHolder = holder;
 
-                if (fixedWidth!=0 && fixedHeight!=0)
-                {
+                if (fixedWidth != 0 && fixedHeight != 0) {
                     System.out.println("Setting fixed window size");
                     holder.setFixedSize(fixedWidth, fixedHeight);
                 }
 
                 ranInit = true;
-                if(!supportPauseResume && !init(true))
-                {
+                if (!supportPauseResume && !init(true)) {
                     handler.post(new Runnable() {
                         public void run() {
                             Log.d("TAG", "ERR handler.post gl");
@@ -750,8 +744,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
                     });
                 }
 
-                if(!firstRun && ResumeEventDone)
-                {
+                if (!firstRun && ResumeEventDone) {
                     System.out.println("entering resumeEvent");
                     resumeEvent();
                     paused = false;
@@ -767,8 +760,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
              */
             // @Override
             public void surfaceChanged(SurfaceHolder holder, int format,
-                                       int width, int height)
-            {
+                                       int width, int height) {
                 System.out.println("Surface changed: " + width + ", " + height);
                 surfaceWidth = width;
                 surfaceHeight = height;
@@ -781,8 +773,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
              * And remaps as needed into the native calls exposed by nv_event.h
              */
             // @Override
-            public void surfaceDestroyed(SurfaceHolder holder)
-            {
+            public void surfaceDestroyed(SurfaceHolder holder) {
                 System.out.println("systemInit.surfaceDestroyed");
                 viewIsActive = false;
                 pauseEvent();
@@ -794,41 +785,55 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     }
 
     public void DoResumeEvent() {
-        new Thread(new Runnable() {
-            public void run() {
-                while (NvEventQueueActivity.this.cachedSurfaceHolder == null) {
-                    NvEventQueueActivity.this.mSleep(1000);
-                }
-                Log.d("TAG", "Call from DoResumeEvent");
-                NvEventQueueActivity.this.resumeEvent();
-                Log.d("TAG","DoResumeEvent done");
-                ResumeEventDone = true;
+        new Thread(() -> {
+            while (NvEventQueueActivity.this.cachedSurfaceHolder == null) {
+                NvEventQueueActivity.this.mSleep(1000);
             }
+            Log.d("TAG", "Call from DoResumeEvent");
+            NvEventQueueActivity.this.resumeEvent();
+            Log.d("TAG", "DoResumeEvent done");
+            ResumeEventDone = true;
         }).start();
     }
 
-    /** The number of bits requested for the red component */
-    protected int redSize     = 5;
-    /** The number of bits requested for the green component */
-    protected int greenSize   = 6;
-    /** The number of bits requested for the blue component */
-    protected int blueSize    = 5;
-    /** The number of bits requested for the alpha component */
-    protected int alphaSize   = 0;
-    /** The number of bits requested for the stencil component */
+    /**
+     * The number of bits requested for the red component
+     */
+    protected int redSize = 5;
+    /**
+     * The number of bits requested for the green component
+     */
+    protected int greenSize = 6;
+    /**
+     * The number of bits requested for the blue component
+     */
+    protected int blueSize = 5;
+    /**
+     * The number of bits requested for the alpha component
+     */
+    protected int alphaSize = 0;
+    /**
+     * The number of bits requested for the stencil component
+     */
     protected int stencilSize = 0;
-    /** The number of bits requested for the depth component */
-    protected int depthSize   = 16;
+    /**
+     * The number of bits requested for the depth component
+     */
+    protected int depthSize = 16;
 
-    /** Attributes used when selecting the EGLConfig */
+    /**
+     * Attributes used when selecting the EGLConfig
+     */
     protected int[] configAttrs = null;
-    /** Attributes used when creating the context */
+    /**
+     * Attributes used when creating the context
+     */
     protected int[] contextAttrs = null;
 
     /**
      * Called to initialize EGL. This function should not be called by the inheriting
      * activity, but can be overridden if needed.
-     * 
+     *
      * @return True if successful
      */
     public boolean initEGL(int esVersion, int depthBits) {
@@ -958,28 +963,21 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         return true;
     }
 
-    /**
-     * Called to create the EGLSurface to be used for rendering. This function should not be called by the inheriting
-     * activity, but can be overridden if needed.
-     * 
-     * @param surface The SurfaceHolder that holds the surface that we are going to render to.
-     * @return True if successful
-     */
     public boolean createEGLSurface(SurfaceHolder surfaceHolder) {
         this.eglSurface = this.egl.eglCreateWindowSurface(this.eglDisplay, this.eglConfig, surfaceHolder, (int[]) null);
-        Log.d("dfs","eglCreateWindowSurface err: " + this.egl.eglGetError());
+        Log.d("dfs", "eglCreateWindowSurface err: " + this.egl.eglGetError());
         int[] iArr = new int[1];
         this.egl.eglQuerySurface(this.eglDisplay, this.eglSurface, 12375, iArr);
         this.surfaceWidth = iArr[0];
         this.egl.eglQuerySurface(this.eglDisplay, this.eglSurface, 12374, iArr);
         this.surfaceHeight = iArr[0];
-        Log.d("dfs","checking glVendor == null?");
+        Log.d("dfs", "checking glVendor == null?");
         if (this.glVendor == null) {
-            Log.d("dfs","Making current and back");
+            Log.d("dfs", "Making current and back");
             makeCurrent();
             unMakeCurrent();
         }
-        Log.d("dfs","Done create EGL surface");
+        Log.d("dfs", "Done create EGL surface");
         return true;
     }
 
@@ -987,8 +985,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
      * Destroys the EGLSurface used for rendering. This function should not be called by the inheriting
      * activity, but can be overridden if needed.
      */
-    protected void destroyEGLSurface()
-    {
+    protected void destroyEGLSurface() {
         System.out.println("*** destroyEGLSurface");
         if (eglDisplay != null && eglSurface != null)
             egl.eglMakeCurrent(eglDisplay, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_CONTEXT);
@@ -1001,9 +998,8 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
      * Called to clean up egl. This function should not be called by the inheriting
      * activity, but can be overridden if needed.
      */
-    protected void cleanupEGL()
-    {
-		System.out.println("cleanupEGL");
+    protected void cleanupEGL() {
+        System.out.println("cleanupEGL");
         destroyEGLSurface();
         if (eglDisplay != null)
             egl.eglMakeCurrent(eglDisplay, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_CONTEXT);
@@ -1016,75 +1012,66 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         eglContext = null;
         eglSurface = null;
 
-		ranInit = false;
-		eglConfig = null;
+        ranInit = false;
+        eglConfig = null;
 
-		cachedSurfaceHolder = null;
-		surfaceWidth = 0;
-		surfaceHeight = 0;
+        cachedSurfaceHolder = null;
+        surfaceWidth = 0;
+        surfaceHeight = 0;
     }
 
     /**
-     * Implementation function: 
+     * Implementation function:
      * The application does not and should not overide or call this directly
      * Instead, the application should call NVEventEGLSwapBuffers(),
      * which is declared in nv_event.h
      */
 
-    public boolean swapBuffers()
-    {
-		//long stopTime;
-		//long startTime = nvGetSystemTime();
+    public boolean swapBuffers() {
+        //long stopTime;
+        //long startTime = nvGetSystemTime();
 
         if (SwapBufferSkip > 0) {
             SwapBufferSkip--;
             System.out.println("swapBuffer wait");
             return true;
         }
-        if (eglSurface == null)
-        {
-	        System.out.println("eglSurface is NULL");
-	        return false;
-	    }
-        else if (!egl.eglSwapBuffers(eglDisplay, eglSurface))
-        {
-	        System.out.println("eglSwapBufferrr: " + egl.eglGetError());
-	        return false;
-	    }
-		//stopTime = nvGetSystemTime();
-		//String s = String.format("%d ms in eglSwapBuffers", (int)(stopTime - startTime));
-		//Log.v("EventAccelerometer", s);
-	    
-	    return true;
-    }    
+        if (eglSurface == null) {
+            System.out.println("eglSurface is NULL");
+            return false;
+        } else if (!egl.eglSwapBuffers(eglDisplay, eglSurface)) {
+            System.out.println("eglSwapBufferrr: " + egl.eglGetError());
+            return false;
+        }
+        //stopTime = nvGetSystemTime();
+        //String s = String.format("%d ms in eglSwapBuffers", (int)(stopTime - startTime));
+        //Log.v("EventAccelerometer", s);
 
-	public boolean getSupportPauseResume()
-	{
-		return supportPauseResume;
-	}
-    
-    public int getSurfaceWidth()
-    {
-    	return surfaceWidth;        
+        return true;
     }
-    
-    public int getSurfaceHeight()
-    {
-    	return surfaceHeight;           
+
+    public boolean getSupportPauseResume() {
+        return supportPauseResume;
     }
-   
+
+    public int getSurfaceWidth() {
+        return surfaceWidth;
+    }
+
+    public int getSurfaceHeight() {
+        return surfaceHeight;
+    }
+
     /**
-     * Implementation function: 
+     * Implementation function:
      * The application does not and should not overide or call this directly
      * Instead, the application should call NVEventEGLMakeCurrent(),
      * which is declared in nv_event.h
      */
 
-    public void GetGLExtensions()
-    {
-        if (!HasGLExtensions && gl != null && this.cachedSurfaceHolder != null)
-        {
-           // gl.glEnable(GL10.GL_CULL_FACE); // ? сглаживание
+    public void GetGLExtensions() {
+        if (!HasGLExtensions && gl != null && this.cachedSurfaceHolder != null) {
+            // gl.glEnable(GL10.GL_CULL_FACE); // ? сглаживание
             glVendor = gl.glGetString(GL10.GL_VENDOR);
             glExtensions = gl.glGetString(GL10.GL_EXTENSIONS);
             glRenderer = gl.glGetString(GL10.GL_RENDERER);
@@ -1093,60 +1080,49 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
             System.out.println("Extensions " + glExtensions);
             System.out.println("Renderer: " + glRenderer);
             System.out.println("GIVersion: " + glVersion);
-            if (this.glVendor != null)
-            {
+            if (this.glVendor != null) {
                 this.HasGLExtensions = true;
             }
         }
     }
 
-    public boolean makeCurrent()
-    {
-        if (eglContext == null)
-		{
-	        System.out.println("eglContext is NULL");
-	        return false;
-	    }
-        else if (eglSurface == null)
-        {
-	        System.out.println("eglSurface is NULL");
-	        return false;
-	    }
-        else if (!egl.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext))
-        {
-            if (!egl.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext))
-            {
+    public boolean makeCurrent() {
+        if (eglContext == null) {
+            System.out.println("eglContext is NULL");
+            return false;
+        } else if (eglSurface == null) {
+            System.out.println("eglSurface is NULL");
+            return false;
+        } else if (!egl.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)) {
+            if (!egl.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)) {
                 System.out.println("eglMakeCurrent err: " + egl.eglGetError());
                 return false;
             }
         }
-	    
+
         // This must be called after we have bound an EGL context
         //nvAcquireTimeExtension();
         GetGLExtensions();
-	    return true;
+        return true;
     }
 
-	public int getOrientation()
-	{
+    public int getOrientation() {
         return display.getOrientation();
-	}
+    }
 
     /**
-     * Implementation function: 
+     * Implementation function:
      * The application does not and should not overide or call this directly
      * Instead, the application should call NVEventEGLUnmakeCurrent(),
      * which is declared in nv_event.h
      */
-    public boolean unMakeCurrent()
-    {
-        if (!egl.eglMakeCurrent(eglDisplay, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_CONTEXT))
-		{
-	        System.out.println("egl(Un)MakeCurrent err: " + egl.eglGetError());
-	        return false;
-	    }
-	    
-	    return true;
+    public boolean unMakeCurrent() {
+        if (!egl.eglMakeCurrent(eglDisplay, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_CONTEXT)) {
+            System.out.println("egl(Un)MakeCurrent err: " + egl.eglGetError());
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -1155,53 +1131,16 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
      * in their simplest form do not need to call any of the parent class' functions. This to make
      * it easier for pure C/C++ application so that these do not need to call java functions from C/C++
      * code.
-     * 
+     *
      * @see #cleanup()
      */
-    protected void systemCleanup()
-    {
+    protected void systemCleanup() {
         if (ranInit)
             cleanup();
         cleanupEGL();
 
         //postCleanup();
     }
-
-    public byte[] getClipboardText()
-    {
-        String retn = " ";
-
-        if(mClipboardManager.getPrimaryClip() != null)
-        {
-            ClipData.Item item = mClipboardManager.getPrimaryClip().getItemAt(0);
-            if(item != null)
-            {
-                CharSequence sequence = item.getText();
-                if(sequence != null)
-                {
-                    retn = sequence.toString();
-                }
-            }
-        }
-
-        byte[] toReturn = null;
-        try
-        {
-            toReturn = retn.getBytes("windows-874");
-        }
-        catch(UnsupportedEncodingException e)
-        {
-
-        }
-        return toReturn;
-    }
-
-    /*public void setPauseState(boolean z2) {
-        if (mAndroidUI == null) {
-            mAndroidUI = (FrameLayout) findViewById(R.id.ui_layout);
-        }
-        runOnUiThread(() -> mAndroidUI.setVisibility(z2 ? View.GONE:View.VISIBLE));
-    }*/
 
     public boolean IsPortrait() {
         return false;

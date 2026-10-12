@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D0D12">
+
+    <!-- Invisible GLSurfaceView for GPU detection in SplashActivity -->
+    <android.opengl.GLSurfaceView
+        android:id="@+id/surface"
+        android:layout_width="1px"
+        android:layout_height="1px"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true" />
+
+    <!-- Top Right / Header Version Info -->
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/ahahaha"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="@dimen/_10sdp"
+        android:fontFamily="@font/montserrat"
+        android:text="@string/ahahaha"
+        android:textColor="#555566"
+        android:textSize="@dimen/_7ssp" />
+
+    <!-- Center Content: Logo, Title, Subtitle, Loading Bar (Centering for Landscape) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <!-- Logo Canda Candu -->
+        <ImageView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/_60sdp"
+            android:layout_height="@dimen/_60sdp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/alyn_sa_mp"
+            android:src="@drawable/samp_logo" />
+
+        <!-- Title Line 1 -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/title_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:fontFamily="@font/montserrat_bold"
+            android:text="CANDA CANDU"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_14ssp"
+            android:textStyle="bold" />
+
+        <!-- Title Line 2 -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/second_title_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_2sdp"
+            android:fontFamily="@font/montserrat"
+            android:text="ROLEPLAY MOBILE"
+            android:textColor="@color/colorPrimary"
+            android:textSize="@dimen/_8ssp"
+            android:textStyle="bold" />
+
+        <!-- Info / Status text -->
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/info_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_12sdp"
+            android:fontFamily="@font/montserrat"
+            android:gravity="center"
+            android:text="@string/checking_for_updates_please_wait"
+            android:textColor="#888899"
+            android:textSize="@dimen/_8ssp" />
+
+        <!-- Sleek Horizontal Progress Bar -->
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="@dimen/_180sdp"
+            android:layout_height="@dimen/_4sdp"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:indeterminate="true" />
+
+    </LinearLayout>
+
+</RelativeLayout>

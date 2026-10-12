@@ -1,5 +1,8 @@
 package com.wardrumstudios.utils;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class WarHttp {
     protected WarHttp(WarBase warBase)
     {

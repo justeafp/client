@@ -1,96 +1,25 @@
-# SA-MP Mobile Launcher
+# Alyn SA-MP Mobile — v17.x (old source, released officially)
 
-An Android launcher for browsing multiplayer servers and starting the SA-MP mobile game client.
+This is a snapshot of the **last 17.x-era source** of Alyn SA-MP Mobile (March 2025):
+the classic Java launcher plus the native C++ SA-MP client (`app/src/main/cpp/Alyn_SAMPMOBILE`)
+that hooks `libGTASA.so` (GTA:SA Android **2.10** only).
 
-**English** · [Bahasa Indonesia](#bahasa-indonesia)
+Released publicly and for free by the author. If you paid someone for this source, you got scammed.
 
-## Preview
+## What was removed before release
 
-| Home | Server Browser |
-|:---:|:---:|
-| ![Home screen](preview/home.jpg) | ![Server browser](preview/selectserver.jpg) |
+- The signing keystore (`key.jks`) and its signing config — release builds are **unsigned**; set up your own signing.
+- `google-services.json` (Firebase/Crashlytics config) — add your own, or remove the
+  `com.google.gms.google-services` and `com.google.firebase.crashlytics` plugins from `app/build.gradle`.
+- The AppLovin SDK key and ad unit id — now `YOUR_APPLOVIN_SDK_KEY` / `YOUR_AD_UNIT_ID` placeholders.
 
-| In-game | Settings |
-|:---:|:---:|
-| ![In-game screen](preview/ingame.jpg) | ![Settings screen](preview/settings.jpg) |
+## Building
 
-## Features
+- Android Studio, JDK 17, Android SDK 35, NDK **25.1.8937393**, CMake.
+- ABIs: `armeabi-v7a` + `arm64-v8a`.
+- Requires the GTA: San Andreas Android **2.10** game data on the device; the client only works with that exact build of `libGTASA.so`.
 
-- Browse and select multiplayer servers.
-- Launch the game client from the launcher.
-- Access settings and in-game controls.
+## Notes
 
-## Source From
-- https://github.com/kethrnensm/concac
-- JohnPeriaX
-
-## Contribute
-- Xyvern/Kallzzxa
-## Build
-
-Open the project in Android Studio, allow Gradle sync to finish, then run:
-
-```powershell
-.\gradlew.bat :app:assembleDebug
-```
-
-Debug APKs are generated in `app/build/outputs/apk/debug/`, split for `arm64-v8a` and `armeabi-v7a`.
-
-## Requirements
-
-- Android Studio with Android SDK and NDK `26.2.11394342`.
-- A configured Firebase Android app for package `com.sampmobile.xyvern` if Firebase services are needed.
-- A legally obtained copy of the game files required by the client.
-
-## Disclaimer
-
-This project is an independent community launcher and is not affiliated with or endorsed by Rockstar Games.
-
----
-
-## Bahasa Indonesia
-
-Launcher Android untuk melihat server multiplayer dan menjalankan client game SA-MP Mobile.
-
-### Pratinjau
-
-| Beranda | Pilih Server |
-|:---:|:---:|
-| ![Tampilan beranda](preview/home.jpg) | ![Daftar server](preview/selectserver.jpg) |
-
-| Dalam Game | Pengaturan |
-|:---:|:---:|
-| ![Tampilan dalam game](preview/ingame.jpg) | ![Tampilan pengaturan](preview/settings.jpg) |
-
-### Fitur
-
-- Melihat dan memilih server multiplayer.
-- Menjalankan client game dari launcher.
-- Mengakses pengaturan dan kontrol dalam game.
-
-
-## Kode Sumber
-- https://github.com/kethrnensm/concac
-- JohnPeriaX
-
-## Kontribusi
-- Xyvern/Kallzzxa
-### Build
-
-Buka proyek di Android Studio dan tunggu Gradle sync selesai, lalu jalankan:
-
-```powershell
-.\gradlew.bat :app:assembleDebug
-```
-
-APK debug tersedia di `app/build/outputs/apk/debug/`, terpisah untuk `arm64-v8a` dan `armeabi-v7a`.
-
-### Persyaratan
-
-- Android Studio dengan Android SDK dan NDK `26.2.11394342`.
-- Aplikasi Android Firebase dengan package `com.sampmobile.xyvern` jika ingin memakai layanan Firebase.
-- Salinan file game yang diperoleh secara legal dan dibutuhkan oleh client.
-
-### Penafian
-
-Proyek ini adalah launcher komunitas independen dan tidak berafiliasi dengan atau didukung oleh Rockstar Games.
+- `app/build.gradle` still says `versionName "17.0"` — the 17.1 bump was never committed; this is the final state of the 17.x line before the launcher was rewritten.
+- Study it, learn from it, build something better.

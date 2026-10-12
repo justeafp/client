@@ -3,10 +3,13 @@ package com.nvidia.devtech;
 import android.content.Context;
 import android.content.res.AssetManager;
 
+import com.joom.paranoid.Obfuscate;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
+@Obfuscate
 public class NvAPKFileHelper {
     private static NvAPKFileHelper instance = new NvAPKFileHelper();
     private static final boolean logAssetFiles = false;

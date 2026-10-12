@@ -2,6 +2,9 @@ package com.wardrumstudios.utils;
 
 import android.view.ViewParent;
 
+import com.joom.paranoid.Obfuscate;
+
+@Obfuscate
 public class WarGamepad extends WarBilling {
     public int GetGamepadType()
     {
