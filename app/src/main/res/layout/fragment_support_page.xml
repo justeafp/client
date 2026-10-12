@@ -177,7 +177,7 @@
         android:layout_marginTop="@dimen/_4sdp"
         android:fontFamily="@font/montserrat"
         android:gravity="center"
-        android:text="Butuh bantuan langsung dari Staf? Bergabunglah ke Discord: discord.gg/candacandu"
+        android:text="Butuh bantuan langsung dari Staf? Bergabunglah ke Discord: discord.gg/Tdt7XGGJn"
         android:textColor="#888899"
         android:textSize="@dimen/_7ssp" />
 
