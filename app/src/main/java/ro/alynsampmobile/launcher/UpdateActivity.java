@@ -61,8 +61,11 @@ public class UpdateActivity extends AppCompatActivity {
 
         ((MaterialTextView) findViewById(R.id.ahahaha)).setText(Utils.copyright);
 
-        // Hanya gunakan Data FULL sesuai permintaan user
-        targetFilesType = "full";
+        if (getIntent().hasExtra("files_type")) {
+            targetFilesType = getIntent().getStringExtra("files_type");
+        } else {
+            targetFilesType = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getString("files_type", "full");
+        }
 
         PRDownloader.initialize(getApplicationContext(), PRDownloaderConfig.newBuilder()
                 .setDatabaseEnabled(true)
@@ -100,7 +103,7 @@ public class UpdateActivity extends AppCompatActivity {
 
         updateState.setText("Mendownload Data Game (" + filesType.toUpperCase() + ")...");
         filenameTxt.setText(filesType + ".zip");
-        sizeTxt.setText("Menghubungkan ke VPS...");
+        sizeTxt.setText("Menghubungkan ke Server...");
         progressBar.setIndeterminate(true);
 
         currentDownloadId = PRDownloader.download(downloadUrl, cacheDir.getAbsolutePath(), zipFileName)
@@ -171,7 +174,7 @@ public class UpdateActivity extends AppCompatActivity {
 
                                     new AlertDialog.Builder(UpdateActivity.this)
                                             .setTitle("Canda Candu")
-                                            .setMessage("Data game berhasil dipasang dari VPS tanpa ZArchiver!\nSelamat bermain di Canda Candu Roleplay.")
+                                            .setMessage("Data game (" + filesType.toUpperCase() + ") berhasil dipasang dari Server tanpa ZArchiver!\nSelamat bermain di Canda Candu Roleplay.")
                                             .setPositiveButton("Masuk Game", (dialog, which) -> {
                                                 Intent intent = new Intent(UpdateActivity.this, MainActivity.class);
                                                 intent.putExtra("extra_check", "alynsampmobile1337");
@@ -201,12 +204,17 @@ public class UpdateActivity extends AppCompatActivity {
                     @Override
                     public void onError(Error error) {
                         runOnUiThread(() -> {
-                            String errDetail = "Tidak dapat mengunduh file data dari VPS (" + downloadUrl + ").\n\nPastikan:\n1. Server VPS menyala (" + Utils.vpsHost + ")\n2. File " + filesType + ".zip sudah di-upload ke /var/www/html/\n3. Koneksi internet HP aktif.";
                             new AlertDialog.Builder(UpdateActivity.this)
                                     .setTitle("Gagal Download Data")
-                                    .setMessage(errDetail)
-                                    .setPositiveButton("Coba Lagi", (dialog, which) -> startZipDownloadAndExtraction(filesType))
-                                    .setNegativeButton("Keluar", (dialog, which) -> finish())
+                                    .setMessage("Server down, tunggu informasi selanjutnya lewat discord")
+                                    .setPositiveButton("Buka Discord", (dialog, which) -> {
+                                        try {
+                                            Intent discordIntent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Utils.discord));
+                                            startActivity(discordIntent);
+                                        } catch (Exception ignored) {}
+                                    })
+                                    .setNegativeButton("Coba Lagi", (dialog, which) -> startZipDownloadAndExtraction(filesType))
+                                    .setNeutralButton("Keluar", (dialog, which) -> finish())
                                     .setCancelable(false)
                                     .show();
                         });

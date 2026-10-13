@@ -51,8 +51,8 @@ public class Utils {
     public static String github = "https://github.com/rensth";
     public static String discord = "https://discord.gg/Tdt7XGGJn";
 
-    // VPS Canda Candu Configuration
-    public static String vpsHost = "45.127.32.249";
+    // Server Canda Candu Configuration
+    public static String vpsHost = "43.173.15.219";
     public static String vpsBaseUrl = "http://" + vpsHost;
     public static String liteZipUrl = vpsBaseUrl + "/lite.zip";
     public static String fullZipUrl = vpsBaseUrl + "/full.zip";
@@ -98,6 +98,9 @@ public class Utils {
     }
 
     public static String getZipDownloadUrl(Context context, String filesType) {
+        if ("lite".equalsIgnoreCase(filesType)) {
+            return liteZipUrl;
+        }
         return fullZipUrl;
     }
 

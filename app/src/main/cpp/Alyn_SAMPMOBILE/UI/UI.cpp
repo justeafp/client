@@ -61,8 +61,9 @@ bool UI::initialize()
 
 	m_blockPunchButton = new ButtonPanel::BlockPunchButton();
 	this->addChild(m_blockPunchButton);
-	m_blockPunchButton->setFixedSize(UISettings::buttonVoiceSize());
-	m_blockPunchButton->setPosition(UISettings::buttonVoicePos() + ImVec2(ScaleX(-150.0f), 0.0f));
+	float blockBtnSize = UISettings::buttonVoiceSize().y;
+	m_blockPunchButton->setFixedSize(ImVec2(blockBtnSize, blockBtnSize));
+	m_blockPunchButton->setPosition(UISettings::buttonVoicePos() + ImVec2(ScaleX(-120.0f), 0.0f));
 	m_blockPunchButton->setVisible(true);
 
 	m_voiceButton = new VoiceButton();

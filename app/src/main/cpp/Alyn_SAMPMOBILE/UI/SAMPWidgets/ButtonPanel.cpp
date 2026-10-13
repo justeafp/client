@@ -1,6 +1,7 @@
 #include "../UI.h"
 #include "../../Game/Game.h"
 #include "../../Net/NetGame.h"
+#include "../../Client.h"
 
 /* ButtonPanel */
 
@@ -199,20 +200,119 @@ void ButtonPanel::PassengerButton::touchPopEvent()
 	}
 }
 
-/* BlockPunchButton (Deff Button) */
+#include "BlockPunchTextures.inl"
+
+#define STBI_ONLY_PNG
+#define STB_IMAGE_STATIC
+#define STB_IMAGE_IMPLEMENTATION
+#include <stb_image.h>
+
+static RwTexture* CreateRwTextureFromRGBA(const unsigned char* pixels, int width, int height)
+{
+	if (!pixels || width <= 0 || height <= 0) return nullptr;
+
+	RwImage* img = RwImageCreate(width, height, 32);
+	if (!img) return nullptr;
+
+	RwImageAllocatePixels(img);
+	if (!img->cpPixels) {
+		RwImageDestroy(img);
+		return nullptr;
+	}
+
+	RwUInt8* dest = img->cpPixels;
+	for (int y = 0; y < img->height; y++) {
+		memcpy(dest, pixels + (img->stride * y), img->stride);
+		dest += img->stride;
+	}
+
+	RwInt32 w, h, d, flags;
+	RwImageFindRasterFormat(img, rwRASTERTYPETEXTURE, &w, &h, &d, &flags);
+	RwRaster* raster = RwRasterCreate(w, h, d, flags);
+	if (!raster) {
+		RwImageDestroy(img);
+		return nullptr;
+	}
+
+	raster = RwRasterSetFromImage(raster, img);
+	RwImageDestroy(img);
+
+	RwTexture* texture = RwTextureCreate(raster);
+	return texture;
+}
+
+static RwTexture* LoadBlockPunchTexture(const std::string& filename, const uint8_t* embeddedData, size_t embeddedSize)
+{
+	// 1. Check disk paths
+	std::vector<std::string> searchPaths;
+	if (Client::gameDir() && strlen(Client::gameDir()) > 0) {
+		searchPaths.push_back(std::string(Client::gameDir()) + "SAMP/" + filename);
+		searchPaths.push_back(std::string(Client::gameDir()) + filename);
+	}
+	searchPaths.push_back("/sdcard/Android/data/ren.candacandu.id/files/SAMP/" + filename);
+	searchPaths.push_back("SAMP/" + filename);
+
+	for (const auto& path : searchPaths) {
+		FILE* f = fopen(path.c_str(), "rb");
+		if (f) {
+			fclose(f);
+			int w = 0, h = 0, comp = 0;
+			stbi_uc* decoded = stbi_load(path.c_str(), &w, &h, &comp, 4);
+			if (decoded) {
+				RwTexture* tex = CreateRwTextureFromRGBA(decoded, w, h);
+				stbi_image_free(decoded);
+				if (tex) {
+					spdlog::info("Loaded BlockPunch texture from disk: {}", path);
+					return tex;
+				}
+			}
+		}
+
+		RwImage* rwImg = RtPNGImageRead(path.c_str());
+		if (rwImg) {
+			RwInt32 w, h, d, flags;
+			RwImageFindRasterFormat(rwImg, rwRASTERTYPETEXTURE, &w, &h, &d, &flags);
+			RwRaster* raster = RwRasterCreate(w, h, d, flags);
+			if (raster) {
+				raster = RwRasterSetFromImage(raster, rwImg);
+				RwTexture* tex = RwTextureCreate(raster);
+				RwImageDestroy(rwImg);
+				spdlog::info("Loaded BlockPunch texture via RtPNGImageRead: {}", path);
+				return tex;
+			}
+			RwImageDestroy(rwImg);
+		}
+	}
+
+	// 2. Fallback to embedded PNG memory buffer
+	if (embeddedData && embeddedSize > 0) {
+		int w = 0, h = 0, comp = 0;
+		stbi_uc* decoded = stbi_load_from_memory(embeddedData, (int)embeddedSize, &w, &h, &comp, 4);
+		if (decoded) {
+			RwTexture* tex = CreateRwTextureFromRGBA(decoded, w, h);
+			stbi_image_free(decoded);
+			if (tex) {
+				spdlog::info("Loaded BlockPunch texture from embedded assets ({})", filename);
+				return tex;
+			}
+		}
+	}
+
+	// 3. Fallback to TXD database
+	RwTexture* tex = sa::TextureDatabaseRuntime::GetTexture(filename.c_str());
+	if (!tex) tex = LoadTextureFromTxd("samp", filename.c_str());
+	return tex;
+}
+
+/* BlockPunchButton (Alyn Block Punch Button) */
 
 ButtonPanel::BlockPunchButton::BlockPunchButton()
 		: Image("samp", "blockpunch")
 {
 	m_bPressed = false;
-	m_textureNormal = sa::TextureDatabaseRuntime::GetTexture("blockpunch");
-	if (!m_textureNormal) {
-		m_textureNormal = LoadTextureFromTxd("samp", "blockpunch");
-	}
-	m_textureHover = sa::TextureDatabaseRuntime::GetTexture("blockpunch_hover");
-	if (!m_textureHover) {
-		m_textureHover = LoadTextureFromTxd("samp", "blockpunch_hover");
-	}
+	m_bWasMoving = false;
+	m_textureNormal = LoadBlockPunchTexture("blockpunch.png", g_blockpunch_png, g_blockpunch_png_size);
+	m_textureHover = LoadBlockPunchTexture("blockpunch_hover.png", g_blockpunch_hover_png, g_blockpunch_hover_png_size);
 }
 
 bool ButtonPanel::BlockPunchButton::canBlock()
@@ -235,8 +335,20 @@ void ButtonPanel::BlockPunchButton::draw(ImGuiRenderer* renderer)
 	if (!canBlock()) {
 		if (m_bPressed) {
 			m_bPressed = false;
+			m_bWasMoving = false;
 			LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = false;
 			LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = false;
+
+			CPlayerPed* pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
+			if (pPlayerPed) {
+				pPlayerPed->ApplyAnimation("fightb_idle", "FIGHT_B", 4.0f, 0, 0, 0, 0, 1);
+				if (pPlayerPed->m_ped) {
+					pPlayerPed->m_ped->m_pEntLockOnTarget = nullptr;
+					if (pPlayerPed->m_ped->m_pPlayerData) {
+						pPlayerPed->m_ped->m_pPlayerData->m_bHaveTargetSelected = 0;
+					}
+				}
+			}
 		}
 		return;
 	}
@@ -244,19 +356,88 @@ void ButtonPanel::BlockPunchButton::draw(ImGuiRenderer* renderer)
 	if (m_bPressed) {
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = true;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = true;
+
+		CPlayerPed* pLocalPed = pGame ? pGame->FindPlayerPed() : nullptr;
+		if (pLocalPed && pLocalPed->m_ped && GamePool_Ped_GetAt(pLocalPed->m_gtaId))
+		{
+			// 1. Aim / Lock-on to nearest active remote player (within 15m)
+			CPlayerPed* pTargetPed = nullptr;
+			float fMinDist = 15.0f;
+
+			if (pNetGame && pNetGame->GetPlayerPool())
+			{
+				CPlayerPool* pPool = pNetGame->GetPlayerPool();
+				RwMatrix matLocal = pLocalPed->m_ped->GetMatrix().ToRwMatrix();
+
+				for (PLAYERID i = 0; i < MAX_PLAYERS; i++)
+				{
+					if (!pPool->GetSlotState(i)) continue;
+					CRemotePlayer* pRemote = pPool->GetAt(i);
+					if (!pRemote || !pRemote->IsActive()) continue;
+
+					CPlayerPed* pRemotePed = pRemote->GetPlayerPed();
+					if (!pRemotePed || !pRemotePed->m_ped) continue;
+					if (pRemotePed->IsDead() || pRemotePed->IsInVehicle()) continue;
+
+					RwMatrix matTarget = pRemotePed->m_ped->GetMatrix().ToRwMatrix();
+					float dx = matTarget.pos.x - matLocal.pos.x;
+					float dy = matTarget.pos.y - matLocal.pos.y;
+					float dz = matTarget.pos.z - matLocal.pos.z;
+
+					if (fabsf(dz) > 4.0f) continue;
+					float dist = sqrtf(dx * dx + dy * dy);
+					if (dist < fMinDist)
+					{
+						fMinDist = dist;
+						pTargetPed = pRemotePed;
+					}
+				}
+			}
+
+			if (pTargetPed && pTargetPed->m_ped)
+			{
+				RwMatrix matLocal = pLocalPed->m_ped->GetMatrix().ToRwMatrix();
+				RwMatrix matTarget = pTargetPed->m_ped->GetMatrix().ToRwMatrix();
+				float dx = matTarget.pos.x - matLocal.pos.x;
+				float dy = matTarget.pos.y - matLocal.pos.y;
+				float fAngleRad = std::atan2(-dx, dy);
+				float fAngleDeg = fAngleRad * 57.2957795f;
+				if (fAngleDeg < 0.0f) fAngleDeg += 360.0f;
+				if (fAngleDeg >= 360.0f) fAngleDeg -= 360.0f;
+
+				pLocalPed->SetTargetRotation(fAngleDeg);
+				pLocalPed->m_ped->m_pEntLockOnTarget = (sa::CEntity*)pTargetPed->m_ped;
+				if (pLocalPed->m_ped->m_pPlayerData) {
+					pLocalPed->m_ped->m_pPlayerData->m_bHaveTargetSelected = 1;
+				}
+			}
+
+			// 2. Allow walking / strafing while holding block punch
+			bool bMoving = (LocalPlayerKeys.wKeyLR != 0 || LocalPlayerKeys.wKeyUD != 0);
+			if (bMoving)
+			{
+				if (!m_bWasMoving)
+				{
+					pLocalPed->ApplyAnimation("fightb_idle", "FIGHT_B", 4.0f, 0, 0, 0, 0, 1);
+					m_bWasMoving = true;
+				}
+			}
+			else
+			{
+				if (m_bWasMoving)
+				{
+					pLocalPed->ApplyAnimation("fightb_block", "FIGHT_B", 4.0f, 1, 0, 0, 0, -1);
+					m_bWasMoving = false;
+				}
+			}
+		}
 	}
 
 	if (!m_textureNormal) {
-		m_textureNormal = sa::TextureDatabaseRuntime::GetTexture("blockpunch");
-		if (!m_textureNormal) {
-			m_textureNormal = LoadTextureFromTxd("samp", "blockpunch");
-		}
+		m_textureNormal = LoadBlockPunchTexture("blockpunch.png", g_blockpunch_png, g_blockpunch_png_size);
 	}
 	if (!m_textureHover) {
-		m_textureHover = sa::TextureDatabaseRuntime::GetTexture("blockpunch_hover");
-		if (!m_textureHover) {
-			m_textureHover = LoadTextureFromTxd("samp", "blockpunch_hover");
-		}
+		m_textureHover = LoadBlockPunchTexture("blockpunch_hover.png", g_blockpunch_hover_png, g_blockpunch_hover_png_size);
 	}
 
 	RwTexture* pTex = m_bPressed ? (m_textureHover ? m_textureHover : m_textureNormal) : m_textureNormal;
@@ -286,12 +467,35 @@ void ButtonPanel::BlockPunchButton::touchPushEvent()
 		m_bPressed = true;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = true;
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = true;
+
+		CPlayerPed* pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
+		bool bMoving = (LocalPlayerKeys.wKeyLR != 0 || LocalPlayerKeys.wKeyUD != 0);
+		m_bWasMoving = bMoving;
+		if (pPlayerPed) {
+			if (!bMoving) {
+				pPlayerPed->ApplyAnimation("fightb_block", "FIGHT_B", 4.0f, 1, 0, 0, 0, -1);
+			} else {
+				pPlayerPed->ApplyAnimation("fightb_idle", "FIGHT_B", 4.0f, 0, 0, 0, 0, 1);
+			}
+		}
 	}
 }
 
 void ButtonPanel::BlockPunchButton::touchPopEvent()
 {
 	m_bPressed = false;
+	m_bWasMoving = false;
 	LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = false;
 	LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = false;
+
+	CPlayerPed* pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
+	if (pPlayerPed) {
+		pPlayerPed->ApplyAnimation("fightb_idle", "FIGHT_B", 4.0f, 0, 0, 0, 0, 1);
+		if (pPlayerPed->m_ped) {
+			pPlayerPed->m_ped->m_pEntLockOnTarget = nullptr;
+			if (pPlayerPed->m_ped->m_pPlayerData) {
+				pPlayerPed->m_ped->m_pPlayerData->m_bHaveTargetSelected = 0;
+			}
+		}
+	}
 }

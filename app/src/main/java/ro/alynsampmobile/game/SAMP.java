@@ -138,8 +138,12 @@ public class SAMP extends GTASA {
         String gameDir = getExternalFilesDir(null).toString().concat("/");
         Log.i(TAG, "Game directory: " + gameDir);
 
+        boolean isOffline = getIntent().getBooleanExtra("offline_mode", false);
+        // Clear stored offline_mode so subsequent launches default to online
+        getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("offline_mode", false).apply();
+
         try {
-            initializeSAMP(ui, gameDir, getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("offline_mode", false));
+            initializeSAMP(ui, gameDir, isOffline);
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, Objects.requireNonNull(e.getMessage()));
         }

@@ -168,6 +168,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                                     try {
                                         Intent intent = new Intent(this, ro.alynsampmobile.game.SAMP.class);
                                         intent.putExtra("extra_check", "alynsampmobile1337");
+                                        intent.putExtra("offline_mode", true);
                                         startActivity(intent);
                                     } catch (Exception e) {
                                         e.printStackTrace();
@@ -188,13 +189,24 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
             AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(this).setView(view).setCancelable(false);
             filesSelectionDialog = dialogBuilder.create();
 
+            MaterialButton lite = view.findViewById(R.id.lite_button);
             MaterialButton full = view.findViewById(R.id.full_button);
 
-            full.setOnClickListener(v -> {
-                getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putString("files_type", "full").apply();
-                dismissDialog();
-                startDownloadGame("full");
-            });
+            if (lite != null) {
+                lite.setOnClickListener(v -> {
+                    getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putString("files_type", "lite").apply();
+                    dismissDialog();
+                    startDownloadGame("lite");
+                });
+            }
+
+            if (full != null) {
+                full.setOnClickListener(v -> {
+                    getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putString("files_type", "full").apply();
+                    dismissDialog();
+                    startDownloadGame("full");
+                });
+            }
 
             filesSelectionDialog.show();
         } else {

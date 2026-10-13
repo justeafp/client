@@ -208,8 +208,13 @@ DECL_HOOK(uint16_t, CPad_JumpJustDown, uintptr_t _this)
 		return 0;
 	}
 	else {
-		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = CPad_JumpJustDown(_this);
-		return LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP];
+		uint16_t jResult = CPad_JumpJustDown(_this);
+		if (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed()) {
+			LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = true;
+		} else {
+			LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = jResult;
+		}
+		return jResult;
 	}
 }
 DECL_HOOK(uint16_t, CPad_GetJump, uintptr_t _this)
@@ -219,8 +224,13 @@ DECL_HOOK(uint16_t, CPad_GetJump, uintptr_t _this)
 		return RemotePlayerKeys[byteCurPlayer].bKeys[ePadKeys::KEY_JUMP];
 	}
 	else {
-		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = CPad_JumpJustDown(_this);
-		return LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP];
+		uint16_t jResult = CPad_JumpJustDown(_this);
+		if (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed()) {
+			LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = true;
+		} else {
+			LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = jResult;
+		}
+		return jResult;
 	}
 }
 
@@ -328,6 +338,12 @@ DECL_HOOK(uint32_t, CPad_GetBlock, uintptr_t _this)
 		return (RemotePlayerKeys[byteCurPlayer].bKeys[ePadKeys::KEY_JUMP] && RemotePlayerKeys[byteCurPlayer].bKeys[ePadKeys::KEY_HANDBRAKE]);
 	}
 	else {
+		if (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed()) {
+			return 1;
+		}
+		if (LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] && LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP]) {
+			return 1;
+		}
 		return CPad_GetBlock(_this);
 	}
 }
@@ -405,6 +421,9 @@ DECL_HOOK(uint32_t, CPad_GetHandBrake, uintptr_t _this)
 		}
 
 		uint32_t dwResult = CPad_GetHandBrake(_this);
+		if (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed()) {
+			dwResult = 1;
+		}
 		LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = dwResult;
 		return dwResult;
 	}
@@ -1544,10 +1563,29 @@ DECL_HOOK(uint32_t, CPad_GetEnterTargeting, uintptr_t _this)
 		return 0;
 	}
 	else {
+		if (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed()) {
+			return 1;
+		}
 		if (g_bMouseRightDown) {
 			return 1;
 		}
 		return CPad_GetEnterTargeting(_this);
+	}
+}
+
+DECL_HOOK(uint32_t, CPad_GetTarget, uintptr_t _this, bool bWeapon)
+{
+	if (*pbyteCurrentPlayer) {
+		return RemotePlayerKeys[byteCurPlayer].bKeys[ePadKeys::KEY_HANDBRAKE] ? 1 : 0;
+	}
+	else {
+		if (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed()) {
+			return 1;
+		}
+		if (g_bMouseRightDown) {
+			return 1;
+		}
+		return CPad_GetTarget(_this, bWeapon);
 	}
 }
 
@@ -1559,6 +1597,10 @@ DECL_HOOK(uint32_t, CCamera_IsTargetingActive, uintptr_t _this, sa::CPed* pPed)
 	}
 	else {
 		if (g_bMouseRightDown) {
+			LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = true;
+			return 1;
+		}
+		if (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed()) {
 			LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = true;
 			return 1;
 		}
@@ -1953,6 +1995,7 @@ void Hooks::installPadHooks()
 	HOOK("_ZN4CPad9GetWeaponEP4CPedb", CPad_GetWeapon);
 	HOOK("_ZN7CCamera17IsTargetingActiveEP10CPlayerPed", CCamera_IsTargetingActive);
 	HOOK("_ZN4CPad17GetEnterTargetingEv", CPad_GetEnterTargeting);
+	HOOK("_ZN4CPad9GetTargetEb", CPad_GetTarget);
 	HOOK("_ZN4CCam7ProcessEv", CCam_Process);
 
 	Memory::hookBL(g_saSym->Abs(addr::CWeapon_FireInstantHit_branch1), (void*) &CWeapon_FireInstantHit_hook, (void**) &CWeapon_FireInstantHit);

@@ -1332,7 +1332,7 @@ uint16_t CPlayerPed::GetKeys(uint16_t* lrAnalog, uint16_t* udAnalog, uint8_t* ex
 	}
 	wRet <<= 1;
 	// KEY_HANDBRAKE
-	if (LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE]) {
+	if (LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] || (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed())) {
 		wRet |= 1;
 	}
 	wRet <<= 1;
@@ -1342,7 +1342,7 @@ uint16_t CPlayerPed::GetKeys(uint16_t* lrAnalog, uint16_t* udAnalog, uint8_t* ex
 	}
 	wRet <<= 1;
 	// KEY_JUMP
-	if (LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP]) {
+	if (LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] || (pUI && pUI->blockPunchButton() && pUI->blockPunchButton()->isPressed())) {
 		wRet |= 1;
 	}
 	wRet <<= 1;

@@ -729,7 +729,6 @@
                             android:minHeight="@dimen/_20sdp"
                             android:paddingHorizontal="@dimen/_6sdp"
                             android:text="LITE"
-                            android:visibility="gone"
                             android:textAllCaps="false"
                             android:textSize="@dimen/_11ssp" />
 

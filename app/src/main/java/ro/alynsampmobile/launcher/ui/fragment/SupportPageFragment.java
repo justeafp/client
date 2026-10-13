@@ -230,7 +230,7 @@ public class SupportPageFragment extends Fragment {
                         "2. Jika game macet atau lag berat:\n" +
                         "   • Turunkan resolusi draw distance di menu pengaturan in-game GTA SA.\n" +
                         "   • Nonaktifkan mod cleo berat yang tidak kompatibel.\n" +
-                        "3. Jika data game korup, buka launcher dan unduh ulang Data Full dari server VPS resmi kami.",
+                        "3. Jika data game korup, buka launcher dan unduh ulang Data resmi dari Server kami.",
                 "Laporkan Masalah di Discord",
                 Utils.discord
         ));

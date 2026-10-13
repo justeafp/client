@@ -150,8 +150,8 @@ void Widget::touchEvent(const ImVec2& pos, TouchType type)
 		bool focused = m_focused;
 		setFocus(false);
 
-		if (visible() && contains(pos) && focused) {
-			setActive(true);
+		if (visible() && focused) {
+			setActive(contains(pos));
 			touchPopEvent();
 		}
 

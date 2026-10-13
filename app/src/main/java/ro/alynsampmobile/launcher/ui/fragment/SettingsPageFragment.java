@@ -225,9 +225,12 @@ public class SettingsPageFragment extends Fragment {
     }
 
     private void setupDataButtons() {
-        data_full.setOnClickListener(v -> handleDataChange("full", data_full));
+        if (data_full != null) {
+            data_full.setOnClickListener(v -> handleDataChange("full", data_full));
+        }
         if (data_lite != null) {
-            data_lite.setVisibility(View.GONE);
+            data_lite.setVisibility(View.VISIBLE);
+            data_lite.setOnClickListener(v -> handleDataChange("lite", data_lite));
         }
     }
 
@@ -240,7 +243,7 @@ public class SettingsPageFragment extends Fragment {
     }
 
     private void handleDataChange(String type, MaterialButton button) {
-        showAlertDialog("Apakah Anda ingin mengunduh data game (" + type.toUpperCase() + ") dari VPS?", (dialog, which) -> {
+        showAlertDialog("Apakah Anda ingin mengunduh data game (" + type.toUpperCase() + ") dari Server?", (dialog, which) -> {
                     savePreference("files_type", type);
                     Intent intent = new Intent(getContext(), ro.alynsampmobile.launcher.UpdateActivity.class);
                     intent.putExtra("mode", ro.alynsampmobile.launcher.UpdateActivity.UpdateMode.GameUpdate.name());
@@ -343,9 +346,13 @@ public class SettingsPageFragment extends Fragment {
             entry.getKey().setChecked(settings_prefs.getBoolean(entry.getValue(), false));
         }
 
-        data_full.setChecked(true);
+        String currentFilesType = settings_prefs.getString("files_type", "full");
         if (data_lite != null) {
-            data_lite.setVisibility(View.GONE);
+            data_lite.setVisibility(View.VISIBLE);
+            data_lite.setChecked("lite".equalsIgnoreCase(currentFilesType));
+        }
+        if (data_full != null) {
+            data_full.setChecked("full".equalsIgnoreCase(currentFilesType));
         }
 
         chat_strings.setText(String.valueOf(settings_prefs.getInt("chat_strings", 5)));

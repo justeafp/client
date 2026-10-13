@@ -206,8 +206,12 @@ public class ServersPageFragment extends Fragment {
 
         // Launch Game Activity
         try {
+            getActivity().getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit()
+                    .putBoolean("offline_mode", false)
+                    .apply();
             Intent intent = new Intent(getActivity(), ro.alynsampmobile.game.SAMP.class);
             intent.putExtra("extra_check", "alynsampmobile1337");
+            intent.putExtra("offline_mode", false);
             startActivity(intent);
         } catch (Exception e) {
             e.printStackTrace();

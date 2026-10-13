@@ -44,6 +44,30 @@ DECL_HOOK(void, AND_TouchEvent, int type, int num, int posX, int posY)
 			AND_TouchEvent(1, 0, 0, 0);
 			return;
 		}
+		static int blockPunchTouchId = -1;
+		if (pUI->blockPunchButton() && pUI->blockPunchButton()->visible())
+		{
+			if (!pUI->blockPunchButton()->isPressed() && blockPunchTouchId != -1)
+			{
+				blockPunchTouchId = -1;
+			}
+
+			if (type == 2 && pUI->blockPunchButton()->contains(ImVec2(posX, posY)))
+			{
+				blockPunchTouchId = num;
+				AND_TouchEvent(1, num, 0, 0);
+				return;
+			}
+			else if (blockPunchTouchId == num)
+			{
+				if (type == 1) // pop
+				{
+					blockPunchTouchId = -1;
+				}
+				AND_TouchEvent(1, num, 0, 0);
+				return;
+			}
+		}
 		else
 		{
 			if (pNetGame && pNetGame->GetTextDrawPool())

@@ -42,10 +42,13 @@ public:
 		void touchPushEvent() override;
 		void touchPopEvent() override;
 
+		bool isPressed() const { return m_bPressed; }
+
 	private:
 		bool canBlock();
 
 		bool m_bPressed;
+		bool m_bWasMoving;
 		RwTexture* m_textureNormal;
 		RwTexture* m_textureHover;
 	};
