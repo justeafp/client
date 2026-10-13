@@ -175,28 +175,41 @@ ButtonPanel::PassengerButton::PassengerButton()
 
 }
 
-void ButtonPanel::PassengerButton::draw(ImGuiRenderer* renderer)
+bool ButtonPanel::PassengerButton::visible()
 {
-	if (pNetGame) {
-		CVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
-		CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
+	if (!pNetGame || !pGame) return false;
+	if (pNetGame->GetTextDrawPool() && pNetGame->GetTextDrawPool()->GetState()) return false;
+	if (pUI && (pUI->dialog()->visible() || pUI->keyboard()->visible() || pUI->scoreboard()->visible())) return false;
+	if (!pGame->IsGameInputEnabled()) return false;
 
-		if (pVehiclePool && pPlayerPed && !pPlayerPed->IsInVehicle() && !pPlayerPed->IsAPassenger()) {
-			VEHICLEID ClosetVehicleID = pVehiclePool->FindNearestToLocalPlayerPed();
-			if (ClosetVehicleID < MAX_VEHICLES && pVehiclePool->GetSlotState(ClosetVehicleID)) {
-				CVehicle* pVehicle = pVehiclePool->GetAt(ClosetVehicleID);
-				if (pVehicle && pVehicle->GetDistanceFromLocalPlayerPed() < 4.0f) {
-					Image::draw(renderer);
-				}
+	CVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
+	CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
+
+	if (pVehiclePool && pPlayerPed && !pPlayerPed->IsInVehicle() && !pPlayerPed->IsAPassenger() && !pPlayerPed->IsDead()) {
+		VEHICLEID ClosetVehicleID = pVehiclePool->FindNearestToLocalPlayerPed();
+		if (ClosetVehicleID < MAX_VEHICLES && pVehiclePool->GetSlotState(ClosetVehicleID)) {
+			CVehicle* pVehicle = pVehiclePool->GetAt(ClosetVehicleID);
+			if (pVehicle && pVehicle->GetDistanceFromLocalPlayerPed() < 4.0f) {
+				return true;
 			}
 		}
+	}
+	return false;
+}
+
+void ButtonPanel::PassengerButton::draw(ImGuiRenderer* renderer)
+{
+	if (visible()) {
+		Image::draw(renderer);
 	}
 }
 
 void ButtonPanel::PassengerButton::touchPopEvent()
 {
-	if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
-		pNetGame->GetPlayerPool()->GetLocalPlayer()->EnterVehicleAsPassenger();
+	if (visible()) {
+		if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer()) {
+			pNetGame->GetPlayerPool()->GetLocalPlayer()->EnterVehicleAsPassenger();
+		}
 	}
 }
 
@@ -315,17 +328,69 @@ ButtonPanel::BlockPunchButton::BlockPunchButton()
 	m_textureHover = LoadBlockPunchTexture("blockpunch_hover.png", g_blockpunch_hover_png, g_blockpunch_hover_png_size);
 }
 
+bool ButtonPanel::BlockPunchButton::visible()
+{
+	return canBlock();
+}
+
+void ButtonPanel::BlockPunchButton::resetBlockState()
+{
+	if (m_bPressed) {
+		m_bPressed = false;
+		m_bWasMoving = false;
+		LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = false;
+		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = false;
+
+		CPlayerPed* pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
+		if (pPlayerPed) {
+			pPlayerPed->ApplyAnimation("fightb_idle", "FIGHT_B", 4.0f, 0, 0, 0, 0, 1);
+			if (pPlayerPed->m_ped) {
+				pPlayerPed->m_ped->m_pEntLockOnTarget = nullptr;
+				if (pPlayerPed->m_ped->m_pPlayerData) {
+					pPlayerPed->m_ped->m_pPlayerData->m_bHaveTargetSelected = 0;
+				}
+			}
+		}
+	}
+}
+
 bool ButtonPanel::BlockPunchButton::canBlock()
 {
-	if (!pNetGame || !pGame) return false;
+	if (!pNetGame || !pGame) {
+		resetBlockState();
+		return false;
+	}
+
+	// Sembunyikan saat mode TextDraw selection aktif (seperti tombol native GTA SA)
+	if (pNetGame->GetTextDrawPool() && pNetGame->GetTextDrawPool()->GetState()) {
+		resetBlockState();
+		return false;
+	}
+
+	// Sembunyikan saat Dialog, Keyboard, atau Scoreboard terbuka
+	if (pUI && (pUI->dialog()->visible() || pUI->keyboard()->visible() || pUI->scoreboard()->visible())) {
+		resetBlockState();
+		return false;
+	}
+
+	// Sembunyikan saat game input disabled
+	if (!pGame->IsGameInputEnabled()) {
+		resetBlockState();
+		return false;
+	}
+
 	CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
-	if (!pPlayerPed) return false;
-	if (pPlayerPed->IsDead()) return false;
-	if (pPlayerPed->IsInVehicle() || pPlayerPed->IsAPassenger()) return false;
+	if (!pPlayerPed || pPlayerPed->IsDead() || pPlayerPed->IsInVehicle() || pPlayerPed->IsAPassenger()) {
+		resetBlockState();
+		return false;
+	}
 
 	// Only allow defense/block punch when holding melee or unarmed (weapon ID 0 to 15)
 	uint8_t weapon = pPlayerPed->GetCurrentWeapon();
-	if (weapon > 15) return false;
+	if (weapon > 15) {
+		resetBlockState();
+		return false;
+	}
 
 	return true;
 }
@@ -333,23 +398,7 @@ bool ButtonPanel::BlockPunchButton::canBlock()
 void ButtonPanel::BlockPunchButton::draw(ImGuiRenderer* renderer)
 {
 	if (!canBlock()) {
-		if (m_bPressed) {
-			m_bPressed = false;
-			m_bWasMoving = false;
-			LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = false;
-			LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = false;
-
-			CPlayerPed* pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
-			if (pPlayerPed) {
-				pPlayerPed->ApplyAnimation("fightb_idle", "FIGHT_B", 4.0f, 0, 0, 0, 0, 1);
-				if (pPlayerPed->m_ped) {
-					pPlayerPed->m_ped->m_pEntLockOnTarget = nullptr;
-					if (pPlayerPed->m_ped->m_pPlayerData) {
-						pPlayerPed->m_ped->m_pPlayerData->m_bHaveTargetSelected = 0;
-					}
-				}
-			}
-		}
+		resetBlockState();
 		return;
 	}
 
@@ -483,19 +532,5 @@ void ButtonPanel::BlockPunchButton::touchPushEvent()
 
 void ButtonPanel::BlockPunchButton::touchPopEvent()
 {
-	m_bPressed = false;
-	m_bWasMoving = false;
-	LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = false;
-	LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = false;
-
-	CPlayerPed* pPlayerPed = pGame ? pGame->FindPlayerPed() : nullptr;
-	if (pPlayerPed) {
-		pPlayerPed->ApplyAnimation("fightb_idle", "FIGHT_B", 4.0f, 0, 0, 0, 0, 1);
-		if (pPlayerPed->m_ped) {
-			pPlayerPed->m_ped->m_pEntLockOnTarget = nullptr;
-			if (pPlayerPed->m_ped->m_pPlayerData) {
-				pPlayerPed->m_ped->m_pPlayerData->m_bHaveTargetSelected = 0;
-			}
-		}
-	}
+	resetBlockState();
 }

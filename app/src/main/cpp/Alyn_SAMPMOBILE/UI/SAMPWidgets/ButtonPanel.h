@@ -30,6 +30,7 @@ public:
 	public:
 		PassengerButton();
 
+		bool visible() override;
 		void draw(ImGuiRenderer* renderer) override;
 		void touchPopEvent() override;
 	};
@@ -38,11 +39,13 @@ public:
 	public:
 		BlockPunchButton();
 
+		bool visible() override;
 		void draw(ImGuiRenderer* renderer) override;
 		void touchPushEvent() override;
 		void touchPopEvent() override;
 
 		bool isPressed() const { return m_bPressed; }
+		void resetBlockState();
 
 	private:
 		bool canBlock();

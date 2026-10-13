@@ -24,6 +24,28 @@ DECL_HOOK(void, AND_TouchEvent, int type, int num, int posX, int posY)
 
 	if (pUI != nullptr)
 	{
+		// 1. Keyboard or Dialog active -> forward to UI and prevent game input
+		if (pUI->keyboard()->visible() || pUI->dialog()->visible())
+		{
+			switch (type)
+			{
+			case 2: pUI->touchEvent(ImVec2(posX, posY), TouchType::push); break;
+			case 3: pUI->touchEvent(ImVec2(posX, posY), TouchType::move); break;
+			case 1: pUI->touchEvent(ImVec2(posX, posY), TouchType::pop); break;
+			}
+			AND_TouchEvent(1, 0, 0, 0);
+			return;
+		}
+
+		// 2. SelectTextDraw mode active -> TextDrawPool handles clicks/hovers and prevent game input
+		if (pNetGame && pNetGame->GetTextDrawPool() && pNetGame->GetTextDrawPool()->GetState())
+		{
+			pNetGame->GetTextDrawPool()->onTouchEvent(type, posX, posY);
+			AND_TouchEvent(1, 0, 0, 0);
+			return;
+		}
+
+		// 3. Normal UI touch event
 		switch (type)
 		{
 		case 2: // push
@@ -39,11 +61,7 @@ DECL_HOOK(void, AND_TouchEvent, int type, int num, int posX, int posY)
 			break;
 		}
 
-		if (pUI->keyboard()->visible() || pUI->dialog()->visible())
-		{
-			AND_TouchEvent(1, 0, 0, 0);
-			return;
-		}
+		// 4. Block Punch Button touch handling
 		static int blockPunchTouchId = -1;
 		if (pUI->blockPunchButton() && pUI->blockPunchButton()->visible())
 		{
@@ -70,13 +88,7 @@ DECL_HOOK(void, AND_TouchEvent, int type, int num, int posX, int posY)
 		}
 		else
 		{
-			if (pNetGame && pNetGame->GetTextDrawPool())
-			{
-				if (!pNetGame->GetTextDrawPool()->onTouchEvent(type, posX, posY))
-				{
-					return AND_TouchEvent(1, 0, 0, 0);
-				}
-			}
+			blockPunchTouchId = -1;
 		}
 	}
 
