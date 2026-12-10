@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/server_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:minHeight="56dp"
+    android:background="@color/srv_surface">
+
+    <!-- Penanda server terpilih (bar aksen kiri) -->
+    <View
+        android:id="@+id/selected_bar"
+        android:layout_width="3dp"
+        android:layout_height="match_parent"
+        android:background="@color/srv_accent"
+        android:visibility="invisible" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <!-- Baris 1: nama + ikon gembok -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/server_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/gotham"
+                android:maxLines="1"
+                android:textColor="@color/srv_text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:text="Loading..." />
+
+            <ImageView
+                android:id="@+id/server_password"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="6dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_locked"
+                app:tint="@color/srv_text_tertiary"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Baris 2: alamat server -->
+        <TextView
+            android:id="@+id/server_address"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/gotham"
+            android:fontFeatureSettings="tnum"
+            android:maxLines="1"
+            android:textColor="@color/srv_text_tertiary"
+            android:textSize="11sp"
+            android:text="" />
+
+        <!-- Baris 3: status + pemain + ping -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/status_dot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:background="@drawable/circle_background"
+                android:backgroundTint="@color/srv_status_offline" />
+
+            <TextView
+                android:id="@+id/server_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/gotham"
+                android:textColor="@color/srv_text_secondary"
+                android:textSize="11sp"
+                android:text="Offline" />
+
+            <TextView
+                android:id="@+id/server_players"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="@font/gotham"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/srv_text_secondary"
+                android:textSize="11sp"
+                android:text="0/0" />
+
+            <TextView
+                android:id="@+id/server_ping"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="@font/gotham"
+                android:fontFeatureSettings="tnum"
+                android:textColor="@color/srv_text_secondary"
+                android:textSize="11sp"
+                android:text="-- ms" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

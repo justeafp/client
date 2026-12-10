@@ -2,12 +2,12 @@
 -keep class com.rockstargames.gtasa.* { *; }
 -keep class com.wardrumstudios.utils.* { *; }
 
--keep class ro.alynsampmobile.game.* { *; }
--keep class ro.alynsampmobile.game.ui.* { *; }
--keep class ro.alynsampmobile.game.ui.widgets.* { *; }
--keep class ro.alynsampmobile.game.ui.widgets.adapter.* { *; }
+-keep class ro.exerenrzsampmobile.game.* { *; }
+-keep class ro.exerenrzsampmobile.game.ui.* { *; }
+-keep class ro.exerenrzsampmobile.game.ui.widgets.* { *; }
+-keep class ro.exerenrzsampmobile.game.ui.widgets.adapter.* { *; }
 
--keep class ro.alynsampmobile.launcher.utils.SignatureChecker { *; }
+-keep class ro.exerenrzsampmobile.launcher.utils.SignatureChecker { *; }
 
 # for minify
 -dontwarn javax.servlet.**

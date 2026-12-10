@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/import_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D0D12"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/import_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Data GTA: SA dibutuhkan"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/import_desc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="ExSAMP membutuhkan GTA: SA resmi yang terpasang, atau file OBB main dan patch milik Anda sendiri. Data tidak diunduh dari internet."
+        android:textColor="#A0A0B0"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/import_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="Android 11+: bila pemilih file tidak menampilkan folder Android/obb, salin OBB ke Downloads dulu lalu pilih dari sana."
+        android:textColor="#6B7280"
+        android:textSize="11sp" />
+
+    <Button
+        android:id="@+id/btn_pick_main"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/srv_accent"
+        android:text="Pilih OBB main"
+        android:textColor="#FFFFFF" />
+
+    <Button
+        android:id="@+id/btn_pick_patch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:backgroundTint="@color/srv_accent_dim"
+        android:text="Pilih OBB patch"
+        android:textColor="#FFFFFF" />
+
+    <Button
+        android:id="@+id/btn_import_from_gta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:backgroundTint="@color/srv_accent_dim"
+        android:text="Impor dari GTA SA terpasang (APK/split)"
+        android:textColor="#FFFFFF" />
+
+    <TextView
+        android:id="@+id/import_mode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Mode: Penuh"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_mode_full"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/srv_accent"
+            android:text="Penuh"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btn_mode_lite"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/srv_accent_dim"
+            android:text="Hemat (eksperimental)"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/import_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="8dp"
+        android:layout_marginTop="16dp"
+        android:max="100"
+        android:progress="0"
+        android:progressTint="@color/srv_accent" />
+
+    <TextView
+        android:id="@+id/import_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text=""
+        android:textColor="#A0A0B0"
+        android:textSize="11sp" />
+
+    <Button
+        android:id="@+id/btn_import_cancel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#2A343B"
+        android:text="Batal"
+        android:textColor="#FFFFFF" />
+</LinearLayout>

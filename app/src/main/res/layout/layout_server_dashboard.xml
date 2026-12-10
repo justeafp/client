@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -21,20 +22,24 @@
             android:layout_width="@dimen/_28sdp"
             android:layout_height="@dimen/_28sdp"
             android:adjustViewBounds="true"
-            android:src="@drawable/samp_logo" />
+            android:src="@drawable/ic_launcher_foreground" />
 
         <LinearLayout
+            android:id="@+id/server_header_layout"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_8sdp"
             android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/server_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/montserrat_bold"
-                android:text="CANDA CANDU ROLEPLAY"
+                android:text="EXSAMP"
                 android:textColor="#FFFFFF"
                 android:textSize="@dimen/_12ssp"
                 android:textStyle="bold" />
@@ -183,7 +188,7 @@
             </LinearLayout>
 
             <!-- Realtime Ping Waveform Graph -->
-            <ro.alynsampmobile.launcher.ui.view.PingGraphView
+            <ro.exerenrzsampmobile.launcher.ui.view.PingGraphView
                 android:id="@+id/ping_graph_view"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -199,7 +204,7 @@
                 android:ellipsize="end"
                 android:fontFamily="@font/montserrat"
                 android:maxLines="1"
-                android:text="Gamemode: CCRP Roleplay v1.0 • Bahasa: Indonesia"
+                android:text="Gamemode: ExSAMP Roleplay v1.0 • Bahasa: Indonesia"
                 android:textColor="#777788"
                 android:textSize="@dimen/_7ssp" />
 

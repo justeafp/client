@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/_8sdp"
+    android:paddingEnd="@dimen/_8sdp"
+    android:paddingTop="@dimen/_6sdp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:fontFamily="@font/montserrat"
+        android:text="Alamat server"
+        android:textColor="#A0A0B0"
+        android:textSize="@dimen/_7ssp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/et_address"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_32sdp"
+        android:layout_marginTop="@dimen/_4sdp"
+        android:background="@drawable/bg_input_field"
+        android:fontFamily="@font/montserrat_bold"
+        android:hint="contoh: 192.168.1.5:7777"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingStart="@dimen/_8sdp"
+        android:paddingEnd="@dimen/_8sdp"
+        android:singleLine="true"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#666677"
+        android:textSize="@dimen/_9ssp" />
+
+    <!-- Mode protokol: default 0.3.7, aktifkan untuk server 0.3.DL (model custom) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/montserrat"
+            android:text="Mode 0.3.DL (model custom)"
+            android:textColor="#A0A0B0"
+            android:textSize="@dimen/_7ssp"
+            android:textStyle="bold" />
+
+        <Switch
+            android:id="@+id/sw_protocol_dl"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="false" />
+    </LinearLayout>
+
+    <!-- DEBUG ONLY: kirim RPC 184 sekali setelah daftar model diterima (uji M1) -->
+    <LinearLayout
+        android:id="@+id/row_debug_finish"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/montserrat"
+            android:text="[DEBUG] Kirim FinishDownload (184)"
+            android:textColor="#A0A0B0"
+            android:textSize="@dimen/_7ssp"
+            android:textStyle="bold" />
+
+        <Switch
+            android:id="@+id/sw_debug_finish"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="false" />
+    </LinearLayout>
+</LinearLayout>

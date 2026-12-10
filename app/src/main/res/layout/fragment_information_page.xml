@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -20,14 +21,14 @@
         android:orientation="vertical"
         android:padding="@dimen/_12sdp">
 
-        <!-- Logo CCRP -->
+        <!-- Logo ExSAMP -->
         <ImageView
             android:id="@+id/logo"
             android:layout_width="@dimen/_65sdp"
             android:layout_height="@dimen/_65sdp"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/alyn_sa_mp"
-            android:src="@drawable/samp_logo" />
+            android:contentDescription="@string/exerenrz_sa_mp"
+            android:src="@drawable/ic_launcher_foreground" />
 
         <!-- Title & Subtitle -->
         <TextView
@@ -36,7 +37,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_6sdp"
             android:fontFamily="@font/montserrat_bold"
-            android:text="CANDA CANDU"
+            android:text="ExSAMP"
             android:textColor="#FFFFFF"
             android:textSize="@dimen/_13ssp"
             android:textStyle="bold" />
@@ -139,7 +140,7 @@
             android:layout_marginTop="@dimen/_10sdp"
             android:fontFamily="@font/montserrat"
             android:gravity="center"
-            android:text="Selamat datang di Canda Candu Roleplay!\nServer SA-MP Mobile Indonesia terbaik dengan performa lancar."
+            android:text="Selamat datang di ExSAMP!\nServer SA-MP Mobile Indonesia terbaik dengan performa lancar."
             android:textColor="#9999AA"
             android:textSize="@dimen/_7ssp" />
 

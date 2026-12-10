@@ -1,98 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
 <resources>
     <color name="colorAccent">#ffffff</color>
-    <color name="colorBackground">#FF4081</color>
-    <color name="colorPrimary">#E91E63</color>
-    <color name="colorPrimaryDark">#880E4F</color>
-    <color name="colorTabBackground">#ff000000</color>
-    <color name="colorTabSelected">#ff000000</color>
-    <color name="colorTextDisabled">#7fffffff</color>
+    <color name="colorPrimary">#2F8FB5</color>
+    <color name="colorPrimaryDark">#0B4A63</color>
     <color name="colorTextHigh">#ffffffff</color>
-    <color name="colorTextMedium">#beffffff</color>
 
-    <!--    md3     -->
-    <color name="seed">#E91E63</color>
-    <color name="md_theme_light_primary">#E91E63</color>
+    <!--    md3  (aksen: biru laut #2F8FB5)    -->
+    <color name="seed">#2F8FB5</color>
+
+    <!-- Light -->
+    <color name="md_theme_light_primary">#1F6E90</color>
     <color name="md_theme_light_onPrimary">#FFFFFF</color>
-    <color name="md_theme_light_primaryContainer">#FFD8E4</color>
-    <color name="md_theme_light_onPrimaryContainer">#3B0018</color>
-    <color name="md_theme_light_secondary">#74565F</color>
+    <color name="md_theme_light_primaryContainer">#C9E4F1</color>
+    <color name="md_theme_light_onPrimaryContainer">#08293A</color>
+    <color name="md_theme_light_secondary">#4E626D</color>
     <color name="md_theme_light_onSecondary">#FFFFFF</color>
-    <color name="md_theme_light_secondaryContainer">#FFD9E2</color>
-    <color name="md_theme_light_onSecondaryContainer">#2B151C</color>
-    <color name="md_theme_light_tertiary">#7C5635</color>
+    <color name="md_theme_light_secondaryContainer">#D6E6EE</color>
+    <color name="md_theme_light_onSecondaryContainer">#0F1E26</color>
+    <color name="md_theme_light_tertiary">#5C5B7D</color>
     <color name="md_theme_light_onTertiary">#FFFFFF</color>
-    <color name="md_theme_light_tertiaryContainer">#FFDCC2</color>
-    <color name="md_theme_light_onTertiaryContainer">#2E1500</color>
+    <color name="md_theme_light_tertiaryContainer">#E3E0FA</color>
+    <color name="md_theme_light_onTertiaryContainer">#191830</color>
     <color name="md_theme_light_error">#BA1A1A</color>
     <color name="md_theme_light_errorContainer">#FFDAD6</color>
     <color name="md_theme_light_onError">#FFFFFF</color>
     <color name="md_theme_light_onErrorContainer">#410002</color>
-    <color name="md_theme_light_background">#FFFBFF</color>
-    <color name="md_theme_light_onBackground">#201A1B</color>
-    <color name="md_theme_light_surface">#FFFBFF</color>
-    <color name="md_theme_light_onSurface">#201A1B</color>
-    <color name="md_theme_light_surfaceVariant">#F2DDE2</color>
-    <color name="md_theme_light_onSurfaceVariant">#514347</color>
-    <color name="md_theme_light_outline">#837377</color>
-    <color name="md_theme_light_inverseOnSurface">#FAEEEF</color>
-    <color name="md_theme_light_inverseSurface">#352F30</color>
-    <color name="md_theme_light_inversePrimary">#FFB1C8</color>
+    <color name="md_theme_light_background">#F6FAFC</color>
+    <color name="md_theme_light_onBackground">#171C1F</color>
+    <color name="md_theme_light_surface">#F6FAFC</color>
+    <color name="md_theme_light_onSurface">#171C1F</color>
+    <color name="md_theme_light_surfaceVariant">#DBE4E9</color>
+    <color name="md_theme_light_onSurfaceVariant">#3F484D</color>
+    <color name="md_theme_light_outline">#70797E</color>
+    <color name="md_theme_light_inverseOnSurface">#ECF1F4</color>
+    <color name="md_theme_light_inverseSurface">#2B3134</color>
+    <color name="md_theme_light_inversePrimary">#9ACCE3</color>
     <color name="md_theme_light_shadow">#000000</color>
-    <color name="md_theme_light_surfaceTint">#E91E63</color>
-    <color name="md_theme_light_surfaceTintColor">#E91E63</color>
-    <color name="md_theme_dark_primary">#FFB1C8</color>
-    <color name="md_theme_dark_onPrimary">#5E002B</color>
-    <color name="md_theme_dark_primaryContainer">#83003E</color>
-    <color name="md_theme_dark_onPrimaryContainer">#FFD8E4</color>
-    <color name="md_theme_dark_secondary">#E3BDC6</color>
-    <color name="md_theme_dark_onSecondary">#422931</color>
-    <color name="md_theme_dark_secondaryContainer">#5B3F47</color>
-    <color name="md_theme_dark_onSecondaryContainer">#FFD9E2</color>
-    <color name="md_theme_dark_tertiary">#EFBD94</color>
-    <color name="md_theme_dark_onTertiary">#472A0C</color>
-    <color name="md_theme_dark_tertiaryContainer">#613F20</color>
-    <color name="md_theme_dark_onTertiaryContainer">#FFDCC2</color>
+    <color name="md_theme_light_surfaceTint">#1F6E90</color>
+    <color name="md_theme_light_surfaceTintColor">#1F6E90</color>
+
+    <!-- Dark -->
+    <color name="md_theme_dark_primary">#9ACCE3</color>
+    <color name="md_theme_dark_onPrimary">#0B3447</color>
+    <color name="md_theme_dark_primaryContainer">#0B4A63</color>
+    <color name="md_theme_dark_onPrimaryContainer">#C9E4F1</color>
+    <color name="md_theme_dark_secondary">#B4C9D3</color>
+    <color name="md_theme_dark_onSecondary">#20343E</color>
+    <color name="md_theme_dark_secondaryContainer">#364B56</color>
+    <color name="md_theme_dark_onSecondaryContainer">#D0E4EE</color>
+    <color name="md_theme_dark_tertiary">#C4C2EA</color>
+    <color name="md_theme_dark_onTertiary">#2C2A4A</color>
+    <color name="md_theme_dark_tertiaryContainer">#43466B</color>
+    <color name="md_theme_dark_onTertiaryContainer">#E3E0FA</color>
     <color name="md_theme_dark_error">#FFB4AB</color>
     <color name="md_theme_dark_errorContainer">#93000A</color>
     <color name="md_theme_dark_onError">#690005</color>
     <color name="md_theme_dark_onErrorContainer">#FFDAD6</color>
-    <color name="md_theme_dark_background">#201A1B</color>
-    <color name="md_theme_dark_onBackground">#EAE0E1</color>
-    <color name="md_theme_dark_surface">#201A1B</color>
-    <color name="md_theme_dark_onSurface">#EAE0E1</color>
-    <color name="md_theme_dark_surfaceVariant">#514347</color>
-    <color name="md_theme_dark_onSurfaceVariant">#D5C2C6</color>
-    <color name="md_theme_dark_outline">#9E8C90</color>
-    <color name="md_theme_dark_inverseOnSurface">#201A1B</color>
-    <color name="md_theme_dark_inverseSurface">#EAE0E1</color>
-    <color name="md_theme_dark_inversePrimary">#B9005B</color>
+    <color name="md_theme_dark_background">#0E1418</color>
+    <color name="md_theme_dark_onBackground">#DDE3E7</color>
+    <color name="md_theme_dark_surface">#0E1418</color>
+    <color name="md_theme_dark_onSurface">#DDE3E7</color>
+    <color name="md_theme_dark_surfaceVariant">#3F484D</color>
+    <color name="md_theme_dark_onSurfaceVariant">#BFC8CD</color>
+    <color name="md_theme_dark_outline">#8A9398</color>
+    <color name="md_theme_dark_inverseOnSurface">#0E1418</color>
+    <color name="md_theme_dark_inverseSurface">#DDE3E7</color>
+    <color name="md_theme_dark_inversePrimary">#1F6E90</color>
     <color name="md_theme_dark_shadow">#000000</color>
-    <color name="md_theme_dark_surfaceTint">#FFB1C8</color>
-    <color name="md_theme_dark_surfaceTintColor">#FFB1C8</color>
+    <color name="md_theme_dark_surfaceTint">#9ACCE3</color>
+    <color name="md_theme_dark_surfaceTintColor">#9ACCE3</color>
 
-    <color name="md3_navigationbar_night">#1D2B2E</color>
-    <color name="md3_navigationbar_light">#E6F0F0</color>
-    <color name="md3_statusbar_light">#FFFBFF</color>
-    <color name="md3_statusbar_night">#1C1B1F</color>
+    <color name="md3_navigationbar_night">#0B1013</color>
+    <color name="md3_statusbar_night">#0B1013</color>
 
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="grey">#b8b8b8</color>
 
+    <!-- Warna ikon navigasi & elemen lain yang masih dipakai -->
     <color name="home">#121212</color>
     <color name="play">#121212</color>
     <color name="settings">#121212</color>
     <color name="support">#121212</color>
-
     <color name="dialog_color_1">#8a8a8a</color>
-    <color name="backgroundColor">#121212</color>
 
-    <color name="security">#121212</color>
     <color name="faq">#b8b8b8</color>
+    <color name="security">#121212</color>
+
+    <!-- ===== Servers page design tokens (aksen biru laut) ===== -->
+    <!-- Netral gelap sedikit kebiruan -->
+    <color name="srv_surface">#0E1418</color>
+    <color name="srv_surface_variant">#171F25</color>
+    <color name="srv_outline">#2A343B</color>
+    <color name="srv_text_primary">#E8EAED</color>
+    <color name="srv_text_secondary">#9AA0A6</color>
+    <color name="srv_text_tertiary">#6B7178</color>
+    <!-- Aksen tunggal (biru laut tenang) -->
+    <color name="srv_accent">#2F8FB5</color>
+    <color name="srv_on_accent">#08293A</color>
+    <color name="srv_accent_dim">#0B4A63</color>
+    <!-- Status (hanya untuk status, bukan dekorasi) -->
+    <color name="srv_status_online">#4CAF7D</color>
+    <color name="srv_status_offline">#8A9099</color>
+    <color name="srv_status_warn">#D9822B</color>
 </resources>
