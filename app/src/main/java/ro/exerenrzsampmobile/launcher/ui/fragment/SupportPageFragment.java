@@ -54,6 +54,16 @@ public class SupportPageFragment extends Fragment {
 
         adapter = new TutorialAdapter(new ArrayList<>(fullList), this::openUrl);
         recyclerView.setAdapter(adapter);
+        /* Bagian tutorial dihapus atas permintaan: daftar dan tab disembunyikan. */
+        recyclerView.setVisibility(View.GONE);
+        view.findViewById(R.id.tab_all).setVisibility(View.GONE);
+        view.findViewById(R.id.tab_ic).setVisibility(View.GONE);
+        view.findViewById(R.id.tab_voice).setVisibility(View.GONE);
+        view.findViewById(R.id.tab_jobs).setVisibility(View.GONE);
+        view.findViewById(R.id.tab_mobilador).setVisibility(View.GONE);
+        view.findViewById(R.id.tab_troubleshoot).setVisibility(View.GONE);
+        View search = view.findViewById(R.id.faqsearch);
+        if (search != null) search.setVisibility(View.GONE);
 
         // Tab click listeners
         tabAll.setOnClickListener(v -> setCategory("ALL", tabAll));

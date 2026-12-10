@@ -146,14 +146,16 @@
 
     </LinearLayout>
 
-    <!-- Right Panel: Previews & Server Highlights -->
+    <!-- Panel pengumuman/highlights dihapus atas permintaan. RecyclerView dipertahankan
+         (visibility gone) agar kode fragment tetap aman tanpa NPE. -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1.2"
-        android:background="#16161E"
+        android:background="@color/srv_surface_variant"
         android:orientation="vertical"
-        android:padding="@dimen/_12sdp">
+        android:padding="@dimen/_12sdp"
+        android:visibility="gone">
 
         <TextView
             android:layout_width="wrap_content"
@@ -162,7 +164,8 @@
             android:text="SERVER HIGHLIGHTS &amp; PREVIEWS"
             android:textColor="#FFFFFF"
             android:textSize="@dimen/_11ssp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"

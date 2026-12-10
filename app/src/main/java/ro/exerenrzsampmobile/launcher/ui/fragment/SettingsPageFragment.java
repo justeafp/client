@@ -42,7 +42,6 @@ public class SettingsPageFragment extends Fragment {
     private MaterialButton data_full, data_lite, restore_button;
     private MaterialButton chat_minus, chat_strings, chat_plus;
     private TextInputEditText chatposx, chatposy, chatsizex, chatsizey, fontsize;
-    private TextInputEditText playerNameInput;
     private SharedPreferences settings_prefs;
 
     private LinearLayout mods_layout;
@@ -68,9 +67,6 @@ public class SettingsPageFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        view.findViewById(R.id.playerNameIcon).setOnClickListener(v ->
-                showOptionInfo("Player Name", "Set your in-game player name (nickname). Maximum 24 characters. This name will be pre-filled when connecting to any server."));
 
         view.findViewById(R.id.sampIcon).setOnClickListener(v ->
                 showOptionInfo("SA-MP Version", "Select whichever SA-MP version you prefer from the dropdown."));
@@ -163,7 +159,6 @@ public class SettingsPageFragment extends Fragment {
         chatsizey = view.findViewById(R.id.chatsizey);
 
         fontsize = view.findViewById(R.id.fontsize);
-        playerNameInput = view.findViewById(R.id.player_name_input);
     }
 
     private void setupListeners() {
@@ -192,7 +187,6 @@ public class SettingsPageFragment extends Fragment {
         setupRestoreButton();
         setupChatButtons();
         setupTextWatchers();
-        setupPlayerNameListener();
     }
 
     private void setupSwitchListeners() {
@@ -298,23 +292,6 @@ public class SettingsPageFragment extends Fragment {
         setupTextWatcher(fontsize, "font_size", text -> text.isEmpty() ? 0.0f : Float.parseFloat(text));
     }
 
-    private void setupPlayerNameListener() {
-        playerNameInput.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                String name = s.toString().trim();
-                settings_prefs.edit().putString("nick_name", name).apply();
-                Utils.saveSettings(getContext());
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-    }
-
     private <T> void setupTextWatcher(TextInputEditText editText, String key, Function<String, T> parser) {
         editText.addTextChangedListener(new TextWatcher() {
             @Override
@@ -374,12 +351,6 @@ public class SettingsPageFragment extends Fragment {
         chatsizey.setText(String.valueOf(settings_prefs.getInt("chat_sizey", 150)));
 
         fontsize.setText(String.valueOf(settings_prefs.getFloat("font_size", 26.0f)));
-
-        // Load saved nickname
-        String savedNick = settings_prefs.getString("nick_name", "");
-        if (!savedNick.equals(playerNameInput.getText() != null ? playerNameInput.getText().toString() : "")) {
-            playerNameInput.setText(savedNick);
-        }
     }
 
     private void savePreference(String key, Object value) {

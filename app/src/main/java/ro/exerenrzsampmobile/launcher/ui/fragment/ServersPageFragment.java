@@ -238,8 +238,10 @@ public class ServersPageFragment extends Fragment {
         v.findViewById(R.id.btn_favorite).setOnClickListener(x -> addFavorite());
         v.findViewById(R.id.btn_copy).setOnClickListener(x -> copyAddress());
         v.findViewById(R.id.btn_player_list).setOnClickListener(x -> showPlayerListDialog());
-        v.findViewById(R.id.btn_add_server).setOnClickListener(x ->
-                startActivity(new Intent(requireContext(), ro.exerenrzsampmobile.launcher.ServerManagerActivity.class)));
+        v.findViewById(R.id.btn_add_server).setOnClickListener(x -> {
+            startActivity(new Intent(requireContext(), ro.exerenrzsampmobile.launcher.ServerManagerActivity.class));
+            requireActivity().overridePendingTransition(R.anim.fade_in_slide, R.anim.fade_out_slide);
+        });
 
         SharedPreferences prefs = requireContext()
                 .getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
