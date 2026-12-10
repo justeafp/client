@@ -186,29 +186,12 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         boolean dataInstalled = Utils.isGameDataInstalled(this);
 
         if (!BuildConfig.DATA_DOWNLOAD_ENABLED) {
-            // Unduhan dari server dinonaktifkan (default). Data GTA SA dari
-            // instalasi pemain sendiri diimpor lewat layar importer, tanpa jaringan.
+            // Fase uji: importer tidak dipaksa. Data game diisi manual ke folder files/
+            // (lihat docs/data-import.md untuk struktur folder yang dibaca native).
             java.io.File readyRoot = GtaDataImporter.findReadyDataRoot(this);
-            if (readyRoot != null) {
-                Log.i("DataImport", "Startup: marker complete ditemukan di " + readyRoot);
-                new Handler().postDelayed(this::startMain, 2500);
-                return;
-            }
-            java.io.File migratedRoot = GtaDataImporter.migrateExistingData(this);
-            if (migratedRoot != null) {
-                Log.i("DataImport", "Startup: data lama lengkap, marker dibuat di " + migratedRoot
-                        + " (ambang ukuran " + Utils.convertBytesToString(GtaDataImporter.EXISTING_DATA_MIN_BYTES) + ")");
-                new Handler().postDelayed(this::startMain, 2500);
-                return;
-            }
-            Log.w("DataImport", "Startup: data GTA tidak lengkap/marker tidak valid; buka importer");
-            if (!GtaDataImporter.isDataReady(this)) {
-                Intent importer = new Intent(SplashActivity.this, UpdateActivity.class);
-                importer.putExtra("mode", UpdateActivity.UpdateMode.DataImport.name());
-                startActivity(importer);
-                finish();
-                return;
-            }
+            Log.i("DataImport", readyRoot != null
+                    ? "Startup: data siap di " + readyRoot
+                    : "Startup: data belum ada; dilewati (diisi manual saat uji)");
             new Handler().postDelayed(this::startMain, 2500);
             return;
         }
