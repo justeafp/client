@@ -29,9 +29,9 @@ Diperbarui dari kode dan git, bukan laporan lama. Terakhir: build debug **SUCCES
 
 | Item | Status | Bukti |
 |---|---|---|
-| N1 Scoreboard | SEBAGIAN | dua tap, ID-based selection, pitch baris terukur sudah ada; Tahap 2 (animasi/theme) belum lengkap |
-| N2 overlay per-server aman | SEBAGIAN | `dl::setServerOverlayPath` + hook `OS_FileOpen` ada; indeks snapshot atomik & whitelist ekstensi **BELUM** |
-| N3 DL M2 downloader | DITUNDA | handler 179/183/185 ada, tetapi belum ada unduhan, cache, atau RPC 184 otomatis |
+| N1 Scoreboard | SELESAI (kompilasi) | dua tap + seleksi berbasis ID; animasi buka/tutup, `isOpen`/`visible`, latar redup 0-0.35 (`UITheme::DimMaxAlpha`), token `UITheme.h`, sort header, ping berwarna, penanda lokal |
+| N2 overlay per-server aman | SELESAI (kompilasi) | `Net/OverlayIndex.h/.cpp`: snapshot atomik (`shared_ptr<const>`), realpath, whitelist ekstensi, tambah-entri bertahap; hook hanya mode DL dan hanya lookup memori (`Game/Hooks.cpp:OS_FileOpen`) |
+| N3 DL M2 downloader | SEBAGIAN | `launcher/utils/CustomModelDownloader.java`: CRC cache, `.part`+rename, retry backoff, LRU, UA `SAMP/0.3`, http(s) saja. **BELUM**: jembatan JNI native, progres overlay ImGui, pemicu RPC 184 otomatis, menu hapus cache |
 | N4 DL M3-M6 model store | DITUNDA | offset model store ada (`Addr.h:8-10`), wrapper clump/txd belum ada |
 | N5 Screenshot F8 + chat PC | DITUNDA - SPESIFIKASI HILANG | - |
 | N6 Gyro + sensitivitas terpisah | DITUNDA - SPESIFIKASI HILANG | - |

@@ -8,7 +8,7 @@ elseif (${ANDROID_ABI} STREQUAL "arm64-v8a")
     add_definitions(-DVER_x32=false)
 endif ()
 
-file(GLOB INCLUDE_FILES
+file(GLOB INCLUDE_FILES CONFIGURE_DEPENDS
         *.h
         Game/*.h
         Game/**/*.h
@@ -23,7 +23,7 @@ file(GLOB INCLUDE_FILES
         CEF/*.h
 )
 
-file(GLOB SOURCE_FILES
+file(GLOB SOURCE_FILES CONFIGURE_DEPENDS
         *.cpp
         Game/*.cpp
         Game/AdjustableHUDHook.cpp

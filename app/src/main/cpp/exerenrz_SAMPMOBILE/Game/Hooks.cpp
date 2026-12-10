@@ -7,6 +7,7 @@
 #include "../UI/UI.h"
 #include "../Net/NetGame.h"
 #include "../Net/CustomModelRegistry.h"
+#include "../Net/OverlayIndex.h"
 #include "../Client.h"
 #include "../Settings.h"
 #include "ThreadOptimizer.h"
@@ -396,20 +397,24 @@ DECL_HOOK(int, OS_FileOpen, int a1, uintptr_t handle, char *name, int a2)
 {
 	char path[0xff] = {0};
 
-	/* Overlay aset per server (FiveM-style): kalau server mengirim data custom
-	 * dan file ini ada di folder overlay, pakai versi server. Selain itu jatuh
-	 * ke data dasar seperti biasa (server tanpa custom = polosan). */
+	/* Overlay aset per server: hanya mode DL. Lookup memori pada snapshot indeks,
+	 * bukan stat/fopen per file. Mode 0.3.7 tidak menjalankan kode ini. */
 	static char overlayPath[0xff];
-	{
-		std::string overlayDir = dl::getServerOverlayPath();
-		if (!overlayDir.empty() && name != nullptr) {
-			snprintf(overlayPath, sizeof(overlayPath), "%s/%s", overlayDir.c_str(), name);
-			FILE* test = fopen(overlayPath, "rb");
-			if (test != nullptr) {
-				fclose(test);
-				spdlog::info("overlay hit: {}", name);
-				name = overlayPath;
-				goto ret;
+	if (Settings::protocolDl() && name != nullptr) {
+		dl::OverlaySnapshot index = dl::globalOverlayIndex().snapshot();
+		if (index && !index->empty()) {
+			std::string key = name;
+			std::replace(key.begin(), key.end(), '\\', '/');
+			std::transform(key.begin(), key.end(), key.begin(),
+					[](unsigned char c) { return (char) std::tolower(c); });
+			auto it = index->find(key);
+			if (it != index->end()) {
+				const std::string& overlayDir = dl::getServerOverlayPath();
+				if (!overlayDir.empty() &&
+						snprintf(overlayPath, sizeof(overlayPath), "%s/%s", overlayDir.c_str(), it->second.c_str()) > 0) {
+					name = overlayPath;
+					goto ret;
+				}
 			}
 		}
 	}

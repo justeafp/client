@@ -12,6 +12,7 @@
 #include "Game/AudioStream.h"
 #include "Net/NetGame.h"
 #include "Net/CustomModelRegistry.h"
+#include "Net/OverlayIndex.h"
 #include <dirent.h>
 #include "Voice/Plugin.h"
 #include "Crashlytics.h"
@@ -149,14 +150,17 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 			if (d != nullptr) {
 				closedir(d);
 				dl::setServerOverlayPath(overlayDir);
+				dl::globalOverlayIndex().rebuildFromDirectory(overlayDir);
 			}
 			else {
 				dl::setServerOverlayPath("");
+				dl::globalOverlayIndex().clear();
 			}
 		}
 		else {
 			fclose(probe);
 			dl::setServerOverlayPath("");
+			dl::globalOverlayIndex().clear();
 		}
 	}
 

@@ -247,13 +247,20 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 
 	float uiScale = UISettings::scaleFactor().y > 0.0f ? UISettings::scaleFactor().y : 1.0f;
 
-	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.13f, 0.13f, 0.13f, 0.70f));
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(
+			UITheme::ScoreboardPanel.Value.x, UITheme::ScoreboardPanel.Value.y,
+			UITheme::ScoreboardPanel.Value.z, UITheme::ScoreboardPanel.Value.w * m_anim));
 	ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.75f, 0.75f, 0.75f, 1.0f));
 	ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.80f));
 	ImGui::PushStyleVar(ImGuiStyleVar_Alpha, m_anim);
 
 	ImGui::Begin("Scoreboard", nullptr,
 			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+
+	/* Latar redup di belakang panel: 0 -> 0.35 mengikuti animasi. */
+	ImGui::GetBackgroundDrawList()->AddRectFilled(
+			ImVec2(0.0f, 0.0f), ImGui::GetIO().DisplaySize,
+			ImColor(0.0f, 0.0f, 0.0f, UITheme::DimMaxAlpha * m_anim));
 
 	ImGui::Columns(2, "ScoreboardInfo", false);
 	if (pNetGame) ImGui::Text("%s", Encoding::cp2utf(pNetGame->m_hostName).c_str());
