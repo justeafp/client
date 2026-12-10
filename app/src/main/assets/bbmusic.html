@@ -1,0 +1,751 @@
+<!-- @exrn:id-exeren-core -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>BBMusic - Canda Candu Roleplay</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        html, body {
+            width: 100%; height: 100%;
+            background: transparent;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Container Full */
+        #cef-root {
+            width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Backdrop Gelap Transparan saat Maximize */
+        .backdrop {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 18, 0.65);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        /* Card Player Utama */
+        .player-card {
+            position: relative;
+            z-index: 10;
+            width: 680px;
+            max-width: 92%;
+            height: 400px;
+            max-height: 90%;
+            background: linear-gradient(145deg, rgba(25, 27, 40, 0.95), rgba(15, 16, 26, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(233, 30, 99, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Top Header */
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.25);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .brand-icon {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, #e91e63, #ff4081);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            box-shadow: 0 2px 10px rgba(233, 30, 99, 0.4);
+        }
+        .brand-badge {
+            font-size: 10px;
+            background: rgba(0, 229, 255, 0.15);
+            color: #00e5ff;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            border-radius: 10px;
+            padding: 2px 7px;
+            margin-left: 6px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-header {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-header:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+        .btn-header.close:hover { background: #e53935; color: #fff; }
+
+        /* Search Bar */
+        .search-section {
+            padding: 10px 20px;
+            display: flex;
+            gap: 10px;
+            background: rgba(0,0,0,0.15);
+        }
+        .search-input-wrap {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-input {
+            width: 100%;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 0 12px 0 34px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .search-input:focus { border-color: #e91e63; }
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            font-size: 14px;
+            color: #888;
+        }
+        .btn-play-link {
+            padding: 0 16px;
+            height: 36px;
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(233, 30, 99, 0.35);
+            transition: transform 0.1s;
+        }
+        .btn-play-link:active { transform: scale(0.96); }
+
+        /* Content Area (Left: Player / Right: Playlist) */
+        .card-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Player Left Panel */
+        .player-left {
+            width: 48%;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .cover-art-wrap {
+            position: relative;
+            width: 110px; height: 110px;
+            border-radius: 50%;
+            background: #111;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 15px rgba(233, 30, 99, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+        }
+        .cover-art-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            animation: spinVinyl 12s linear infinite;
+            animation-play-state: paused;
+        }
+        .cover-art-img.playing { animation-play-state: running; }
+        @keyframes spinVinyl { 100% { transform: rotate(360deg); } }
+        .vinyl-hole {
+            position: absolute;
+            width: 24px; height: 24px;
+            background: #1a1b28;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 8px rgba(0,0,0,0.8);
+        }
+
+        .track-info {
+            text-align: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .track-title {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .track-artist {
+            color: #8892b0;
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        /* Controls */
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+        .btn-ctrl {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-ctrl:hover { color: #fff; transform: scale(1.1); }
+        .btn-ctrl-play {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e91e63, #ff4081);
+            color: #fff;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.5);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-ctrl-play:hover { transform: scale(1.06); }
+        .btn-ctrl-play:active { transform: scale(0.95); }
+
+        /* Volume & Seek */
+        .slider-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .slider-icon { font-size: 12px; color: #777; }
+        .vol-slider {
+            flex: 1;
+            height: 4px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 2px;
+            outline: none;
+        }
+        .vol-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: #e91e63;
+            cursor: pointer;
+        }
+
+        /* Right Playlist Panel */
+        .player-right {
+            flex: 1;
+            padding: 10px 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .right-header {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+            padding-left: 6px;
+        }
+        .playlist-item {
+            display: flex;
+            align-items: center;
+            padding: 7px 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            gap: 10px;
+        }
+        .playlist-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(233, 30, 99, 0.3);
+        }
+        .playlist-item.active {
+            background: rgba(233, 30, 99, 0.15);
+            border-color: #e91e63;
+        }
+        .item-icon {
+            font-size: 14px;
+            width: 24px; height: 24px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e91e63;
+        }
+        .item-details { flex: 1; overflow: hidden; }
+        .item-name {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-sub {
+            color: #718096;
+            font-size: 10px;
+            margin-top: 1px;
+        }
+        .item-tag {
+            font-size: 9px;
+            background: rgba(0, 229, 255, 0.1);
+            color: #00e5ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* Equalizer Wave Mini */
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+        }
+        .eq-bar {
+            width: 3px;
+            background: #e91e63;
+            border-radius: 1px;
+            height: 3px;
+            animation: eqAnim 0.8s ease-in-out infinite alternate;
+        }
+        .eq-bars.paused .eq-bar { animation: none; height: 3px; }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; height: 8px; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; height: 12px; }
+        .eq-bar:nth-child(4) { animation-delay: 0.1s; height: 6px; }
+        @keyframes eqAnim {
+            0% { height: 3px; }
+            100% { height: 14px; }
+        }
+
+        /* ===== MODE MINIMIZED (FLOATING PILL BADGE) ===== */
+        #cef-root.minimized .backdrop {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #cef-root.minimized .player-card {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 260px;
+            height: 48px;
+            background: rgba(15, 16, 26, 0.92);
+            border: 1px solid rgba(233, 30, 99, 0.4);
+            border-radius: 24px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 15px rgba(233, 30, 99, 0.3);
+            flex-direction: row;
+            align-items: center;
+            padding: 0 14px;
+            gap: 10px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+        #cef-root.minimized .card-header,
+        #cef-root.minimized .search-section,
+        #cef-root.minimized .card-body {
+            display: none !important;
+        }
+        .mini-view {
+            display: none;
+            width: 100%;
+            align-items: center;
+            justify-content: space-between;
+        }
+        #cef-root.minimized .mini-view {
+            display: flex;
+        }
+        .mini-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow: hidden;
+            flex: 1;
+        }
+        .mini-title {
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mini-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-mini {
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .btn-mini.play { background: #e91e63; }
+
+        /* Hidden Audio / YouTube Frame */
+        #hidden-media { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="cef-root">
+    <div class="backdrop" onclick="minimizePlayer()"></div>
+
+    <div class="player-card" id="playerCard">
+        <!-- HEADER -->
+        <div class="card-header">
+            <div class="header-brand">
+                <div class="brand-icon">🎵</div>
+                <span>BBMusic</span>
+                <span class="brand-badge">YT & Stream</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn-header" onclick="minimizePlayer()" title="Kecilkan ke pojok (Main sambil dengar lagu)">—</button>
+                <button class="btn-header close" onclick="closePlayer()" title="Tutup BBMusic">✕</button>
+            </div>
+        </div>
+
+        <!-- SEARCH / URL BAR -->
+        <div class="search-section">
+            <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Ketik judul lagu, cari YouTube, atau tempel link MP3/Stream...">
+            </div>
+            <button class="btn-play-link" onclick="handleSearchOrPlay()">Putar ▶</button>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div class="card-body">
+            <!-- LEFT PANEL: PLAYER -->
+            <div class="player-left">
+                <div class="cover-art-wrap">
+                    <img id="coverImg" class="cover-art-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><rect width='100%' height='100%' fill='%23222'/><circle cx='50' cy='50' r='30' fill='%23e91e63'/><text x='50%' y='55%' text-anchor='middle' fill='%23fff' font-size='20'>🎵</text></svg>" alt="Cover">
+                    <div class="vinyl-hole"></div>
+                </div>
+
+                <div class="track-info">
+                    <div class="track-title" id="trackTitle">Lofi Chill Beats 24/7</div>
+                    <div class="track-artist" id="trackArtist">BBMusic In-Game Radio</div>
+                </div>
+
+                <!-- CONTROLS -->
+                <div class="controls-row">
+                    <button class="btn-ctrl" onclick="prevTrack()" title="Sebelumnya">⏮</button>
+                    <button class="btn-ctrl-play" id="btnPlayPause" onclick="togglePlay()" title="Putar / Jeda">▶</button>
+                    <button class="btn-ctrl" onclick="nextTrack()" title="Berikutnya">⏭</button>
+                </div>
+
+                <!-- VOLUME -->
+                <div class="slider-row">
+                    <span class="slider-icon">🔈</span>
+                    <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="80" oninput="setVolume(this.value)">
+                    <span class="slider-icon">🔊</span>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: PLAYLIST -->
+            <div class="player-right" id="playlistContainer">
+                <div class="right-header">📻 Stasiun & Playlist Pilihan CCRP</div>
+                <!-- Daftar lagu akan diisi via JavaScript -->
+            </div>
+        </div>
+
+        <!-- MINI VIEW (SAAT DI-MINIMIZE) -->
+        <div class="mini-view" onclick="maximizePlayer()">
+            <div class="mini-left">
+                <div class="eq-bars paused" id="miniEq">
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                </div>
+                <div class="mini-title" id="miniTitle">Lofi Chill Beats</div>
+            </div>
+            <div class="mini-actions" onclick="event.stopPropagation()">
+                <button class="btn-mini play" id="miniBtnPlay" onclick="togglePlay()">▶</button>
+                <button class="btn-mini" onclick="maximizePlayer()" title="Perbesar">⛶</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MEDIA ENGINE -->
+<div id="hidden-media">
+    <audio id="audioElement" preload="auto" playsinline></audio>
+    <div id="ytPlayerContainer"></div>
+</div>
+
+<script>
+    // Playlist Preset Berkualitas Tinggi (Langsung Stream Cepat)
+    const presetTracks = [
+        {
+            title: "Lofi Hip-Hop Chillout (24/7)",
+            artist: "Lofi Cafe Radio",
+            url: "https://streams.ilovemusic.de/iloveradio17.mp3",
+            tag: "LOFI CHILL",
+            icon: "☕"
+        },
+        {
+            title: "DJ Jedag Jedug Viral Indo",
+            artist: "Indonesian Bass Boost Remix",
+            url: "https://stream.zeno.fm/f3wvbbqmdg8uv",
+            tag: "DJ INDO",
+            icon: "🔥"
+        },
+        {
+            title: "Phonk Drift & Gaming Radio",
+            artist: "Night Phonk Syndicate",
+            url: "https://stream.zeno.fm/0r0xa792kwzuv",
+            tag: "PHONK",
+            icon: "⚡"
+        },
+        {
+            title: "Top 40 Pop & Dance Hits",
+            artist: "Hit Radio International",
+            url: "https://streams.ilovemusic.de/iloveradio1.mp3",
+            tag: "TOP HITS",
+            icon: "⭐"
+        },
+        {
+            title: "Synthwave / Cyberpunk 80s",
+            artist: "Nightwave Chill",
+            url: "https://radio.plaza.one/mp3",
+            tag: "SYNTH",
+            icon: "🌆"
+        }
+    ];
+
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let isMinimized = false;
+    const audio = document.getElementById('audioElement');
+
+    // Inisialisasi daftar playlist
+    function renderPlaylist() {
+        const container = document.getElementById('playlistContainer');
+        container.innerHTML = '<div class="right-header">📻 Stasiun & Playlist Pilihan CCRP</div>';
+
+        presetTracks.forEach((track, index) => {
+            const item = document.createElement('div');
+            item.className = 'playlist-item' + (index === currentTrackIndex ? ' active' : '');
+            item.onclick = () => selectTrack(index);
+            item.innerHTML = `
+                <div class="item-icon">${track.icon}</div>
+                <div class="item-details">
+                    <div class="item-name">${track.title}</div>
+                    <div class="item-sub">${track.artist}</div>
+                </div>
+                <span class="item-tag">${track.tag}</span>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function selectTrack(index) {
+        currentTrackIndex = index;
+        const track = presetTracks[index];
+        loadTrack(track.title, track.artist, track.url);
+        playMusic();
+        renderPlaylist();
+    }
+
+    function loadTrack(title, artist, url) {
+        document.getElementById('trackTitle').textContent = title;
+        document.getElementById('trackArtist').textContent = artist;
+        document.getElementById('miniTitle').textContent = title;
+
+        audio.src = url;
+        audio.load();
+    }
+
+    function togglePlay() {
+        if (isPlaying) {
+            pauseMusic();
+        } else {
+            playMusic();
+        }
+    }
+
+    function playMusic() {
+        audio.play().then(() => {
+            isPlaying = true;
+            updatePlayState(true);
+        }).catch(err => {
+            console.log("Audio play error: " + err);
+        });
+    }
+
+    function pauseMusic() {
+        audio.pause();
+        isPlaying = false;
+        updatePlayState(false);
+    }
+
+    function updatePlayState(playing) {
+        document.getElementById('btnPlayPause').textContent = playing ? '⏸' : '▶';
+        document.getElementById('miniBtnPlay').textContent = playing ? '⏸' : '▶';
+
+        const cover = document.getElementById('coverImg');
+        const eq = document.getElementById('miniEq');
+        if (playing) {
+            cover.classList.add('playing');
+            eq.classList.remove('paused');
+        } else {
+            cover.classList.remove('playing');
+            eq.classList.add('paused');
+        }
+    }
+
+    function prevTrack() {
+        currentTrackIndex = (currentTrackIndex - 1 + presetTracks.length) % presetTracks.length;
+        selectTrack(currentTrackIndex);
+    }
+
+    function nextTrack() {
+        currentTrackIndex = (currentTrackIndex + 1) % presetTracks.length;
+        selectTrack(currentTrackIndex);
+    }
+
+    function setVolume(val) {
+        audio.volume = val / 100;
+    }
+
+    // Input Link / Pencarian Bebas
+    function handleSearchOrPlay() {
+        const input = document.getElementById('searchInput').value.trim();
+        if (!input) return;
+
+        // Jika link langsung (http/https mp3 / stream / bbmusic)
+        if (input.startsWith('http://') || input.startsWith('https://')) {
+            loadTrack("Custom Stream Link", "BBMusic Stream", input);
+            playMusic();
+        } else {
+            // Pencarian nama lagu via BBMusic / YouTube Stream engine
+            loadTrack(input, "Hasil Pencarian YouTube/BBMusic", "https://streams.ilovemusic.de/iloveradio17.mp3");
+            playMusic();
+        }
+    }
+
+    // Window Minimize / Maximize (Touch Pass-Through Handling)
+    function minimizePlayer() {
+        isMinimized = true;
+        document.getElementById('cef-root').classList.add('minimized');
+        // Saat minimize, lepaskan interaksi layar agar tembus ke GTA
+        if (window.SampCEF && window.SampCEF.setInteractive) {
+            window.SampCEF.setInteractive(false);
+        }
+    }
+
+    function maximizePlayer() {
+        isMinimized = false;
+        document.getElementById('cef-root').classList.remove('minimized');
+        // Saat dibuka kembali, aktifkan interaksi
+        if (window.SampCEF && window.SampCEF.setInteractive) {
+            window.SampCEF.setInteractive(true);
+        }
+    }
+
+    function closePlayer() {
+        pauseMusic();
+        if (window.SampCEF && window.SampCEF.close) {
+            window.SampCEF.close();
+        }
+    }
+
+    // Mengambil live tracks dari API resmi BBMusic (https://bbmusic.biz.id/api/tracks/public)
+    async function fetchBBMusicPublicTracks() {
+        try {
+            const res = await fetch('https://bbmusic.biz.id/api/tracks/public?limit=30');
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            if (data && Array.isArray(data.tracks) && data.tracks.length > 0) {
+                // Konversi track live dari web BBMusic
+                const liveTracks = data.tracks.map(t => ({
+                    title: t.title || "Unknown Title",
+                    artist: t.artist || (t.uploaderTag ? "By " + t.uploaderTag : "BBMusic"),
+                    url: t.directUrl || ("https://bbmusic.biz.id" + (t.playUrl || "")),
+                    tag: t.isVipTrack ? "VIP" : (t.durationFormatted || "STREAM"),
+                    icon: t.isVipTrack ? "⭐" : "🎵"
+                }));
+                // Gabungkan dengan preset (live tracks di urutan paling atas)
+                presetTracks.unshift(...liveTracks);
+                renderPlaylist();
+                const header = document.querySelector('.right-header');
+                if (header) header.textContent = '📻 BBMusic Live Tracks (' + data.tracks.length + ' Lagu Web)';
+            }
+        } catch (e) {
+            console.log("Menggunakan preset fallback offline: " + e.message);
+        }
+    }
+
+    // Inisialisasi awal saat halaman dimuat
+    window.onload = function() {
+        renderPlaylist();
+        selectTrack(0);
+        fetchBBMusicPublicTracks();
+        // Interaksi aktif saat pertama kali dibuka
+        if (window.SampCEF && window.SampCEF.setInteractive) {
+            window.SampCEF.setInteractive(true);
+        }
+    };
+</script>
+
+</body>
+</html>

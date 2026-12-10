@@ -1,0 +1,453 @@
+<!-- @exrn:id-exeren-core -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>HBE HUD - Canda Candu Roleplay</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            pointer-events: none;
+            transform: translate3d(0, 0, 0);
+        }
+
+        #root {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            pointer-events: none;
+        }
+
+        /* ========================================================
+           Top-Left: Server & Player Tag Pill
+        ======================================================== */
+        .header-tag {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(13, 15, 23, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            contain: layout style paint;
+        }
+
+        .server-badge {
+            background: linear-gradient(135deg, #FF416C, #FF4B2B);
+            color: #FFFFFF;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .player-info {
+            font-size: 11px;
+            font-weight: 600;
+            color: #E2E8F0;
+            letter-spacing: 0.3px;
+        }
+
+        .ping-pill {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #10B981;
+        }
+
+        .ping-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 6px #10B981;
+        }
+
+        /* ========================================================
+           Top-Right: Money Card & Wanted Stars
+        ======================================================== */
+        .top-right-hud {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            contain: layout style paint;
+        }
+
+        .money-card {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(13, 15, 23, 0.82);
+            border: 1px solid rgba(46, 213, 115, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+        }
+
+        .money-symbol {
+            font-size: 18px;
+            font-weight: 900;
+            color: #2ED573;
+            text-shadow: 0 0 8px rgba(46, 213, 115, 0.6);
+        }
+
+        .money-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: #FFFFFF;
+            letter-spacing: 0.8px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        .wanted-box {
+            display: none; /* muncul jika wanted > 0 */
+            align-items: center;
+            gap: 3px;
+            background: rgba(13, 15, 23, 0.75);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .star-icon {
+            font-size: 15px;
+            color: #555566;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .star-icon.active {
+            color: #FFD700;
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+        }
+
+        /* ========================================================
+           Bottom: HBE Status Rings (FiveM Style)
+           Health (Darah), Armour (Baju Besi), Hunger (Lapar), Thirst (Haus), Energy
+        ======================================================== */
+        .hbe-container {
+            position: absolute;
+            bottom: 16px;
+            left: 20px; /* Di samping kiri atau dekat radar */
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(13, 15, 23, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 8px 14px;
+            border-radius: 26px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            contain: layout style paint;
+        }
+
+        .hbe-item {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hbe-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 44px;
+            height: 44px;
+            transform: rotate(-90deg);
+        }
+
+        .hbe-circle-bg {
+            fill: rgba(0, 0, 0, 0.45);
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 3.5;
+        }
+
+        .hbe-circle-bar {
+            fill: none;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            stroke-dasharray: 113.1; /* 2 * PI * 18 */
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.3s ease;
+            will-change: stroke-dashoffset;
+        }
+
+        /* Ring Colors & Glowing Shadows */
+        .bar-health  { stroke: #FF4757; filter: drop-shadow(0 0 4px rgba(255, 71, 87, 0.65)); }
+        .bar-armour  { stroke: #1E90FF; filter: drop-shadow(0 0 4px rgba(30, 144, 255, 0.65)); }
+        .bar-hunger  { stroke: #FFA502; filter: drop-shadow(0 0 4px rgba(255, 165, 2, 0.65)); }
+        .bar-thirst  { stroke: #00D2D3; filter: drop-shadow(0 0 4px rgba(0, 210, 211, 0.65)); }
+        .bar-energy  { stroke: #2ED573; filter: drop-shadow(0 0 4px rgba(46, 213, 115, 0.65)); }
+
+        .hbe-icon {
+            font-size: 15px;
+            line-height: 1;
+            z-index: 2;
+        }
+
+        .hbe-val-mini {
+            position: absolute;
+            bottom: -5px;
+            font-size: 8px;
+            font-weight: 800;
+            color: #FFFFFF;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1px 4px;
+            border-radius: 4px;
+            z-index: 3;
+            letter-spacing: 0.2px;
+        }
+    </style>
+</head>
+<body>
+<div id="root">
+
+    <!-- Top Left: Player Name & Server Badge -->
+    <div class="header-tag">
+        <span class="server-badge">CCRP</span>
+        <span class="player-info" id="playerTag">Player | ID: 0</span>
+        <div class="ping-pill">
+            <span class="ping-dot" id="pingDot"></span>
+            <span id="pingVal">24ms</span>
+        </div>
+    </div>
+
+    <!-- Top Right: Money Card & Wanted Stars -->
+    <div class="top-right-hud">
+        <div class="money-card">
+            <span class="money-symbol">$</span>
+            <span class="money-val" id="moneyVal">0</span>
+        </div>
+
+        <div class="wanted-box" id="wantedBox">
+            <span class="star-icon" id="star1">★</span>
+            <span class="star-icon" id="star2">★</span>
+            <span class="star-icon" id="star3">★</span>
+            <span class="star-icon" id="star4">★</span>
+            <span class="star-icon" id="star5">★</span>
+            <span class="star-icon" id="star6">★</span>
+        </div>
+    </div>
+
+    <!-- Bottom Left: Circular HBE (Health, Armour, Hunger, Thirst, Energy) -->
+    <div class="hbe-container">
+
+        <!-- 1. Health ❤️ -->
+        <div class="hbe-item">
+            <svg class="hbe-svg" viewBox="0 0 44 44">
+                <circle class="hbe-circle-bg" cx="22" cy="22" r="18" />
+                <circle class="hbe-circle-bar bar-health" id="barHealth" cx="22" cy="22" r="18" />
+            </svg>
+            <div class="hbe-icon">❤️</div>
+            <div class="hbe-val-mini" id="txtHealth">100</div>
+        </div>
+
+        <!-- 2. Armour 🛡️ -->
+        <div class="hbe-item" id="itemArmour">
+            <svg class="hbe-svg" viewBox="0 0 44 44">
+                <circle class="hbe-circle-bg" cx="22" cy="22" r="18" />
+                <circle class="hbe-circle-bar bar-armour" id="barArmour" cx="22" cy="22" r="18" />
+            </svg>
+            <div class="hbe-icon">🛡️</div>
+            <div class="hbe-val-mini" id="txtArmour">0</div>
+        </div>
+
+        <!-- 3. Hunger 🍔 (Lapar) -->
+        <div class="hbe-item">
+            <svg class="hbe-svg" viewBox="0 0 44 44">
+                <circle class="hbe-circle-bg" cx="22" cy="22" r="18" />
+                <circle class="hbe-circle-bar bar-hunger" id="barHunger" cx="22" cy="22" r="18" />
+            </svg>
+            <div class="hbe-icon">🍔</div>
+            <div class="hbe-val-mini" id="txtHunger">100</div>
+        </div>
+
+        <!-- 4. Thirst 💧 (Haus) -->
+        <div class="hbe-item">
+            <svg class="hbe-svg" viewBox="0 0 44 44">
+                <circle class="hbe-circle-bg" cx="22" cy="22" r="18" />
+                <circle class="hbe-circle-bar bar-thirst" id="barThirst" cx="22" cy="22" r="18" />
+            </svg>
+            <div class="hbe-icon">💧</div>
+            <div class="hbe-val-mini" id="txtThirst">100</div>
+        </div>
+
+        <!-- 5. Energy ⚡ (Stamina) -->
+        <div class="hbe-item">
+            <svg class="hbe-svg" viewBox="0 0 44 44">
+                <circle class="hbe-circle-bg" cx="22" cy="22" r="18" />
+                <circle class="hbe-circle-bar bar-energy" id="barEnergy" cx="22" cy="22" r="18" />
+            </svg>
+            <div class="hbe-icon">⚡</div>
+            <div class="hbe-val-mini" id="txtEnergy">100</div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const CIRCLE_CIRCUMFERENCE = 113.1; // 2 * PI * 18
+
+    function setRingProgress(elementId, percent) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        const p = Math.max(0, Math.min(100, percent));
+        const offset = CIRCLE_CIRCUMFERENCE - (p / 100) * CIRCLE_CIRCUMFERENCE;
+        el.style.strokeDashoffset = offset.toFixed(1);
+    }
+
+    let pName = 'Player';
+    let pId = 0;
+    let curMoney = 0;
+
+    function formatRupiah(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    window.onSampData = function(data) {
+        if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch(e) { return; }
+        }
+        if (!data || typeof data !== 'object') return;
+
+        // 1. Health
+        if (data.health !== undefined) {
+            const h = Math.round(data.health);
+            setRingProgress('barHealth', h);
+            document.getElementById('txtHealth').textContent = h;
+        }
+
+        // 2. Armour
+        if (data.armour !== undefined) {
+            const a = Math.round(data.armour);
+            setRingProgress('barArmour', a);
+            document.getElementById('txtArmour').textContent = a;
+        }
+
+        // 3. Hunger / Lapar (Default 100 jika server belum set)
+        if (data.hunger !== undefined || data.lapar !== undefined) {
+            const hu = Math.round(data.hunger !== undefined ? data.hunger : data.lapar);
+            setRingProgress('barHunger', hu);
+            document.getElementById('txtHunger').textContent = hu;
+        }
+
+        // 4. Thirst / Haus (Default 100 jika server belum set)
+        if (data.thirst !== undefined || data.haus !== undefined) {
+            const th = Math.round(data.thirst !== undefined ? data.thirst : data.haus);
+            setRingProgress('barThirst', th);
+            document.getElementById('txtThirst').textContent = th;
+        }
+
+        // 5. Energy / Stamina
+        if (data.energy !== undefined || data.stamina !== undefined) {
+            const en = Math.round(data.energy !== undefined ? data.energy : data.stamina);
+            setRingProgress('barEnergy', en);
+            document.getElementById('txtEnergy').textContent = en;
+        }
+
+        // 6. Money
+        if (data.money !== undefined) {
+            curMoney = Number(data.money) || 0;
+            document.getElementById('moneyVal').textContent = formatRupiah(curMoney);
+        }
+
+        // 7. Wanted Stars
+        if (data.wanted !== undefined) {
+            const w = Math.min(6, Math.max(0, parseInt(data.wanted) || 0));
+            const box = document.getElementById('wantedBox');
+            if (box) {
+                box.style.display = w > 0 ? 'flex' : 'none';
+                for (let i = 1; i <= 6; i++) {
+                    const star = document.getElementById('star' + i);
+                    if (star) {
+                        if (i <= w) star.classList.add('active');
+                        else star.classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        // 8. Player Name & ID
+        if (data.name !== undefined) pName = data.name;
+        if (data.id !== undefined) pId = data.id;
+        if (data.name !== undefined || data.id !== undefined) {
+            document.getElementById('playerTag').textContent = pName + ' | ID: ' + pId;
+        }
+
+        // 9. Ping
+        if (data.ping !== undefined) {
+            const ping = parseInt(data.ping) || 0;
+            const pingVal = document.getElementById('pingVal');
+            const pingDot = document.getElementById('pingDot');
+            if (pingVal) pingVal.textContent = ping + 'ms';
+            if (pingDot) {
+                if (ping < 65) {
+                    pingDot.style.background = '#10B981';
+                    pingDot.style.boxShadow = '0 0 6px #10B981';
+                } else if (ping < 120) {
+                    pingDot.style.background = '#F59E0B';
+                    pingDot.style.boxShadow = '0 0 6px #F59E0B';
+                } else {
+                    pingDot.style.background = '#EF4444';
+                    pingDot.style.boxShadow = '0 0 6px #EF4444';
+                }
+            }
+        }
+    };
+
+    function initCEF() {
+        // Initial setup ring progress
+        setRingProgress('barHealth', 100);
+        setRingProgress('barArmour', 0);
+        setRingProgress('barHunger', 100);
+        setRingProgress('barThirst', 100);
+        setRingProgress('barEnergy', 100);
+
+        if (window.SampCEF) {
+            try {
+                const raw = window.SampCEF.getInitialData();
+                if (raw) window.onSampData(JSON.parse(raw));
+            } catch(e) {}
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initCEF);
+</script>
+</body>
+</html>

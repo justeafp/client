@@ -1,0 +1,165 @@
+<!-- @exrn:id-exeren-core -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SA-MP CEF Base</title>
+    <style>
+        /* Reset: pastikan background transparan agar game terlihat */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            user-select: none;
+        }
+
+        /* Container utama - tidak klik kecuali ada elemen interaktif */
+        #cef-root {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            pointer-events: none;
+        }
+
+        /* Elemen interaktif diizinkan dapat diklik */
+        button, input, select, a, [data-clickable="true"] {
+            pointer-events: auto;
+        }
+
+        /* Utility classes */
+        .hidden { display: none !important; }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Contoh HUD box */
+        .hud-box {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 8px 14px;
+            color: #fff;
+            font-size: 13px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Button style SA-MP */
+        .samp-btn {
+            pointer-events: auto;
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: opacity 0.15s;
+        }
+        .samp-btn:active { opacity: 0.75; }
+        .samp-btn.danger { background: linear-gradient(135deg, #e53935, #b71c1c); }
+        .samp-btn.success { background: linear-gradient(135deg, #43a047, #1b5e20); }
+    </style>
+</head>
+<body>
+    <div id="cef-root">
+        <!-- Konten di-inject oleh server via window.sampData atau window.onSampData() -->
+        <!-- Contoh HUD: -->
+        <div id="hud-money" class="hud-box" style="bottom:40px; left:20px;">
+            💰 $<span id="money">0</span>
+        </div>
+        <div id="hud-health" class="hud-box" style="bottom:80px; left:20px;">
+            ❤️ <span id="health">100</span>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // SA-MP CEF Base Script
+        // Jangan hapus bagian ini – dibutuhkan oleh sistem
+        // =============================================
+
+        /**
+         * Dipanggil oleh native saat halaman selesai load
+         * Mendapat data awal dari window.SampCEF.getInitialData()
+         */
+        function initCEF() {
+            try {
+                if (window.SampCEF) {
+                    const rawData = window.SampCEF.getInitialData();
+                    if (rawData) {
+                        window.sampData = JSON.parse(rawData);
+                        onSampData(window.sampData);
+                    }
+                }
+            } catch(e) {
+                console.error("CEF initCEF error:", e);
+            }
+        }
+
+        /**
+         * Dipanggil native saat data di-update (tanpa reload halaman)
+         * Override fungsi ini di file HTML spesifik kamu
+         *
+         * @param {Object|string} data - JSON data dari server
+         */
+        window.onSampData = function(data) {
+            if (typeof data === 'string') {
+                try { data = JSON.parse(data); } catch(e) {}
+            }
+
+            // Contoh: update money dan health dari data server
+            if (data.money !== undefined) {
+                const el = document.getElementById('money');
+                if (el) el.textContent = data.money.toLocaleString('id-ID');
+            }
+            if (data.health !== undefined) {
+                const el = document.getElementById('health');
+                if (el) el.textContent = data.health;
+            }
+        };
+
+        /**
+         * Kirim event ke server SA-MP dari JavaScript
+         * Contoh: SampTrigger("buttonClick", JSON.stringify({id: 1}))
+         *
+         * @param {string} eventName - nama event
+         * @param {string|Object} data - data yang dikirim
+         */
+        window.SampTrigger = function(eventName, data) {
+            try {
+                const dataStr = (typeof data === 'string') ? data : JSON.stringify(data);
+                if (window.SampCEF) {
+                    window.SampCEF.triggerEvent(eventName, dataStr);
+                }
+            } catch(e) {
+                console.error("SampTrigger error:", e);
+            }
+        };
+
+        /**
+         * Tutup browser CEF ini dari JavaScript
+         */
+        window.SampClose = function() {
+            if (window.SampCEF) {
+                window.SampCEF.close();
+            }
+        };
+
+        // Inisialisasi saat DOM siap
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCEF);
+        } else {
+            initCEF();
+        }
+    </script>
+</body>
+</html>
