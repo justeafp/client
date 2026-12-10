@@ -243,9 +243,12 @@ public class SampQuery {
             if (count < 0 || count > 500) return null;
             String[][] players = new String[count][2];
             for (int i = 0; i < count; i++) {
+                /* Paket bisa terpotong: hentikan dengan data yang valid saja. */
+                if (buff.remaining() < 1) return players;
                 int nameLen = buff.get() & 0xFF;
+                if (buff.remaining() < nameLen + 4) return players;
                 byte[] n = new byte[nameLen];
-                for (int j = 0; j < nameLen; j++) n[j] = buff.get();
+                buff.get(n);
                 players[i][0] = new String(n, charset);
                 players[i][1] = String.valueOf(buff.getInt());
             }

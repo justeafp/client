@@ -633,19 +633,37 @@ public class ServersPageFragment extends Fragment {
             Toast.makeText(requireContext(), "Pilih server dulu", Toast.LENGTH_SHORT).show();
             return;
         }
-        String title = "Pemain di " + selected.name;
-        if (playerNames.isEmpty()) {
+        String title = "Pemain di " + displayName(selected);
+
+        /* Baca langsung dari sumber data, bukan dari playerNames yang bergantung
+         * pada urutan render detail. */
+        String[][] players = playersByAddress.get(selected.address);
+        if (players == null || players.length == 0) {
             new AlertDialog.Builder(requireContext())
                     .setTitle(title)
-                    .setMessage("Belum ada data pemain. Server mungkin offline atau daftar pemain tidak tersedia.")
+                    .setMessage("Belum ada data pemain. Server mungkin offline, daftar pemain tidak tersedia, atau query masih berjalan.")
                     .setPositiveButton("Tutup", null)
                     .show();
             return;
         }
-        String[] names = playerNames.toArray(new String[0]);
+
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < Math.min(players.length, MAX_PLAYER_NAMES); i++) {
+            if (players[i] != null && players[i][0] != null && !players[i][0].isEmpty()) {
+                names.add(players[i][0] + " (ID " + players[i][1] + ")");
+            }
+        }
+        if (names.isEmpty()) {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(title)
+                    .setMessage("Server melaporkan " + players.length + " pemain, tetapi namanya tidak bisa dibaca.")
+                    .setPositiveButton("Tutup", null)
+                    .show();
+            return;
+        }
         new AlertDialog.Builder(requireContext())
                 .setTitle(title)
-                .setItems(names, null)
+                .setItems(names.toArray(new String[0]), null)
                 .setPositiveButton("Tutup", null)
                 .show();
     }
