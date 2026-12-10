@@ -1,65 +1,201 @@
-# exerenrz SA-MP Mobile — v17.x (old source, released officially)
+# ExSAMP Client
 
-This is a snapshot of the **last 17.x-era source** of exerenrz SA-MP Mobile (March 2026):
-the classic Java launcher plus the native C++ SA-MP client (`app/src/main/cpp/exerenrz_SAMPMOBILE`)
-that hooks `libGTASA.so` (GTA:SA Android **2.10** only).
+Client SA-MP untuk **Android** yang dibangun di atas GTA: San Andreas Android **2.10**.
+Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 
-Released publicly and for free by the author. If you paid someone for this source, you got scammed.
-
-## What was removed before release
-
-- The signing keystore (`key.jks`) and its signing config — release builds are **unsigned**; set up your own signing.
-- `google-services.json` (Firebase/Crashlytics config) — add your own, or remove the
-  `com.google.gms.google-services` and `com.google.firebase.crashlytics` plugins from `app/build.gradle`.
-- The AppLovin SDK key and ad unit id — now `YOUR_APPLOVIN_SDK_KEY` / `YOUR_AD_UNIT_ID` placeholders.
-
-## Building
-
-- Android Studio, JDK 17, Android SDK 35, NDK **25.1.8937393**, CMake.
-- ABIs: `armeabi-v7a` + `arm64-v8a`.
-- Requires the GTA: San Andreas Android **2.10** game data on the device; the client only works with that exact build of `libGTASA.so`.
-
-## Notes
-
-- `app/build.gradle` still says `versionName "17.0"` — the 17.1 bump was never committed; this is the final state of the 17.x line before the launcher was rewritten.
-- Study it, learn from it, build something better.
+- Package: `ren.exsamp.id`
+- ABI: `armeabi-v7a`, `arm64-v8a`
+- Lisensi upstream dipertahankan (lihat bagian Lisensi).
 
 ---
 
-## ExSAMP (versi proyek saat ini)
+## Fitur
 
-Launcher Java (`app/src/main/java/ro/exerenrzsampmobile/launcher`) + client native C++
-(`app/src/main/cpp/exerenrz_SAMPMOBILE`) yang meng-hook `libGTASA.so` GTA: SA Android 2.10.
+| Area | Isi |
+|---|---|
+| Launcher | Daftar server multi-IP, editor satu kolom `ip:port`, mode 0.3.7 / 0.3.DL per server, deteksi nama server otomatis |
+| Status server | Ping nyata, jumlah pemain, password, grafik ping, daftar pemain (10 nama) |
+| Importer data | Ambil data GTA SA dari OBB `main`/`patch` milik pemain sendiri, mode Penuh/Hemat |
+| In-game | Scoreboard, chat, dialog, keyboard, voice, button panel |
+| Protokol DL | Registry model custom per server, substitusi ID aman, overlay aset per server |
+| Server overlay | Aset custom per server ditimpa di atas data dasar (hanya mode DL) |
 
-### Prasyarat build
+---
 
-JDK 17, Android SDK 35, NDK 25.1.8937393, CMake. ABI: `armeabi-v7a` + `arm64-v8a`.
+## Arsitektur
 
-### Build debug
+```mermaid
+flowchart LR
+    subgraph Launcher["Launcher (Java)"]
+        SPL[SplashActivity]
+        MAIN[MainActivity]
+        SRV[ServersPageFragment]
+        SM[ServerManagerActivity]
+        IMP[UpdateActivity / importer]
+        SET[SettingsPageFragment]
+    end
+
+    subgraph Bridge["Jembatan JNI"]
+        SAMP[SAMP.java]
+        GAMEUI[game/ui]
+    end
+
+    subgraph Native["Client native (C++)"]
+        CL[Client.cpp]
+        NET[Net/NetGame + NetRPC + ScriptRPC]
+        DL[CustomModelRegistry + OverlayIndex]
+        UIW[UI/ ImGui widgets]
+        HK[Game/Hooks]
+        VCE[Voice]
+        CEFW[CEF]
+    end
+
+    GTA[(GTA SA Android 2.10<br/>libGTASA.so)]
+    DATA[(Android/data/ren.exsamp.id/files<br/>data · models · texdb · SAMP)]
+
+    SPL --> MAIN
+    MAIN --> SRV
+    MAIN --> SET
+    SRV --> SM
+    SET --> IMP
+    SAMP --> CL
+    GAMEUI --> UIW
+    CL --> NET
+    CL --> DL
+    CL --> HK
+    CL --> UIW
+    NET --> HK
+    HK --> GTA
+    DL --> DATA
+    IMP --> DATA
+    VCE --> NET
+    CEFW --> NET
+```
+
+---
+
+## Alur koneksi ke server
+
+```mermaid
+sequenceDiagram
+    participant P as Pemain
+    participant L as Launcher
+    participant N as Native (NetGame)
+    participant S as Server SA-MP
+
+    P->>L: Pilih server (ip:port)
+    L->>L: Tulis SAMP/settings.json<br/>(host, port, protocol_dl)
+    L->>N: Buka game (SAMP.class)
+    N->>N: Settings::initialize()
+    N->>S: Connect
+    S-->>N: ConnectionSucceeded + challenge
+    alt Mode 0.3.7
+        N->>S: RPC_ClientJoin (4057)
+    else Mode 0.3.DL
+        N->>S: RPC_ClientJoin (4062) + versi DL
+        S-->>N: RPC 179 ModelRequest (per model)
+        N->>N: CustomModelRegistry.upsert()
+    end
+    S-->>N: InitGame, spawn, objek, pemain
+    N->>N: Substitusi ID model custom
+    N-->>P: Game berjalan
+```
+
+---
+
+## Alur data game dan model custom
+
+```mermaid
+flowchart TD
+    OBB[OBB GTA SA milik pemain<br/>main.* + patch.*] --> IMP[Importer]
+    IMP -->|mode Penuh| BASE[files/: data, models, anim, texdb, audio]
+    IMP -->|mode Hemat| BASEL[files/: tanpa audio/cutscene<br/>tekstur sesuai GPU]
+    BASE --> GAME[Client native]
+    BASEL --> GAME
+
+    SRVC[Server dengan model custom] -->|RPC 179 daftar model| REG[CustomModelRegistry]
+    REG --> MAP{Substitusi ID}
+    MAP -->|objek negatif| PH[Placeholder 18631]
+    MAP -->|skin 20001-30000| BID[baseId dari registry<br/>atau 0]
+    MAP -->|skin dasar| SKIN[ModelID asli]
+    PH --> GAME
+    BID --> GAME
+    SKIN --> GAME
+
+    SRVC -->|aset custom| OVL[servers/host_port/]
+    OVL --> IDX[OverlayIndex<br/>snapshot atomik]
+    GAME -->|OS_FileOpen mode DL| IDX
+    IDX -->|ada| OVFILE[File dari server]
+    IDX -->|tidak ada| BASE
+```
+
+---
+
+## Alur startup launcher
+
+```mermaid
+flowchart TD
+    A[App dibuka] --> B[Permintaan izin]
+    B --> C{Data GTA tersedia?}
+    C -->|marker .gta_data_complete| D[Main menu]
+    C -->|belum| E[Pesan: GTA SA resmi / OBB dibutuhkan]
+    E --> F[Importer: pilih OBB main + patch]
+    F --> G{Validasi file kunci<br/>data/gta.dat, models, texdb}
+    G -->|lengkap| H[Tulis marker] --> D
+    G -->|tidak lengkap| E
+    D --> I[Play: pilih server & nickname]
+    D --> J[Settings: versi, chat, data]
+```
+
+---
+
+## Struktur proyek
+
+| Path | Isi |
+|---|---|
+| `app/src/main/java/ro/exerenrzsampmobile/launcher/` | Launcher: daftar server, importer, pengaturan, pembaruan |
+| `app/src/main/java/ro/exerenrzsampmobile/game/` | Jembatan Java ke game (UI in-game, CEF, audio) |
+| `app/src/main/cpp/exerenrz_SAMPMOBILE/` | Client native: `Net/`, `Game/`, `UI/`, `Voice/`, `CEF/`, `GameSA/`, `Java/` |
+| `app/src/main/cpp/exerenrz_SAMPMOBILE/Deps/` | Library pihak ketiga (ImGui, RakNet, spdlog, dll.) |
+| `docs/` | Protokol DL, impor data, status, test checklist, aset yang dikecualikan |
+
+---
+
+## Build
+
+Prasyarat: JDK 17, Android SDK 35, NDK **25.1.8937393**, CMake.
 
 ```bat
-gradlew.bat --offline :app:assembleDebug
+gradlew.bat :app:assembleDebug
 ```
 
 Hasil: `app/build/outputs/apk/debug/exsamp.apk`.
 
 Firebase/Crashlytics opsional: salin `app/google-services.json.example` menjadi
-`app/google-services.json` lalu isi dengan konfigurasi Firebase milik sendiri.
-File asli tidak di-commit (berisi kunci API); bila tidak ada, plugin google-services
+`app/google-services.json`. File asli tidak di-commit; tanpa file itu plugin google-services
 tidak diterapkan.
 
-### Struktur proyek
+---
 
-| Path | Isi |
-|---|---|
-| `app/src/main/java/ro/exerenrzsampmobile/launcher/` | Launcher: daftar server, importer data, pengaturan, pembaruan |
-| `app/src/main/java/ro/exerenrzsampmobile/game/` | Jembatan Java ke game (UI in-game, CEF, audio) |
-| `app/src/main/cpp/exerenrz_SAMPMOBILE/` | Client native SA-MP (hook GTASA, UI ImGui, protokol DL) |
-| `docs/` | Protokol DL, impor data, status, aset yang dikecualikan |
-
-### Aset yang tidak disertakan
+## Aset yang tidak disertakan
 
 Repo ini tidak menyertakan data game GTA: SA (milik Rockstar) maupun `libGTASA.so`.
-Pemain harus memiliki GTA: SA resmi. Data disediakan lewat importer di aplikasi
-(OBB main/patch milik pemain) atau ditaruh manual di `Android/data/<package>/files/`.
-Daftar lengkap ada di `docs/EXCLUDED-ASSETS.md`.
+Pemain harus memiliki GTA: SA resmi; data diambil lewat importer di aplikasi
+(OBB main/patch milik pemain) atau ditaruh manual di `Android/data/ren.exsamp.id/files/`.
+Detail: `docs/EXCLUDED-ASSETS.md` dan `docs/data-import.md`.
+
+---
+
+## Status pengembangan
+
+Lihat `docs/STATUS.md` dan `docs/TEST-CHECKLIST.md`. Fitur yang belum terverifikasi di perangkat
+ditandai di sana; yang sudah lolos hanya kompilasi.
+
+---
+
+## Lisensi
+
+Kode ini diturunkan dari source exerenrz SA-MP Mobile (17.x) yang dirilis bebas oleh penulisnya,
+di atas arsitektur Alyn SA-MP Mobile. Semua hak dan lisensi upstream dipertahankan.
+Proyek ini tidak berafiliasi dengan Rockstar Games, Take-Two Interactive, atau tim SA-MP.
+
