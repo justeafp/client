@@ -1,0 +1,189 @@
+/* @exrn:id-exeren-core */
+#include "BlockPunchController.h"
+#include "Game.h"
+#include "Pad.h"
+#include "../UI/UI.h"
+#include "../Net/NetGame.h"
+
+extern UI* pUI;
+extern Game* pGame;
+extern NetGame* pNetGame;
+
+bool BlockPunchController::m_bEnabled = true;
+
+/* Tuning (dalam frame @60fps) */
+static const int BLOCK_ENGAGE_DELAY = 2;   /* HANDBRAKE dulu 2 frame sebelum JUMP -> anti jump-leak */
+static const int BLOCK_REARM_DELAY  = 5;   /* jeda setelah lepas sebelum bisa engage lagi -> anti double-jump */
+static const int BLOCK_GRACE_FRAMES = 15;  /* toleransi flicker ~250ms sebelum block dipaksa lepas */
+
+BlockPunchController g_blockPunch;
+
+BlockPunchController::BlockPunchController()
+{
+	m_bHeld = false;
+	m_bEngaged = false;
+	m_bWasPossible = false;
+	m_bSuppressJump = false;
+	m_iEngageDelay = 0;
+	m_iReArmDelay = 0;
+	m_iGraceFrames = 0;
+}
+
+void BlockPunchController::ApplyKeys(bool jump)
+{
+	LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = true;
+	LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = jump;
+}
+
+void BlockPunchController::ClearKeys()
+{
+	LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE] = false;
+	LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = false;
+}
+
+bool BlockPunchController::CanBlock() const
+{
+	if (!pNetGame || !pGame)
+		return false;
+
+	/* Sembunyikan saat mode TextDraw selection aktif (konsisten tombol native GTA SA) */
+	if (pNetGame->GetTextDrawPool() && pNetGame->GetTextDrawPool()->GetState())
+		return false;
+
+	/* Sembunyikan saat Dialog / Keyboard / Scoreboard terbuka */
+	if (pUI && (pUI->dialog()->visible() || pUI->keyboard()->visible() || pUI->scoreboard()->visible()))
+		return false;
+
+	/* Sembunyikan saat game input dimatikan */
+	if (!pGame->IsGameInputEnabled())
+		return false;
+
+	CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
+	if (!pPlayerPed || pPlayerPed->IsDead() || pPlayerPed->IsInVehicle() || pPlayerPed->IsAPassenger())
+		return false;
+
+	/* Hanya izinkan block saat memegang senjata melee / tangan kosong (weapon 0..15) */
+	if (pPlayerPed->GetCurrentWeapon() > 15)
+		return false;
+
+	return true;
+}
+
+bool BlockPunchController::IsBlockForbidden() const
+{
+	/* Kondisi "hard fail": block harus langsung berhenti, tanpa grace window.
+	 * Daftar ini sengaja TIDAK termasuk perubahan senjata (soft fail) supaya
+	 * block tidak drop saat animasi ganti senjata sedang berjalan. */
+	if (!pNetGame || !pGame)
+		return true;
+
+	if (!m_bEnabled)
+		return true;
+
+	if (pUI && (pUI->dialog()->visible() || pUI->keyboard()->visible() || pUI->scoreboard()->visible()))
+		return true;
+
+	if (pNetGame->GetTextDrawPool() && pNetGame->GetTextDrawPool()->GetState())
+		return true;
+
+	if (!pGame->IsGameInputEnabled())
+		return true;
+
+	CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
+	if (!pPlayerPed || pPlayerPed->IsDead() || pPlayerPed->IsInVehicle() || pPlayerPed->IsAPassenger())
+		return true;
+
+	return false;
+}
+
+void BlockPunchController::RequestBlock()
+{
+	m_bHeld = true;
+}
+
+void BlockPunchController::ReleaseBlock()
+{
+	m_bHeld = false;
+}
+
+void BlockPunchController::ForceRelease()
+{
+	m_bHeld = false;
+	if (m_bEngaged)
+	{
+		m_bEngaged = false;
+		m_iEngageDelay = 0;
+		ClearKeys();
+	}
+	m_bSuppressJump = false;
+	m_iGraceFrames = 0;
+	m_iReArmDelay = BLOCK_REARM_DELAY;
+}
+
+void BlockPunchController::Update()
+{
+	bool possible = CanBlock();
+
+	/* Kondisi hard-fail (mati / masuk mobil / UI terbuka / input off / tombol mati)
+	 * langsung lepas tanpa grace window. */
+	if (IsBlockForbidden())
+	{
+		if (m_bEngaged || m_bHeld)
+			ForceRelease();
+		m_bWasPossible = false;
+		return;
+	}
+
+	/* Re-arm delay: setelah lepas, tunggu beberapa frame sebelum boleh engage lagi */
+	if (m_iReArmDelay > 0)
+		m_iReArmDelay--;
+
+	/* ---- Transisi engage: jari menahan + kondisi valid + cooldown habis ---- */
+	if (m_bHeld && possible && !m_bEngaged && m_iReArmDelay == 0)
+	{
+		m_bEngaged = true;
+		m_iEngageDelay = BLOCK_ENGAGE_DELAY;
+		m_iGraceFrames = BLOCK_GRACE_FRAMES;
+		/* HANDBRAKE (aim) dulu, JUMP menyusul setelah delay -> cegah jump-leak */
+		ApplyKeys(false);
+	}
+
+	/* ---- Hysteresis: block tetap aktif walau canBlock() flicker sesaat ---- */
+	if (m_bEngaged)
+	{
+		if (possible)
+		{
+			m_iGraceFrames = BLOCK_GRACE_FRAMES;
+		}
+		else if (m_iGraceFrames > 0)
+		{
+			/* Soft-fail (mis. animasi ganti senjata): beri grace window */
+			m_iGraceFrames--;
+		}
+
+		if (m_iGraceFrames == 0 || !m_bHeld)
+		{
+			/* Lepas: soft-fail terlalu lama, atau jari dilepas */
+			m_bEngaged = false;
+			m_iEngageDelay = 0;
+			ClearKeys();
+			m_iReArmDelay = BLOCK_REARM_DELAY;
+		}
+		else
+		{
+			if (m_iEngageDelay > 0)
+				m_iEngageDelay--;
+			/* HANDBRAKE + JUMP bersamaan; JUMP menyusul setelah engage-delay */
+			ApplyKeys(m_iEngageDelay == 0);
+		}
+	}
+
+	/* ---- Suppression: jari masih menahan tapi block tidak aktif -> tahan JUMP ---- */
+	m_bSuppressJump = (m_bHeld && !m_bEngaged);
+	if (m_bSuppressJump)
+	{
+		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = false;
+	}
+
+	m_bWasPossible = possible;
+}

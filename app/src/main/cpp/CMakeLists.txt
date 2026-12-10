@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project(Alyn_SAMPMOBILE)
+project(exerenrz_SAMPMOBILE)
 
-add_subdirectory(Alyn_SAMPMOBILE)
+add_subdirectory(exerenrz_SAMPMOBILE)
 add_subdirectory(SocialClub)
