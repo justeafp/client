@@ -21,3 +21,23 @@ app/build/
 **/build/
 node_modules/
 discord-bot/node_modules/
+
+# Local references and generated artifacts
+ref/
+backup/
+.telecode/
+gradle-build*.log
+sleep.done
+*.aab
+*.jks
+*.keystore
+.env
+
+# Extracted game data (never commit Rockstar assets)
+data_full/
+data_lite/
+app/src/main/jniLibs_backup/
+
+# Rockstar binaries and game data (see docs/EXCLUDED-ASSETS.md)
+app/src/main/jniLibs/**/libGTASA*.so
+app/google-services.json

@@ -1,7 +1,7 @@
-# Alyn SA-MP Mobile — v17.x (old source, released officially)
+# exerenrz SA-MP Mobile — v17.x (old source, released officially)
 
-This is a snapshot of the **last 17.x-era source** of Alyn SA-MP Mobile (March 2025):
-the classic Java launcher plus the native C++ SA-MP client (`app/src/main/cpp/Alyn_SAMPMOBILE`)
+This is a snapshot of the **last 17.x-era source** of exerenrz SA-MP Mobile (March 2026):
+the classic Java launcher plus the native C++ SA-MP client (`app/src/main/cpp/exerenrz_SAMPMOBILE`)
 that hooks `libGTASA.so` (GTA:SA Android **2.10** only).
 
 Released publicly and for free by the author. If you paid someone for this source, you got scammed.
@@ -23,3 +23,43 @@ Released publicly and for free by the author. If you paid someone for this sourc
 
 - `app/build.gradle` still says `versionName "17.0"` — the 17.1 bump was never committed; this is the final state of the 17.x line before the launcher was rewritten.
 - Study it, learn from it, build something better.
+
+---
+
+## ExSAMP (versi proyek saat ini)
+
+Launcher Java (`app/src/main/java/ro/exerenrzsampmobile/launcher`) + client native C++
+(`app/src/main/cpp/exerenrz_SAMPMOBILE`) yang meng-hook `libGTASA.so` GTA: SA Android 2.10.
+
+### Prasyarat build
+
+JDK 17, Android SDK 35, NDK 25.1.8937393, CMake. ABI: `armeabi-v7a` + `arm64-v8a`.
+
+### Build debug
+
+```bat
+gradlew.bat --offline :app:assembleDebug
+```
+
+Hasil: `app/build/outputs/apk/debug/exsamp.apk`.
+
+Firebase/Crashlytics opsional: salin `app/google-services.json.example` menjadi
+`app/google-services.json` lalu isi dengan konfigurasi Firebase milik sendiri.
+File asli tidak di-commit (berisi kunci API); bila tidak ada, plugin google-services
+tidak diterapkan.
+
+### Struktur proyek
+
+| Path | Isi |
+|---|---|
+| `app/src/main/java/ro/exerenrzsampmobile/launcher/` | Launcher: daftar server, importer data, pengaturan, pembaruan |
+| `app/src/main/java/ro/exerenrzsampmobile/game/` | Jembatan Java ke game (UI in-game, CEF, audio) |
+| `app/src/main/cpp/exerenrz_SAMPMOBILE/` | Client native SA-MP (hook GTASA, UI ImGui, protokol DL) |
+| `docs/` | Protokol DL, impor data, status, aset yang dikecualikan |
+
+### Aset yang tidak disertakan
+
+Repo ini tidak menyertakan data game GTA: SA (milik Rockstar) maupun `libGTASA.so`.
+Pemain harus memiliki GTA: SA resmi. Data disediakan lewat importer di aplikasi
+(OBB main/patch milik pemain) atau ditaruh manual di `Android/data/<package>/files/`.
+Daftar lengkap ada di `docs/EXCLUDED-ASSETS.md`.

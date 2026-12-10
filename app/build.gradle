@@ -1,12 +1,18 @@
+// @exrn:id-exeren-core
 plugins {
     id "com.android.application"
-    id "com.joom.paranoid"
-    id "com.google.gms.google-services"
+    // id "com.joom.paranoid"
     id "com.google.firebase.crashlytics"
 }
 
+/* google-services.json berisi kunci API dan tidak di-commit.
+ * Plugin hanya diterapkan bila file konfigurasi ada (lihat google-services.json.example). */
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}
+
 android {
-    namespace "ro.alynsampmobile.launcher"
+    namespace "ro.exerenrzsampmobile.launcher"
     compileSdk 35
 
     defaultConfig {
@@ -15,6 +21,11 @@ android {
         targetSdk 35
         versionCode 1
         versionName "1.0"
+
+        /* Flag unduh data awal. false = langsung masuk main menu (perilaku sekarang).
+         * Hidupkan tanpa mengedit kode, mis. build dengan -PDATA_DOWNLOAD_ENABLED=true. */
+        def dataDownloadEnabled = (project.findProperty("DATA_DOWNLOAD_ENABLED") ?: "false").toString().toBoolean()
+        buildConfigField "boolean", "DATA_DOWNLOAD_ENABLED", dataDownloadEnabled.toString()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -26,9 +37,7 @@ android {
         }
     }
 
-    paranoid {
-        applyToBuildTypes = "ALL"
-    }
+    // paranoid { ... }
 
     buildTypes {
         release {
@@ -61,7 +70,7 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach { output ->
-            outputFileName = "canda_candu.apk"
+            outputFileName = "exsamp.apk"
         }
     }
 }
@@ -96,3 +105,7 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 }
+
+
+
+

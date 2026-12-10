@@ -1,3 +1,4 @@
+// @exrn:id-exeren-core
 pluginManagement {
     repositories {
         google()
@@ -35,5 +36,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Alyn SA-MP Mobile"
+rootProject.name = "exerenrz SA-MP Mobile"
 include(":app")
+
