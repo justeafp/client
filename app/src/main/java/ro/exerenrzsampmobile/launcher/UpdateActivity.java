@@ -204,7 +204,9 @@ public class UpdateActivity extends AppCompatActivity {
                         new AlertDialog.Builder(UpdateActivity.this).setTitle("Import selesai")
                                 .setMessage("Data siap. ExSAMP akan dibuka.")
                                 .setPositiveButton("Lanjut", (d, w) -> {
-                                    startActivity(new Intent(UpdateActivity.this, MainActivity.class));
+                                    Intent intent = new Intent(UpdateActivity.this, MainActivity.class);
+                                    intent.putExtra("extra_check", "exerenrzsampmobile1337");
+                                    startActivity(intent);
                                     finish();
                                 }).setCancelable(false).show();
                     } else {

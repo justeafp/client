@@ -48,6 +48,10 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 
 	m_exitGame = env->GetMethodID(uiClass, "exitGame", "()V");
 	m_openLauncher = env->GetMethodID(uiClass, "openLauncher", "()V");
+	if (!m_openLauncher) {
+		spdlog::warn("UI.openLauncher() tidak ditemukan; perintah launcher dinonaktifkan");
+		env->ExceptionClear();
+	}
 	m_setTextDrawSelectState = env->GetMethodID(uiClass, "setTextDrawSelectState", "(Z)V");
 
 	env->DeleteLocalRef(sampClass);
@@ -177,6 +181,11 @@ void Java::openLauncher()
 	JNIEnv* env = getEnv();
 	if (!env) {
 		spdlog::error("No env");
+		return;
+	}
+	/* Jangan panggil method null: itu memicu abort JNI (crash native). */
+	if (!m_openLauncher) {
+		spdlog::warn("openLauncher: method tidak tersedia di UI.java");
 		return;
 	}
 

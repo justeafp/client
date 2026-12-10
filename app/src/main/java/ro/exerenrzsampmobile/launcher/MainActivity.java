@@ -53,13 +53,16 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener, Ma
         StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder().permitAll().build());
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
 
+        /* super.onCreate wajib dipanggil pertama; tanpa itu Android melempar
+         * SuperNotCalledException. */
+        super.onCreate(savedInstanceState);
+
         if (!"exerenrzsampmobile1337".equals(getIntent().getStringExtra("extra_check"))) {
             Log.e("MainActivity", "Not joined from launcher!");
             finish();
             return;
         }
 
-        super.onCreate(savedInstanceState);
         Utils.setFullscreen(this);
         setContentView(R.layout.activity_main);
 

@@ -4,9 +4,9 @@ Diperbarui dari kode dan git, bukan laporan lama. Terakhir: build debug **SUCCES
 
 ## Catatan penting
 
-- `applicationId` sempat menjadi `ren.exsamp.id` di sesi sebelumnya; sudah dikembalikan ke
-  **`ren.candacandu.id`** (`app/build.gradle:14`, `AndroidManifest.xml:32,71`, `app/google-services.json:12`,
-  `ButtonPanel.cpp:269`). Aturan proyek melarang mengubahnya.
+- `applicationId` sekarang **`ren.exsamp.id`** (diminta eksplisit oleh pemilik proyek;
+  `app/build.gradle`, `AndroidManifest.xml:32,71`, `app/google-services.json:12`,
+  `ButtonPanel.cpp:269`). Aturan lama "jangan diubah" digantikan permintaan ini.
 - Remote `origin` berisi kredensial di URL; sudah diganti ke `https://github.com/justeafp/client.git`.
   Token yang terekspos sebaiknya dicabut di GitHub.
 - Tidak ada uji perangkat pada sesi ini (diminta tidak memakai adb).

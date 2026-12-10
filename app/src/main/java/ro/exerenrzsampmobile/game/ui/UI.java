@@ -2,6 +2,7 @@
 package ro.exerenrzsampmobile.game.ui;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -97,6 +98,17 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false);
         samp.finishAndRemoveTask();
         System.exit(0);
+    }
+
+    /* Dipanggil native (/launcher atau /menu) untuk kembali ke launcher. */
+    public void openLauncher() {
+        try {
+            Intent intent = new Intent(samp, ro.exerenrzsampmobile.launcher.MainActivity.class);
+            intent.putExtra("extra_check", "exerenrzsampmobile1337");
+            samp.startActivity(intent);
+        } catch (Exception e) {
+            android.util.Log.e("UI", "openLauncher gagal: " + e.getMessage());
+        }
     }
 
     public void onResumeEvent() {

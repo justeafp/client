@@ -266,7 +266,7 @@ static RwTexture* LoadBlockPunchTexture(const std::string& filename, const uint8
 		searchPaths.push_back(std::string(Client::gameDir()) + "SAMP/" + filename);
 		searchPaths.push_back(std::string(Client::gameDir()) + filename);
 	}
-	searchPaths.push_back("/sdcard/Android/data/ren.candacandu.id/files/SAMP/" + filename);
+	searchPaths.push_back("/sdcard/Android/data/ren.exsamp.id/files/SAMP/" + filename);
 	searchPaths.push_back("SAMP/" + filename);
 
 	for (const auto& path : searchPaths) {

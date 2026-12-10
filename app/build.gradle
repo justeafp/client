@@ -16,7 +16,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId "ren.candacandu.id"
+        applicationId "ren.exsamp.id"
         minSdk 24
         targetSdk 35
         versionCode 1
