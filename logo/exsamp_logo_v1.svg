@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- VARIAN 1 — "X Crossbar": E tanpa lengan tengah; dua diagonal X bersilang tepat
+       di tengah, menjadikan titik silang itu sebagai lengan tengah E. Paling tegas & terbaca. -->
+  <g stroke="#2F8FB5" stroke-width="12" stroke-linecap="square" fill="none">
+    <line x1="36" y1="24" x2="36" y2="84"/>
+    <line x1="36" y1="24" x2="84" y2="24"/>
+    <line x1="36" y1="84" x2="84" y2="84"/>
+    <line x1="36" y1="24" x2="84" y2="84"/>
+    <line x1="84" y1="24" x2="36" y2="84"/>
+  </g>
+</svg>

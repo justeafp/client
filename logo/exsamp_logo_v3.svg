@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- VARIAN 3 — "Centered X": E penuh (3 lengan) dengan X kecil berada persis di
+       dalam rongga tengah E, memakai lengan atas & bawah E sebagai dua lengan X.
+       Simetris, kesan lambang/stempel. -->
+  <g stroke="#2F8FB5" stroke-width="11" stroke-linecap="square" fill="none">
+    <line x1="30" y1="24" x2="30" y2="84"/>
+    <line x1="30" y1="24" x2="78" y2="24"/>
+    <line x1="30" y1="84" x2="78" y2="84"/>
+    <line x1="30" y1="24" x2="78" y2="84"/>
+    <line x1="78" y1="24" x2="30" y2="84"/>
+    <line x1="30" y1="54" x2="58" y2="54"/>
+  </g>
+</svg>

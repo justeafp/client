@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- VARIAN 2 — "Shared Spine": X di kanan berbagi satu batang vertikal dengan E.
+       Batang jadi tulang punggung bersama; X hanya dua diagonal dari ujung atas &
+       bawah batang. Lebih ringkas, monogram padat. -->
+  <g stroke="#2F8FB5" stroke-width="12" stroke-linecap="square" fill="none">
+    <line x1="32" y1="24" x2="32" y2="84"/>
+    <line x1="32" y1="24" x2="62" y2="24"/>
+    <line x1="32" y1="54" x2="54" y2="54"/>
+    <line x1="32" y1="84" x2="62" y2="84"/>
+    <line x1="32" y1="24" x2="84" y2="84"/>
+    <line x1="32" y1="84" x2="84" y2="24"/>
+  </g>
+</svg>
