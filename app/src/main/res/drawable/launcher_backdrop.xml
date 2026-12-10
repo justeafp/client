@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<!-- Placeholder transparan. Ganti dengan gambar sendiri (mis. launcher_backdrop.jpg di
+     drawable-nodpi) untuk latar launcher; scrim tetap menjaga teks terbaca. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>

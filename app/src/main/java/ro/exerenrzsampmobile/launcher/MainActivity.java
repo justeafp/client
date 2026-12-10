@@ -63,6 +63,16 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener, Ma
         Utils.setFullscreen(this);
         setContentView(R.layout.activity_main);
 
+        /* Backdrop hanya ditampilkan bila ada gambar nyata; scrim menjaga keterbacaan. */
+        View backdrop = findViewById(R.id.launcher_backdrop);
+        View scrim = findViewById(R.id.launcher_scrim);
+        if (backdrop != null && scrim != null) {
+            boolean hasBackdrop = !(getResources().getDrawable(R.drawable.launcher_backdrop, getTheme())
+                    instanceof android.graphics.drawable.GradientDrawable);
+            backdrop.setVisibility(hasBackdrop ? View.VISIBLE : View.GONE);
+            scrim.setVisibility(hasBackdrop ? View.VISIBLE : View.GONE);
+        }
+
         AppCrashHandler.setup(this);
 
         try {

@@ -10,6 +10,10 @@ Diperbarui dari kode dan git, bukan laporan lama. Terakhir: build debug **SUCCES
 - Remote `origin` berisi kredensial di URL; sudah diganti ke `https://github.com/justeafp/client.git`.
   Token yang terekspos sebaiknya dicabut di GitHub.
 - Tidak ada uji perangkat pada sesi ini (diminta tidak memakai adb).
+- Redesign tampilan launcher (anti-slop): backdrop opsional `drawable/launcher_backdrop` +
+  scrim, warna sidebar memakai token `srv_*` (`activity_main.xml`, `MainActivity.java`).
+  Referensi gaya: `Kallzzxa/samp-mobile-pchud` (fork `siwode1/samp-mobile`) — hanya ide,
+  tanpa menyalin aset atau kode.
 
 ## FASE 1 (Java/XML)
 

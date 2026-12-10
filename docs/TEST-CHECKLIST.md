@@ -54,6 +54,36 @@ adb logcat -d -v threadtime | Select-String -Pattern 'FATAL EXCEPTION|AndroidRun
 | D9 | 3+ server | Baris berubah ke ping nyata <=3 dtk | Video/screenshot |
 | D10 | Scroll cepat, rotasi, background lalu kembali | Tidak crash, posisi stabil | Log |
 
+## E. Scoreboard (N1)
+
+| # | Aksi | Hasil diharapkan | Laporkan |
+|---|---|---|---|
+| E1 | Buka TAB saat di server | Panel muncul dengan animasi 200 ms, latar redup | Screenshot |
+| E2 | Tap baris A | Baris A ter-highlight (latar + batang kiri) | Screenshot |
+| E3 | Tap baris A lagi | Dialog pemain terbuka, panel tertutup | Log |
+| E4 | Scroll daftar | Tidak ada baris yang terpilih | Screenshot |
+| E5 | Tap header kolom | Urutan berubah, panah di header | Screenshot |
+| E6 | Tutup lalu buka lagi | Pilihan ter-reset | Screenshot |
+
+## F. Overlay per server (N2, mode DL)
+
+| # | Aksi | Hasil diharapkan | Laporkan |
+|---|---|---|---|
+| F1 | Hubungkan ke server tanpa folder overlay | Tidak ada penundaan tambahan (mode 0.3.7/DL tanpa data) | Log |
+| F2 | Taruh file di folder overlay lalu masuk | File server dipakai | Screenshot |
+| F3 | File dengan ekstensi tak diizinkan | Diabaikan, ada peringatan | `0.3.DL` log |
+
+## G. Downloader DL (N3, sebagian)
+
+| # | Aksi | Hasil diharapkan | Laporkan |
+|---|---|---|---|
+| G1 | Cache ada dan CRC cocok | File dipakai ulang, tidak unduh ulang | Log |
+| G2 | Putus jaringan saat unduh | Retry 3x, lalu gagal tanpa crash | Log |
+| G3 | File melebihi batas 64 MB | Ditolak | Log |
+
+Catatan N3: jembatan JNI, overlay progres, dan pemicu RPC 184 otomatis **belum** diimplementasikan,
+jadi G1–G3 baru bisa diuji setelah itu.
+
 ## Yang harus dilaporkan
 
 - Baris `DataImport`, `0.3.DL`, `ServersUI` dari logcat.
