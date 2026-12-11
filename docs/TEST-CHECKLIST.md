@@ -1,4 +1,4 @@
-# Test Checklist (uji di HP)
+﻿# Test Checklist (uji di HP)
 
 Urutan: server 0.3.7 biasa dulu, lalu open.mp mode DL, lalu importer, lalu UI.
 Catat hasil: OK / GAGAL + log atau screenshot.
@@ -84,10 +84,15 @@ adb logcat -d -v threadtime | Select-String -Pattern 'FATAL EXCEPTION|AndroidRun
 | G3 | File melebihi batas 64 MB | Ditolak | Log |
 
 Catatan N3: jembatan JNI, overlay progres, dan pemicu RPC 184 otomatis **belum** diimplementasikan,
-jadi G1–G3 baru bisa diuji setelah itu.
+jadi G1â€“G3 baru bisa diuji setelah itu.
 
 ## Yang harus dilaporkan
 
 - Baris `DataImport`, `0.3.DL`, `ServersUI` dari logcat.
 - Stack trace bila ada `FATAL EXCEPTION`.
 - Model HP, versi Android, dan mode GPU (DXT/ETC/PVR) bila relevan.
+## D. Jalur CEF (setelah perbaikan nama)
+
+| # | Aksi | Hasil diharapkan | Laporkan |
+|---|---|---|---|
+| C0 | Setelah main, buka browser CEF melalui fitur yang memanggil cefShowBrowser | UI tidak crash; log CEF mengikuti alur pemanggilan native | Screenshot / log |

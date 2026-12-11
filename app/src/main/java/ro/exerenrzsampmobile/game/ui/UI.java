@@ -102,7 +102,18 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
 
     /* Dipanggil native (/launcher atau /menu). Buka launcher lalu akhiri game
      * seperti exitGame(), supaya proses native tidak setengah hidup. */
+    private volatile boolean launcherOpening = false;
+
     public void openLauncher() {
+        if (launcherOpening) {
+            android.util.Log.w("UI", "openLauncher: sudah dipanggil; diabaikan");
+            return;
+        }
+        if (samp == null || samp.isFinishing() || samp.isDestroyed()) {
+            android.util.Log.w("UI", "openLauncher: activity sudah selesai; diabaikan");
+            return;
+        }
+        launcherOpening = true;
         samp.runOnUiThread(() -> {
             try {
                 Intent intent = new Intent(samp, ro.exerenrzsampmobile.launcher.MainActivity.class);
@@ -111,6 +122,7 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
                 samp.startActivity(intent);
             } catch (Exception e) {
                 android.util.Log.e("UI", "openLauncher gagal: " + e.getMessage());
+                launcherOpening = false;
             }
             exitGame();
         });
