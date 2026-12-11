@@ -14,6 +14,7 @@ adb logcat -d -v threadtime | Select-String -Pattern 'FATAL EXCEPTION|AndroidRun
 
 | # | Aksi | Hasil diharapkan | Laporkan |
 |---|---|---|---|
+| A0 | Buka app sampai main menu | Tidak crash (bug `openLauncher`/`SuperNotCalled` sudah diperbaiki) | Log `FATAL`/`JNI DETECTED` (harus kosong) |
 | A1 | Buka app, tab Servers | Daftar tampil; "Mengukur..." berubah dalam <=3 dtk | Screenshot |
 | A2 | Ketuk server | Detail kanan terisi; ping baris == ping detail | Screenshot |
 | A3 | Main ke server | Masuk game normal | Log `SA-MP version: 0.3.7` |
@@ -23,6 +24,7 @@ adb logcat -d -v threadtime | Select-String -Pattern 'FATAL EXCEPTION|AndroidRun
 
 | # | Aksi | Hasil diharapkan | Laporkan |
 |---|---|---|---|
+| B0 | Di game, ketik `/launcher` (atau `/menu`) | Launcher terbuka, game tertutup rapi | Log `JNI: openLauncher` (harus kosong bila normal) |
 | B1 | Editor server: aktifkan "Mode 0.3.DL", simpan | Switch tersimpan setelah app ditutup | Screenshot |
 | B2 | Sambung ke server DL | Log handshake DL; ringkasan `ModelRequest` | `0.3.DL ModelRequest summary` |
 | B3 | Objek custom | Muncul sebagai placeholder; tidak crash | Screenshot |

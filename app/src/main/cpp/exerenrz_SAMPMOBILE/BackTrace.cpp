@@ -21,6 +21,12 @@ void crash_log(const char* format, ...)
 
 	va_end(args);
 
+	/* Baris pemisah (spasi/tab saja) dicatat apa adanya, tanpa label [error] kosong. */
+	if (buffer[0] == '\0' || strspn(buffer, " \t\r\n") == strlen(buffer)) {
+		spdlog::info("");
+		return;
+	}
+
 	spdlog::error("{}", buffer);
 	firebase::crashlytics::Log(buffer);
 }

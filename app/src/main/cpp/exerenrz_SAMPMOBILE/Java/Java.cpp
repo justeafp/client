@@ -3,6 +3,7 @@
 // Created by EXERENRZ on 2026/8/25.
 //
 #include "Java.h"
+#include <cstdarg>
 #include "../../Client.h"
 #include "../../UI/UI.h"
 #include "../../Game/Game.h"
@@ -11,6 +12,70 @@
 
 extern UI* pUI;
 extern NetGame* pNetGame;
+
+/* Pembungkus lookup JNI: exception yang menggantung dibersihkan dan dicatat,
+ * sehingga tidak bocor ke panggilan JNI berikutnya (penyebab abort "pending exception"). */
+static jmethodID safeGetMethodID(JNIEnv* env, jclass cls, const char* name, const char* sig)
+{
+	if (!env || !cls) return nullptr;
+	jmethodID id = env->GetMethodID(cls, name, sig);
+	if (env->ExceptionCheck()) {
+		env->ExceptionClear();
+		spdlog::error("JNI: method {}{} tidak ditemukan", name, sig);
+		return nullptr;
+	}
+	if (!id) {
+		spdlog::error("JNI: method {}{} null", name, sig);
+	}
+	return id;
+}
+
+static jfieldID safeGetFieldID(JNIEnv* env, jclass cls, const char* name, const char* sig)
+{
+	if (!env || !cls) return nullptr;
+	jfieldID id = env->GetFieldID(cls, name, sig);
+	if (env->ExceptionCheck()) {
+		env->ExceptionClear();
+		spdlog::error("JNI: field {}:{} tidak ditemukan", name, sig);
+		return nullptr;
+	}
+	if (!id) {
+		spdlog::error("JNI: field {}:{} null", name, sig);
+	}
+	return id;
+}
+
+static jclass safeFindClass(JNIEnv* env, const char* name)
+{
+	if (!env) return nullptr;
+	jclass cls = env->FindClass(name);
+	if (env->ExceptionCheck()) {
+		env->ExceptionClear();
+		spdlog::error("JNI: class {} tidak ditemukan", name);
+		return nullptr;
+	}
+	return cls;
+}
+
+/* Panggil method void hanya bila jmethodID valid, lalu bersihkan exception
+ * yang mungkin timbul di Java agar tidak menggantung ke panggilan berikutnya. */
+static void callVoid(JNIEnv* env, jobject obj, jmethodID id, const char* name, ...)
+{
+	if (!env || !obj) return;
+	if (!id) {
+		spdlog::error("JNI: {} tidak tersedia; panggilan dilewati", name);
+		return;
+	}
+	va_list args;
+	va_start(args, name);
+	env->CallVoidMethodV(obj, id, args);
+	va_end(args);
+	if (env->ExceptionCheck()) {
+		env->ExceptionDescribe();
+		env->ExceptionClear();
+		spdlog::error("JNI: exception di Java saat {}", name);
+	}
+}
 
 Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 {
@@ -36,23 +101,19 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 		return;
 	}
 
-	m_setPauseState = env->GetMethodID(uiClass, "setPauseState", "(Z)V");
+	m_setPauseState = safeGetMethodID(env, uiClass, "setPauseState", "(Z)V");
 
-	m_showLoadingScreen = env->GetMethodID(uiClass, "showLoadingScreen", "(Z)V");
-	m_showKeyboard = env->GetMethodID(uiClass, "showKeyboard", "(Z)V");
-	m_showDialog = env->GetMethodID(uiClass, "showDialog", "(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
-	m_showEditObject = env->GetMethodID(uiClass, "showEditObject", "(Z)V");
+	m_showLoadingScreen = safeGetMethodID(env, uiClass, "showLoadingScreen", "(Z)V");
+	m_showKeyboard = safeGetMethodID(env, uiClass, "showKeyboard", "(Z)V");
+	m_showDialog = safeGetMethodID(env, uiClass, "showDialog", "(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
+	m_showEditObject = safeGetMethodID(env, uiClass, "showEditObject", "(Z)V");
 
-	m_showWantedLevel = env->GetMethodID(uiClass, "showWantedLevel", "(Z)V");
-	m_setWantedLevel = env->GetMethodID(uiClass, "setWantedLevel", "(I)V");
+	m_showWantedLevel = safeGetMethodID(env, uiClass, "showWantedLevel", "(Z)V");
+	m_setWantedLevel = safeGetMethodID(env, uiClass, "setWantedLevel", "(I)V");
 
-	m_exitGame = env->GetMethodID(uiClass, "exitGame", "()V");
-	m_openLauncher = env->GetMethodID(uiClass, "openLauncher", "()V");
-	if (!m_openLauncher) {
-		spdlog::warn("UI.openLauncher() tidak ditemukan; perintah launcher dinonaktifkan");
-		env->ExceptionClear();
-	}
-	m_setTextDrawSelectState = env->GetMethodID(uiClass, "setTextDrawSelectState", "(Z)V");
+	m_exitGame = safeGetMethodID(env, uiClass, "exitGame", "()V");
+	m_openLauncher = safeGetMethodID(env, uiClass, "openLauncher", "()V");
+	m_setTextDrawSelectState = safeGetMethodID(env, uiClass, "setTextDrawSelectState", "(Z)V");
 
 	env->DeleteLocalRef(sampClass);
 	env->DeleteLocalRef(uiClass);
@@ -76,8 +137,12 @@ JNIEnv* Java::getEnv()
 
 jstring createJString(JNIEnv* env, const char* text)
 {
-	jclass strClass = env->FindClass("java/lang/String");
-	jmethodID ctorID = env->GetMethodID(strClass, "<init>", "([BLjava/lang/String;)V");
+	if (!env) return nullptr;
+	if (text == nullptr) text = "";
+	jclass strClass = safeFindClass(env, "java/lang/String");
+	if (!strClass) return nullptr;
+	jmethodID ctorID = safeGetMethodID(env, strClass, "<init>", "([BLjava/lang/String;)V");
+	if (!ctorID) return nullptr;
 	jstring encoding = env->NewStringUTF("UTF-8");
 
 	jbyteArray bytes = env->NewByteArray(strlen(text));
@@ -92,7 +157,7 @@ void Java::setPauseState(bool pause)
 		spdlog::error("No env");
 		return;
 	}
-	env->CallVoidMethod(m_uiActivity, m_setPauseState, pause);
+	callVoid(env, m_uiActivity, m_setPauseState, "setPauseState", pause);
 }
 
 void Java::showLoadingScreen(bool show)
@@ -102,7 +167,7 @@ void Java::showLoadingScreen(bool show)
 		spdlog::error("No env");
 		return;
 	}
-	env->CallVoidMethod(m_uiActivity, m_showLoadingScreen, show);
+	callVoid(env, m_uiActivity, m_showLoadingScreen, "showLoadingScreen", show);
 }
 
 void Java::showKeyboard(bool show)
@@ -112,7 +177,7 @@ void Java::showKeyboard(bool show)
 		spdlog::error("No env");
 		return;
 	}
-	env->CallVoidMethod(m_uiActivity, m_showKeyboard, show);
+	callVoid(env, m_uiActivity, m_showKeyboard, "showKeyboard", show);
 }
 
 void Java::showDialog(int dialog_id, int dialog_style, char* title, char* message, char* button1, char* button2)
@@ -140,7 +205,7 @@ void Java::showEditObject(bool show)
 		return;
 	}
 
-	env->CallVoidMethod(m_uiActivity, m_showEditObject, show);
+	callVoid(env, m_uiActivity, m_showEditObject, "showEditObject", show);
 }
 
 void Java::showWantedLevel(bool show)
@@ -151,7 +216,7 @@ void Java::showWantedLevel(bool show)
 		return;
 	}
 
-	env->CallVoidMethod(m_uiActivity, m_showWantedLevel, show);
+	callVoid(env, m_uiActivity, m_showWantedLevel, "showWantedLevel", show);
 }
 
 void Java::setWantedLevel(int level)
@@ -162,7 +227,7 @@ void Java::setWantedLevel(int level)
 		return;
 	}
 
-	env->CallVoidMethod(m_uiActivity, m_setWantedLevel, level);
+	callVoid(env, m_uiActivity, m_setWantedLevel, "setWantedLevel", level);
 }
 
 void Java::exitGame()
@@ -173,7 +238,7 @@ void Java::exitGame()
 		return;
 	}
 
-	env->CallVoidMethod(m_uiActivity, m_exitGame);
+	callVoid(env, m_uiActivity, m_exitGame, "exitGame");
 }
 
 void Java::openLauncher()
@@ -189,7 +254,7 @@ void Java::openLauncher()
 		return;
 	}
 
-	env->CallVoidMethod(m_uiActivity, m_openLauncher);
+	callVoid(env, m_uiActivity, m_openLauncher, "openLauncher");
 }
 
 void Java::setTextDrawSelectState(bool state)
@@ -199,7 +264,7 @@ void Java::setTextDrawSelectState(bool state)
 		return;
 	}
 
-	env->CallVoidMethod(m_uiActivity, m_setTextDrawSelectState, (jboolean) state);
+	callVoid(env, m_uiActivity, m_setTextDrawSelectState, "setTextDrawSelectState", (jboolean) state);
 }
 
 

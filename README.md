@@ -17,8 +17,9 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 | Status server | Ping nyata, jumlah pemain, password, grafik ping, daftar pemain (10 nama) |
 | Importer data | Ambil data GTA SA dari OBB `main`/`patch` milik pemain sendiri, mode Penuh/Hemat |
 | In-game | Scoreboard, chat, dialog, keyboard, voice, button panel |
-| Protokol DL | Registry model custom per server, substitusi ID aman, overlay aset per server |
-| Server overlay | Aset custom per server ditimpa di atas data dasar (hanya mode DL) |
+| Discord Rich Presence | Belum tersedia (di Android tidak ada IPC seperti Discord desktop; perlu Discord Activity + Application ID) |
+| Protokol DL | Registry model custom per server, substitusi ID aman (dalam pengembangan: unduh model M2-M6 belum tersedia) |
+| Server overlay | Aset custom per server ditimpa di atas data dasar, hanya mode DL (dalam pengembangan) |
 
 ---
 
@@ -190,6 +191,26 @@ Detail: `docs/EXCLUDED-ASSETS.md` dan `docs/data-import.md`.
 
 Lihat `docs/STATUS.md` dan `docs/TEST-CHECKLIST.md`. Fitur yang belum terverifikasi di perangkat
 ditandai di sana; yang sudah lolos hanya kompilasi.
+
+## Pengembangan
+
+Audit simbol JNI (hanya baca, tidak masuk APK): memastikan setiap `GetMethodID`/`GetFieldID`
+di native benar-benar ada di sumber Java.
+
+```bat
+python tools\check_jni_symbols.py
+```
+
+## Masalah yang diketahui
+
+| Masalah | Dampak | Status |
+|---|---|---|
+| DL M2-M6 (unduh + muat model custom ke game) | Model custom hanya muncul sebagai placeholder / baseId | Dalam pengembangan |
+| Discord Rich Presence | Tidak tersedia di Android tanpa Discord Activity + Application ID | Belum tersedia |
+| CEF browser (method Java baru dicatat, belum ada implementasi browser) | Panggilan dicatat di log | Diketahui |
+| Mode "Hemat" pada importer | Belum terbukti berjalan | BELUM DIUJI |
+| Akses OBB di Android 11-14 | Perlu picker/fallback | BELUM DIUJI |
+| Uji di perangkat | Sebagian besar fitur baru hanya lolos kompilasi | BELUM TERVERIFIKASI |
 
 ---
 

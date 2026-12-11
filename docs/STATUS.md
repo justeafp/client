@@ -45,3 +45,25 @@ Diperbarui dari kode dan git, bukan laporan lama. Terakhir: build debug **SUCCES
 - Semua perilaku runtime di HP (importer, OBB per versi Android, mode Hemat, daftar server, handshake DL).
 - Akses OBB di Android 11-14: BELUM DIUJI (lihat `docs/data-import.md`).
 - String versi DL `"0.3.DL-R1"` tidak bersumber resmi.
+
+## Audit simbol JNI (native vs Java)
+
+Dijalankan dengan `python tools/check_jni_symbols.py` (23 simbol, semua cocok setelah perbaikan).
+
+| Native | Kelas | Simbol | Status |
+|---|---|---|---|
+| Java.cpp | UI | setPauseState, showLoadingScreen, showKeyboard, showDialog, showEditObject, showWantedLevel, setWantedLevel, exitGame, setTextDrawSelectState | cocok (sebagian private, tetap bisa di-JNI) |
+| Java.cpp | UI | openLauncher | **diperbaiki** (sebelumnya tidak ada; penyebab crash) |
+| Java.cpp | String | `<init>` | cocok (kelas platform) |
+| CEF/cef.cpp | UI | cefShowBrowser, cefShowBrowserHTML, cefHideBrowser, cefExecuteJS, cefUpdateData | **diperbaiki** (ditambahkan di UI.java) |
+| Java/MultiTouch.cpp | MotionEvent | ACTION_* (8 field statis) | cocok (kelas framework) |
+
+Pengerasan: `Java/Java.cpp` memakai `safeGetMethodID`, `safeGetFieldID`, `safeFindClass`, dan
+`callVoid` yang membersihkan exception menggantung agar tidak memicu abort JNI.
+
+## Discord Rich Presence
+
+DITUNDA. Di Android tidak ada IPC Discord seperti di desktop (plugin `.asi` PC cukup pakai
+ClientID karena Discord desktop mendengarkan IPC). Rich Presence di Android memerlukan
+Discord Activity (web app) dengan Application ID + OAuth. Tanpa Application ID milik pemilik
+proyek, fitur tidak bisa dibuat. Referensi: docs Discord Activities Overview.

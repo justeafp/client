@@ -100,15 +100,20 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
         System.exit(0);
     }
 
-    /* Dipanggil native (/launcher atau /menu) untuk kembali ke launcher. */
+    /* Dipanggil native (/launcher atau /menu). Buka launcher lalu akhiri game
+     * seperti exitGame(), supaya proses native tidak setengah hidup. */
     public void openLauncher() {
-        try {
-            Intent intent = new Intent(samp, ro.exerenrzsampmobile.launcher.MainActivity.class);
-            intent.putExtra("extra_check", "exerenrzsampmobile1337");
-            samp.startActivity(intent);
-        } catch (Exception e) {
-            android.util.Log.e("UI", "openLauncher gagal: " + e.getMessage());
-        }
+        samp.runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(samp, ro.exerenrzsampmobile.launcher.MainActivity.class);
+                intent.putExtra("extra_check", "exerenrzsampmobile1337");
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                samp.startActivity(intent);
+            } catch (Exception e) {
+                android.util.Log.e("UI", "openLauncher gagal: " + e.getMessage());
+            }
+            exitGame();
+        });
     }
 
     public void onResumeEvent() {
@@ -326,5 +331,28 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     public void destroyCEF() {
         // Clean CEF overlay
     }
+    /* ===== CEF: dipanggil dari native (CEF/cef.cpp). Belum ada implementasi
+     * browser di kelas ini; dicatat agar simbol JNI cocok dan tidak crash. ===== */
+    public void cefShowBrowser(String path, String data) {
+        Log.i(TAG, "cefShowBrowser: " + path);
+    }
+
+    public void cefShowBrowserHTML(String html, String data) {
+        Log.i(TAG, "cefShowBrowserHTML");
+    }
+
+    public void cefHideBrowser() {
+        destroyCEF();
+    }
+
+    public void cefExecuteJS(String code) {
+        Log.i(TAG, "cefExecuteJS");
+    }
+
+    public void cefUpdateData(String data) {
+        Log.i(TAG, "cefUpdateData");
+    }
+
+
 
 }
