@@ -25,6 +25,7 @@ bool Settings::m_timestamp = false;
 bool Settings::m_fastconnect = false;
 bool Settings::m_voice = false;
 bool Settings::m_displayfps = false;
+bool Settings::m_reduceMotion = false;
 int Settings::m_fpslimit = 60;
 int Settings::m_chatstrings = 5;
 float Settings::m_fontsize = 26.0f;
@@ -80,6 +81,9 @@ void Settings::initialize()
 	m_fastconnect = settings_json["client"]["settings"]["fast_connect"].GetBool();
 	m_voice = settings_json["client"]["settings"]["voice_chat"].GetBool();
 	m_displayfps = settings_json["client"]["settings"]["display_fps"].GetBool();
+	m_reduceMotion = settings_json["client"]["settings"].HasMember("reduce_motion") &&
+		settings_json["client"]["settings"]["reduce_motion"].IsBool() &&
+		settings_json["client"]["settings"]["reduce_motion"].GetBool();
 	m_fpslimit = settings_json["client"]["settings"]["fps_limit"].GetInt();
 	m_chatstrings = settings_json["client"]["settings"]["chat_strings"].GetInt();
 	m_fontsize = settings_json["client"]["settings"]["font_size"].GetFloat();

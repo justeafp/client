@@ -41,6 +41,8 @@ public:
 	static bool fastconnect() { return m_fastconnect; }
 	static bool voice() { return m_voice; }
 	static bool displayfps() { return m_displayfps; }
+	/* Kurangi animasi UI (aksesibilitas). */
+	static bool reduceMotion() { return m_reduceMotion; }
 	static int fpslimit() { return m_fpslimit; }
 	static int chatstrings() { return m_chatstrings; }
 	static float fontsize() { return m_fontsize; }
@@ -74,6 +76,7 @@ private:
 	static bool m_fastconnect;
 	static bool m_voice;
 	static bool m_displayfps;
+	static bool m_reduceMotion;
 	static int m_fpslimit;
 	static int m_chatstrings;
 	static float m_fontsize;

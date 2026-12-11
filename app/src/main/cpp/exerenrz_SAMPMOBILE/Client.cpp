@@ -8,6 +8,7 @@
 #include "Java/Java.h"
 #include "Java/MultiTouch.h"
 #include "UI/UI.h"
+#include "UI/UITheme.h"
 #include "Game/Game.h"
 #include "Game/AudioStream.h"
 #include "Net/NetGame.h"
@@ -118,6 +119,8 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 	spdlog::info("Offline mode: {}", offline_mode);
 
 	Settings::initialize();
+	/* Setelan aksesibilitas "kurangi animasi" dibaca dari settings.json. */
+	UITheme::setReduceMotion(Settings::reduceMotion());
 
 	if (firebase::crashlytics::Initialize()) {
 		spdlog::info("Crashlytics initialized");

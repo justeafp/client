@@ -252,6 +252,43 @@
                     android:layout_marginVertical="@dimen/_4sdp"
                     android:background="#1E2230" />
 
+                <!-- Reduce Motion Switch -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_4sdp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Kurangi animasi"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_9ssp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat"
+                            android:text="Nonaktifkan animasi panel dan transisi"
+                            android:textColor="#7A8196"
+                            android:textSize="@dimen/_7ssp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/reduce_motion_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+
                 <!-- Proximity Voice Chat Switch -->
                 <RelativeLayout
                     android:layout_width="match_parent"
