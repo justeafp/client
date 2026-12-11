@@ -32,3 +32,21 @@ Catatan: `ref/gtasa-android/` (decompile) **tidak ada** di mesin ini, jadi signa
 | Hook `AddPedModel` (`Hooks.cpp:1382`) | via `GetSymbol` | GLOBAL | COCOK |
 
 Kesimpulan: Addr.h cocok untuk kedua ABI. armv7 memakai alamat Thumb (LSB=1) untuk fungsi; alamat data tidak berubah.
+
+## 4. Signature dari decompile (src/Code, src/RWMBR/SDK)
+
+Dari `ref/gtasa-android` (hanya signature/layout, bukan kode disalin). Alamat tetap dari tabel simbol di .so ini.
+
+- `CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)` (Streaming.h:286) -> GET_SYMBOL
+- `CTxdStore::AddTxdSlot(const char*, const char*, bool)`, `RemoveTxdSlot(int32)`, `FindTxdSlot(const char*)`, `FindTxdSlotFromHashKey(int32)`, `LoadTxd(int32, const char*)`, `LoadTxd(int32, RwStream*)`, `StartLoadTxd`, `FinishLoadTxd`, `RemoveTxd(int32)`, `SetCurrentTxd(int32, const char*)` (TxdStore.h:41-56) -> GET_SYMBOL
+- `CClumpModelInfo::SetClump(RpClump*)` (ClumpModelInfo.h:80, vtable 17); `CAtomicModelInfo::SetAtomic(RpAtomic*)` (AtomicModelInfo.h:48)
+- `CBaseModelInfo::SetTexDictionary(const char*, const char*)`, `AddTexDictionaryRef()` (BaseModelInfo.h:170-173)
+- `RwStreamOpen(RwStreamType, RwStreamAccessType, const void*)` (bastream.h:132); `RpClumpStreamRead(RwStream*)` (baclump.h:220)
+- `CModelInfo::SetModelInfo(int32, CBaseModelInfo*)` (ModelInfo.h:89) = penulisan `ms_modelInfoPtrs[index]`
+
+Status: signature TERVERIFIKASI dari decompile; alamat fungsi TIDAK diverifikasi -> M3 DITUNDA sampai tabel simbol dicocokkan.
+
+Validasi struct (ukuran/offset GameSA/include/Model/*.h vs decompile, armv7+arm64): DITUNDA - belum dikerjakan pada sesi ini.
+
+## 5. Hud-system
+Dihapus duplikasi; lihat docs/hud-system.md.

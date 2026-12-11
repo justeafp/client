@@ -176,6 +176,13 @@ Firebase/Crashlytics opsional: salin `app/google-services.json.example` menjadi
 `app/google-services.json`. File asli tidak di-commit; tanpa file itu plugin google-services
 tidak diterapkan.
 
+### Migrasi dari ren.candacandu.id
+
+Package aplikasi sekarang **`ren.exsamp.id`** (aplikasi baru pada Android). Pemasangan
+sebelumnya tidak akan menimpa dan data lama tidak terbaca karena path folder berubah.
+Untuk transisi: buang aplikasi lama, masukkan data GTA SA ulang (importer), lalu sambung
+server. Kunci/EC dan app data lama tidak diwarnai otomatis.
+
 ---
 
 ## Aset yang tidak disertakan

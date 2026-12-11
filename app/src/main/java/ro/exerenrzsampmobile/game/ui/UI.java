@@ -4,6 +4,7 @@ package ro.exerenrzsampmobile.game.ui;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.Looper;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
@@ -21,6 +22,7 @@ import ro.exerenrzsampmobile.game.SAMP;
 import ro.exerenrzsampmobile.game.ui.widgets.ButtonPanel;
 import ro.exerenrzsampmobile.game.ui.widgets.Chat;
 import ro.exerenrzsampmobile.game.ui.widgets.Copyright;
+    import ro.exerenrzsampmobile.game.ui.widgets.CEFBrowser;
 import ro.exerenrzsampmobile.game.ui.widgets.Dialog;
 import ro.exerenrzsampmobile.game.ui.widgets.EditObject;
 import ro.exerenrzsampmobile.game.ui.widgets.HeightProvider;
@@ -103,6 +105,15 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     /* Dipanggil native (/launcher atau /menu). Buka launcher lalu akhiri game
      * seperti exitGame(), supaya proses native tidak setengah hidup. */
     private volatile boolean launcherOpening = false;
+
+    private CEFBrowser cefBrowser;
+
+    private final CEFBrowser.Listener cefListener = new CEFBrowser.Listener() {
+        @Override
+        public void onCEFEvent(String eventName, String eventData) {
+            cefSendEvent(eventName, eventData);
+        }
+    };
 
     public void openLauncher() {
         if (launcherOpening) {
@@ -345,24 +356,47 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     }
     /* ===== CEF: dipanggil dari native (CEF/cef.cpp). Belum ada implementasi
      * browser di kelas ini; dicatat agar simbol JNI cocok dan tidak crash. ===== */
-    public void cefShowBrowser(String path, String data) {
-        Log.i(TAG, "cefShowBrowser: " + path);
+    private native void cefSendEvent(String eventName, String eventData);
+
+    private CEFBrowser cef() {
+        if (cefBrowser == null) {
+            cefBrowser = new CEFBrowser(samp, cefListener);
+        }
+        return cefBrowser;
     }
 
-    public void cefShowBrowserHTML(String html, String data) {
-        Log.i(TAG, "cefShowBrowserHTML");
+    public void cefShowBrowser(final String path, final String data) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefShowBrowser(path, data)); return; }
+        try { cef().showBrowser(path, data); }
+        catch (Exception e) { Log.e(TAG, "cefShowBrowser: " + e.getMessage()); }
+    }
+
+    public void cefShowBrowserHTML(final String html, final String data) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefShowBrowserHTML(html, data)); return; }
+        try { cef().showBrowserHTML(html, data); }
+        catch (Exception e) { Log.e(TAG, "cefShowBrowserHTML: " + e.getMessage()); }
     }
 
     public void cefHideBrowser() {
-        destroyCEF();
+        if (!isOnUiThread()) { samp.runOnUiThread(this::cefHideBrowser); return; }
+        try { if (cefBrowser != null) cefBrowser.hideBrowser(); }
+        catch (Exception e) { Log.e(TAG, "cefHideBrowser: " + e.getMessage()); }
     }
 
-    public void cefExecuteJS(String code) {
-        Log.i(TAG, "cefExecuteJS");
+    public void cefExecuteJS(final String code) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefExecuteJS(code)); return; }
+        try { if (cefBrowser != null) cefBrowser.executeJS(code); }
+        catch (Exception e) { Log.e(TAG, "cefExecuteJS: " + e.getMessage()); }
     }
 
-    public void cefUpdateData(String data) {
-        Log.i(TAG, "cefUpdateData");
+    public void cefUpdateData(final String data) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefUpdateData(data)); return; }
+        try { if (cefBrowser != null) cefBrowser.updateData(data); }
+        catch (Exception e) { Log.e(TAG, "cefUpdateData: " + e.getMessage()); }
+    }
+
+    private boolean isOnUiThread() {
+        return Looper.myLooper() == Looper.getMainLooper();
     }
 
 
