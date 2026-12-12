@@ -96,3 +96,20 @@ jadi G1â€“G3 baru bisa diuji setelah itu.
 | # | Aksi | Hasil diharapkan | Laporkan |
 |---|---|---|---|
 | C0 | Setelah main, buka browser CEF melalui fitur yang memanggil cefShowBrowser | UI tidak crash; log CEF mengikuti alur pemanggilan native | Screenshot / log |
+
+## M2 di dokumen
+
+- `docs/dl-protocol.md`: temuan terverifikasi (183/184/185, UA, CRC, CDN) sudah tercatat; bagian jembatan/overlay ditandai belum.
+- Cache: `files/SAMP/cache/<host>_<port>/<crc-hex>.dff|txd`; nama folder disanitasi `[A-Za-z0-9._-]` di Java (`CustomModelDownloader.cacheDir`).
+- Uji M2 di `docs/TEST-CHECKLIST.md` bagian H (butuh server open.mp lokal).
+
+## H. M2 (downloader) - server open.mp lokal
+
+| # | Aksi | Hasil diharapkan | Laporkan |
+|---|---|---|---|
+| H1 | Sambung ke server DL dengan model | Log `0.3.DL` handshake + daftar model | Log |
+| H2 | (setelah jembatan aktif) unduhan berjalan | File muncul di `files/SAMP/cache/<host>_<port>/` dengan nama crc-hex | `adb shell ls` |
+| H3 | Selesai/lLewati | RPC 184 terkirim sekali | Log `0.3.DL FinishDownload` |
+| H4 | Hapus cache server ini / semua | Folder cache hilang | Screenshot |
+
+Catatan: H2/H3 DITUNDA karena jembatan JNI belum ada (lihat STATUS.md).
