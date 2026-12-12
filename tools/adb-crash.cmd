@@ -4,7 +4,7 @@ REM Menarik log crash Java + native + log session terakhir ke folder tools\crash
 
 setlocal
 set ADB=C:\AndroidSDK\platform-tools\adb.exe
-set PKG=ren.candacandu.id
+set PKG=ren.exsamp.id
 set OUT=%~dp0crash-dump
 
 if not exist "%ADB%" (

@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 require('dotenv').config();
 const path = require('path');
 const fs = require('fs');

@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const { PermissionsBitField } = require('discord.js');
 const config = require('../config');
 

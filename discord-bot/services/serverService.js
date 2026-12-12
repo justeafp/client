@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const fs = require('fs');
 const config = require('../config');
 const { querySampServer } = require('./sampQuery');

@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const previewService = require('../services/previewService');
 
@@ -18,9 +19,9 @@ module.exports = {
 
         const embed = new EmbedBuilder()
             .setColor('#E91E63')
-            .setTitle('📱 Daftar Banner Showcase di Launcher Canda Candu')
+            .setTitle('📱 Daftar Banner Showcase di Launcher ExSAMP')
             .setDescription(`Total terdapat **${previews.length} banner** yang berputar secara otomatis di Beranda Launcher.`)
-            .setFooter({ text: 'Canda Candu Roleplay • Gunakan /preview-delete untuk menghapus', iconURL: interaction.client.user.displayAvatarURL() })
+            .setFooter({ text: 'ExSAMP Roleplay • Gunakan /preview-delete untuk menghapus', iconURL: interaction.client.user.displayAvatarURL() })
             .setTimestamp();
 
         previews.forEach((item, idx) => {

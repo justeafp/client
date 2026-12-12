@@ -1,7 +1,7 @@
 {
-  "name": "candacandu-launcher-bot",
+  "name": "exsamp-launcher-bot",
   "version": "1.0.0",
-  "description": "Discord Bot pengelola CDN Showcase Preview dan Server SA-MP Canda Candu Roleplay",
+  "description": "Discord Bot pengelola CDN Showcase Preview dan Server SA-MP ExSAMP Roleplay",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -14,7 +14,7 @@
     "cdn",
     "showcase"
   ],
-  "author": "Canda Candu Roleplay",
+  "author": "ExSAMP Roleplay",
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.5",

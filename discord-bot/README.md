@@ -1,6 +1,6 @@
-# 🤖 Bot Discord Pengelola Launcher SA-MP (Canda Candu Roleplay)
+# 🤖 Bot Discord Pengelola Launcher SA-MP (ExSAMP Roleplay)
 
-Bot ini berfungsi sebagai jembatan langsung antara **Discord** dan **Client Launcher Android** Canda Candu Roleplay. 
+Bot ini berfungsi sebagai jembatan langsung antara **Discord** dan **Client Launcher Android** ExSAMP Roleplay. 
 Melalui bot ini, Admin / Staf dapat mengelola:
 - 🖼️ **Showcase Preview CDN** (`previews.json`) yang berputar di Beranda Launcher.
 - 🎯 **Alamat IP & Port SA-MP Server** (`hosted.json`) yang dihubungkan di menu Play.

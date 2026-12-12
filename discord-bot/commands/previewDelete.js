@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const previewService = require('../services/previewService');
 const { hasAdminPermission } = require('../utils/permission');
@@ -41,7 +42,7 @@ module.exports = {
                     { name: '🏷️ Judul yang Dihapus', value: result.removed.title, inline: true },
                     { name: '📊 Sisa Banner', value: `${result.remaining} banner tersisa`, inline: true }
                 )
-                .setFooter({ text: 'Canda Candu Roleplay • Launcher Sync', iconURL: interaction.client.user.displayAvatarURL() })
+                .setFooter({ text: 'ExSAMP Roleplay • Launcher Sync', iconURL: interaction.client.user.displayAvatarURL() })
                 .setTimestamp();
 
             await interaction.reply({ embeds: [embed] });

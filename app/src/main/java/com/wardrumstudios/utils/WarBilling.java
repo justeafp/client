@@ -1,4 +1,5 @@
 package com.wardrumstudios.utils;
+/* @exrn:id-exeren-core */
 
 import com.joom.paranoid.Obfuscate;
 

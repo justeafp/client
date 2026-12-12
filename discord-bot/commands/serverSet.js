@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const serverService = require('../services/serverService');
 const { hasAdminPermission } = require('../utils/permission');
@@ -40,7 +41,7 @@ module.exports = {
                     { name: '🔌 Port', value: `\`${saved.port}\``, inline: true },
                     { name: '📡 Endpoint File', value: '`hosted.json`', inline: true }
                 )
-                .setFooter({ text: 'Canda Candu Roleplay • Server Connector', iconURL: interaction.client.user.displayAvatarURL() })
+                .setFooter({ text: 'ExSAMP Roleplay • Server Connector', iconURL: interaction.client.user.displayAvatarURL() })
                 .setTimestamp();
 
             await interaction.reply({ embeds: [embed] });

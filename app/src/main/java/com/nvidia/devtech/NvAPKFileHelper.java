@@ -1,4 +1,5 @@
 package com.nvidia.devtech;
+/* @exrn:id-exeren-core */
 
 import android.content.Context;
 import android.content.res.AssetManager;

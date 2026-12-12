@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const fs = require('fs');
 const config = require('../config');
 
@@ -16,7 +17,7 @@ const defaultPreviews = [
     {
         imageUrl: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
         title: "Komunitas Ramah & Seru",
-        subtitle: "Bergabung bersama teman-teman baru dan rasakan keseruan bermain di Canda Candu Roleplay!"
+        subtitle: "Bergabung bersama teman-teman baru dan rasakan keseruan bermain di ExSAMP Roleplay!"
     }
 ];
 

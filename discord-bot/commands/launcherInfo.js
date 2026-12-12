@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const previewService = require('../services/previewService');
 const serverService = require('../services/serverService');
@@ -16,14 +17,14 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setColor('#7C4DFF')
             .setTitle('🚀 Sistem Integrasi Discord Bot & Client Launcher')
-            .setDescription('Bot ini bertindak sebagai jembatan langsung antara Discord dan Launcher SA-MP Mobile Canda Candu.')
+            .setDescription('Bot ini bertindak sebagai jembatan langsung antara Discord dan Launcher SA-MP Mobile ExSAMP.')
             .addFields(
                 { name: '🖼️ Total Banner Showcase', value: `**${previews.length} Slide** (\`previews.json\`)`, inline: true },
                 { name: '🎯 Alamat SA-MP Primary', value: `\`${primary.host}:${primary.port}\` (\`hosted.json\`)`, inline: true },
                 { name: '📂 Folder Sinkronisasi', value: `\`${config.dataDir}\``, inline: false },
                 { name: '🌐 Built-in Web Server', value: config.enableHttpServer ? `Aktif di Port \`${config.httpPort}\`` : 'Nonaktif (Menggunakan Nginx/Apache)', inline: false }
             )
-            .setFooter({ text: 'Canda Candu Roleplay • Launcher Sync Engine', iconURL: interaction.client.user.displayAvatarURL() })
+            .setFooter({ text: 'ExSAMP Roleplay • Launcher Sync Engine', iconURL: interaction.client.user.displayAvatarURL() })
             .setTimestamp();
 
         await interaction.reply({ embeds: [embed] });

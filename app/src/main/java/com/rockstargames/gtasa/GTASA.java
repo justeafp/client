@@ -1,4 +1,5 @@
 package com.rockstargames.gtasa;
+/* @exrn:id-exeren-core */
 
 import android.content.Intent;
 import android.content.res.Configuration;

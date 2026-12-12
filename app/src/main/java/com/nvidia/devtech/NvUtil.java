@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 //----------------------------------------------------------------------------------
 // File:            libs\src\com\nvidia\devtech\NvUtil.java
 // Samples Version: Android NVIDIA samples 2 

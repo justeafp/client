@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const { Client, Collection, GatewayIntentBits, ActivityType } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
@@ -39,7 +40,7 @@ client.once('ready', () => {
     // Set Discord Activity Status
     client.user.setPresence({
         activities: [{
-            name: 'Launcher Canda Candu RP | /preview-list',
+            name: 'Launcher ExSAMP RP | /preview-list',
             type: ActivityType.Watching
         }],
         status: 'online'

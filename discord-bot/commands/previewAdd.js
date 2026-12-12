@@ -1,3 +1,4 @@
+/* @exrn:id-exeren-core */
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const previewService = require('../services/previewService');
 const { hasAdminPermission } = require('../utils/permission');
@@ -53,7 +54,7 @@ module.exports = {
                     { name: '🔗 Link Gambar', value: item.imageUrl }
                 )
                 .setImage(item.imageUrl)
-                .setFooter({ text: 'Canda Candu Roleplay • Launcher CDN Sync', iconURL: interaction.client.user.displayAvatarURL() })
+                .setFooter({ text: 'ExSAMP Roleplay • Launcher CDN Sync', iconURL: interaction.client.user.displayAvatarURL() })
                 .setTimestamp();
 
             await interaction.reply({ embeds: [embed] });
