@@ -27,6 +27,42 @@ BlockPunchController::BlockPunchController()
 	m_iEngageDelay = 0;
 	m_iReArmDelay = 0;
 	m_iGraceFrames = 0;
+	m_iStaleFrames = 0;
+	m_bWasInVehicle = false;
+	m_bWasDead = false;
+	m_bWasNonMelee = false;
+}
+
+void BlockPunchController::ResetAll(const char* reason)
+{
+	/* Lepas semua key yang pernah dipasang + state klaim. Dipakai saat field
+	 * (senjata/kendaraan/mati/pause) berubah agar tidak ada key tertinggal. */
+	m_bHeld = false;
+	m_bEngaged = false;
+	m_bSuppressJump = false;
+	m_iEngageDelay = 0;
+	m_iGraceFrames = 0;
+	m_iReArmDelay = 0;
+	m_iStaleFrames = 0;
+	ClearKeys();
+	spdlog::info("BlockPunch: reset all ({})", reason ? reason : "invariant");
+}
+
+void BlockPunchController::CheckInvariant()
+{
+	/* Tombol tidak ditekan tetapi masih ada override/klaim aktif > 10 frame.
+	 * Ini menutup kasus touch-up yang terlewat (ACTION_CANCEL / pointer hilang). */
+	bool keysLeaked = !m_bHeld && (m_bEngaged || m_bSuppressJump
+			|| LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE]);
+	if (keysLeaked) {
+		m_iStaleFrames++;
+		if (m_iStaleFrames > 10) {
+			spdlog::warn("BlockPunch: override tertinggal {} frame, reset paksa", m_iStaleFrames);
+			ResetAll("stale-override");
+		}
+	} else {
+		m_iStaleFrames = 0;
+	}
 }
 
 void BlockPunchController::ApplyKeys(bool jump)
@@ -122,7 +158,24 @@ void BlockPunchController::ForceRelease()
 
 void BlockPunchController::Update()
 {
+	CheckInvariant();
 	bool possible = CanBlock();
+
+	/* Reset penuh saat konteks berubah: masuk/keluar kendaraan, mati, ganti senjata
+	 * ke non-melee, atau input dimatikan. Sebelumnya hanya IsBlockForbidden yang dicek,
+	 * sehingga state klaim/key bisa tertinggal. */
+	CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
+	bool vehicleChanged = (ped != nullptr) && (ped->IsInVehicle() || ped->IsAPassenger()) != m_bWasInVehicle;
+	bool deadNow = (ped == nullptr) || ped->IsDead();
+	bool weaponNow = ped != nullptr && ped->GetCurrentWeapon() > 15;
+	if (vehicleChanged || (deadNow && !m_bWasDead) || (weaponNow && !m_bWasNonMelee)) {
+		ResetAll(vehicleChanged ? "vehicle" : (deadNow ? "dead" : "weapon"));
+	}
+	if (ped != nullptr) {
+		m_bWasInVehicle = ped->IsInVehicle() || ped->IsAPassenger();
+	}
+	m_bWasDead = deadNow;
+	m_bWasNonMelee = weaponNow;
 
 	/* Kondisi hard-fail (mati / masuk mobil / UI terbuka / input off / tombol mati)
 	 * langsung lepas tanpa grace window. */

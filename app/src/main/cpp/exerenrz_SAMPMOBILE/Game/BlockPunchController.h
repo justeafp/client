@@ -51,14 +51,21 @@ public:
 private:
 	void ApplyKeys(bool jump);
 	void ClearKeys();
+	/* Self-healing: lepas semua override/klaim bila tombol tidak aktif terlalu lama. */
+	void CheckInvariant();
+	void ResetAll(const char* reason);
 
 	bool m_bHeld;
 	bool m_bEngaged;
 	bool m_bWasPossible;
 	bool m_bSuppressJump;
+	bool m_bWasInVehicle;
+	bool m_bWasDead;
+	bool m_bWasNonMelee;
 	int m_iEngageDelay;
 	int m_iReArmDelay;
 	int m_iGraceFrames;
+	int m_iStaleFrames;
 
 	static bool m_bEnabled;
 };
