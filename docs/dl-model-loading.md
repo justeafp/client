@@ -55,3 +55,14 @@ Tambahkan `CStreamingInfo` dan pembaca file yang dapat memasok DFF/TXD dari cach
 
 Semua alamat fungsi global sebaiknya diambil dari `GetSymbol` bila GLOBAL. Simbol LOCAL memerlukan validasi alamat per ABI dari `.symtab`; tidak boleh menebak alamat.
 
+
+## 6. Tinjauan ulang dengan data decompile (final)
+
+| Butir | Jawaban | Status |
+|---|---|---|
+(a) Model tanpa slot streaming bisa dimuat lewat ConvertBufferToObject? | Signature terverifikasi (`char*, int32 index, int32 ch`) dan simbol GLOBAL tersedia. Namun implementasi fungsi belum dibaca/dibuktikan menerima buffer tanpa entri `CStreamingInfo` sah. | **BELUM TERVERIFIKASI** |
+(b) Arti TXD PC (D3D9) di texture database Android | Tidak ada bukti bahwa texture DB Android menerima TXD D3D9 langsung; belum diuji. | **BELUM TERVERIFIKASI** |
+(c) Rekomendasi A vs B | Belum final. Secara struktur A (pasang clump/atomic ke CModelInfo) lebih dekat dengan hook M1 yang sudah ada, tetapi bergantung pada (a) dan (b). | **BELUM (menunggu a & b)** |
+
+Konsekuensi: M3 tetap NO-GO (lihat STATUS.md).
+

@@ -50,3 +50,37 @@ Validasi struct (ukuran/offset GameSA/include/Model/*.h vs decompile, armv7+arm6
 
 ## 5. Hud-system
 Dihapus duplikasi; lihat docs/hud-system.md.
+
+### 3b. Validasi struct (arm32 = armeabi-v7a, arm64 = arm64-v8a)
+
+| Struct | Ukuran kita (x32/x64) | Ukuran decompile | Status |
+|---|---|---|---|
+| CBaseModelInfo | 0x38 / 0x48 | vptr + m_hashKey(4) + m_modelName[21] + m_numRefs/n_txdIndex/alpha/n2dEffects/n2dEffects/dynamicIndex/flags + m_pColModel + m_lodDistance + m_pRwObject -> 0x38 (x32) dan 0x48 (x64) setelah padding | **COCOK** (diturunkan manual, bukan static_assert di decompile) |
+| CClumpModelInfo | 0x3C / 0x50 | belum diturunkan | BELUM |
+| CPedModelInfo | 0x5C / 0x78 | belum diturunkan | BELUM |
+| CStreamingInfo | 0x14 | struct CStreamingInfo tidak ditemukan di path yang diizinkan | BELUM |
+| CTxdStore | pembungkus fungsi (tanpa data member) | class dengan method statis | N/A |
+
+### 3c. Fungsi M3: cara akses + alamat
+
+Semua GLOBAL di .symtab -> dapat diambil `GetSymbol(mangled)`. Alamat arm32 adalah alamat Thumb (ganjil, LSB=1).
+
+| Fungsi (mangled) | arm64 | armv7 | Akses |
+|---|---|---|---|
+| _ZN10CStreaming21ConvertBufferToObjectEPcii | 0x395114 | 0x2d2fd1 | GetSymbol |
+| _ZN9CTxdStore10AddTxdSlotEPKcS1_b | 0x6f8a68 | 0x5d3b85 | GetSymbol |
+| _ZN9CTxdStore7LoadTxdEiPKc | 0x6f8fdc | 0x5d3fb5 | GetSymbol |
+| _ZN9CTxdStore7LoadTxdEiP8RwStream | 0x6f9090 | 0x5d4061 | GetSymbol |
+| _ZN9CTxdStore12StartLoadTxdEiP8RwStream | 0x6f9098 | 0x5d4065 | GetSymbol |
+| _ZN9CTxdStore9RemoveTxdEi | 0x6f9130 | 0x5d40b9 | GetSymbol |
+| _ZN9CTxdStore13RemoveTxdSlotEi | 0x6f8e14 | 0x5d3e51 | GetSymbol |
+| _ZN9CTxdStore11FindTxdSlotEPKc | 0x6f8ea0 | 0x5d3eb1 | GetSymbol |
+| _ZN9CTxdStore22FindTxdSlotFromHashKeyEi | 0x6f8f78 | 0x5d3f6d | GetSymbol |
+| _ZN9CTxdStore13SetCurrentTxdEiPKc | 0x6f91ec | 0x5d4145 | GetSymbol |
+| _ZN15CClumpModelInfo8SetClumpEP7RpClump | 0x45b7f8 | 0x385295 | GetSymbol |
+| _ZN16CAtomicModelInfo9SetAtomicEP8RpAtomic | 0x45aa6c | 0x38490d | GetSymbol |
+| _ZN14CBaseModelInfo16SetTexDictionaryEPKcS1_ | 0x45b4b4 | 0x38507b | GetSymbol |
+| _ZN14CBaseModelInfo19AddTexDictionaryRefEv | 0x45b518 | 0x3850b5 | GetSymbol |
+| _Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv | 0x280e44 | 0x1e59f1 | GetSymbol |
+| _Z17RpClumpStreamReadP8RwStream | 0x2bba10 | 0x215109 | GetSymbol |
+| CModelInfo::SetModelInfo | - | - | **inline di header**, bukan simbol: tulis `ms_modelInfoPtrs[index]` (Addr.h:8) |
