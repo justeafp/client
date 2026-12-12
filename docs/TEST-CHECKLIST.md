@@ -113,3 +113,25 @@ jadi G1â€“G3 baru bisa diuji setelah itu.
 | H4 | Hapus cache server ini / semua | Folder cache hilang | Screenshot |
 
 Catatan: H2/H3 DITUNDA karena jembatan JNI belum ada (lihat STATUS.md).
+
+## Urutan uji final
+
+1. **A0** start app sampai menu: tidak ada `FATAL EXCEPTION` / `JNI DETECTED`.
+2. **Server 0.3.7 biasa**: masuk, scoreboard, chat, ping.
+3. **Daftar server & editor**: tambah `ip:port`, duplikat, edit, hapus cache DL.
+4. **Scoreboard**: tap 1 pilih, tap 2 kirim, sort header, kurangi animasi.
+5. **Importer data**: marker/validasi, impor ulang.
+6. **Server open.mp mode DL**: log `0.3.DL` handshake, daftar model, status per model.
+7. **`/launcher`**: launcher terbuka, game tertutup.
+8. **Screenshot**: DITUNDA (tidak ada perintah).
+9. **HUD DEFF**: geser, tap dua kali, simpan.
+10. **CEF**: jalur `cefShowBrowser` tidak crash.
+
+Perintah logcat:
+
+```powershell
+adb logcat -s exerenrz_SAMPMOBILE | Select-String -Pattern "0\.3\.DL|DataImport|JNI:"
+adb logcat -d | Select-String -Pattern "FATAL EXCEPTION|JNI DETECTED"
+```
+
+Laporkan: log di atas, screenshot layar, model HP + versi Android.

@@ -227,3 +227,15 @@ Kode ini diturunkan dari source exerenrz SA-MP Mobile (17.x) yang dirilis bebas 
 di atas arsitektur Alyn SA-MP Mobile. Semua hak dan lisensi upstream dipertahankan.
 Proyek ini tidak berafiliasi dengan Rockstar Games, Take-Two Interactive, atau tim SA-MP.
 
+
+## Status fitur (ringkas, sesuai docs/STATUS.md)
+
+| Fitur | Status |
+|---|---|
+| Launcher: daftar server, editor `ip:port`, importer data | Tersedia (hanya lolos kompilasi) |
+| Scoreboard dua tap, sort, ping berwarna, kurangi animasi | Tersedia (hanya lolos kompilasi) |
+| Overlay aset per server (mode DL) | Tersedia (hanya lolos kompilasi) |
+| Downloader model custom (M2) | Belum aktif (tanpa jembatan JNI) |
+| Muat model custom ke game (M3/M5) | Tidak tersedia (NO-GO) |
+| Screenshot `/screenshot` | Tidak tersedia |
+| Discord Rich Presence | Tidak tersedia |
