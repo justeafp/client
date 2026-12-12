@@ -61,6 +61,37 @@
     </LinearLayout>
 
     <!-- DEBUG ONLY: kirim RPC 184 sekali setelah daftar model diterima (uji M1) -->
+
+    <LinearLayout
+        android:id="@+id/row_cache_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_clear_server_cache"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/srv_accent_dim"
+            android:fontFamily="@font/montserrat_bold"
+            android:text="Hapus cache server ini"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_7ssp" />
+
+        <Button
+            android:id="@+id/btn_clear_all_cache"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/srv_accent_dim"
+            android:fontFamily="@font/montserrat_bold"
+            android:text="Hapus semua cache DL"
+            android:textColor="#FFFFFF"
+            android:textSize="@dimen/_7ssp" />
+    </LinearLayout>
     <LinearLayout
         android:id="@+id/row_debug_finish"
         android:layout_width="match_parent"

@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ro.exerenrzsampmobile.launcher.utils.ServerManager;
+import ro.exerenrzsampmobile.launcher.utils.CustomModelDownloader;
 import ro.exerenrzsampmobile.launcher.utils.ServerAddress;
 import ro.exerenrzsampmobile.launcher.utils.Utils;
 
@@ -131,6 +132,19 @@ public class ServerManagerActivity extends AppCompatActivity {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_server_editor, null);
         EditText etAddress = dialogView.findViewById(R.id.et_address);
         Switch swProtocolDl = dialogView.findViewById(R.id.sw_protocol_dl);
+        dialogView.findViewById(R.id.btn_clear_server_cache).setOnClickListener(x -> {
+            ServerAddress.Result addr = ServerAddress.parse(etAddress.getText().toString());
+            if (!addr.isValid()) {
+                etAddress.setError(addr.error);
+                return;
+            }
+            CustomModelDownloader.clearCache(this, addr.host, addr.port);
+            Toast.makeText(this, "Cache server dihapus", Toast.LENGTH_SHORT).show();
+        });
+        dialogView.findViewById(R.id.btn_clear_all_cache).setOnClickListener(x -> {
+            CustomModelDownloader.clearAllCache(this);
+            Toast.makeText(this, "Semua cache DL dihapus", Toast.LENGTH_SHORT).show();
+        });
         /* Switch debug hanya relevan di build debug. */
         View rowDebugFinish = dialogView.findViewById(R.id.row_debug_finish);
         Switch swDebugFinish = dialogView.findViewById(R.id.sw_debug_finish);
