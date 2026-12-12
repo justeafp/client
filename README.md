@@ -5,6 +5,7 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 
 - Package: `ren.exsamp.id`
 - ABI: `armeabi-v7a`, `arm64-v8a`
+- Build terbaru (debug): `v1.0.6-pre` di halaman Releases
 - Lisensi upstream dipertahankan (lihat bagian Lisensi).
 
 ---
@@ -16,10 +17,12 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 | Launcher | Daftar server multi-IP, editor satu kolom `ip:port`, mode 0.3.7 / 0.3.DL per server, deteksi nama server otomatis |
 | Status server | Ping nyata, jumlah pemain, password, grafik ping, daftar pemain (10 nama) |
 | Importer data | Ambil data GTA SA dari OBB `main`/`patch` milik pemain sendiri, mode Penuh/Hemat |
-| In-game | Scoreboard, chat, dialog, keyboard, voice, button panel |
-| Discord Rich Presence | Belum tersedia (di Android tidak ada IPC seperti Discord desktop; perlu Discord Activity + Application ID) |
-| Protokol DL | Registry model custom per server, substitusi ID aman (dalam pengembangan: unduh model M2-M6 belum tersedia) |
-| Server overlay | Aset custom per server ditimpa di atas data dasar, hanya mode DL (dalam pengembangan) |
+| In-game | Scoreboard dua tap, chat, dialog, keyboard, voice, button panel, tombol DEFF |
+| Server overlay | Aset custom per server ditimpa di atas data dasar â€” hanya aktif di mode 0.3.DL |
+| Downloader model DL | **Belum aktif**: kode cache sudah ada, tetapi belum tersambung ke native |
+| Muat model custom ke game | **Tidak tersedia** (M3/M5 masih NO-GO, lihat `docs/STATUS.md`) |
+| Screenshot `/screenshot` | **Tidak tersedia** |
+| Discord Rich Presence | **Tidak tersedia** (Android butuh Discord Activity + Application ID) |
 
 ---
 
@@ -52,7 +55,7 @@ flowchart LR
     end
 
     GTA[(GTA SA Android 2.10<br/>libGTASA.so)]
-    DATA[(Android/data/ren.exsamp.id/files<br/>data · models · texdb · SAMP)]
+    DATA[(Android/data/ren.exsamp.id/files<br/>data Â· models Â· texdb Â· SAMP)]
 
     SPL --> MAIN
     MAIN --> SRV
@@ -212,30 +215,9 @@ python tools\check_jni_symbols.py
 
 | Masalah | Dampak | Status |
 |---|---|---|
-| DL M2-M6 (unduh + muat model custom ke game) | Model custom hanya muncul sebagai placeholder / baseId | Dalam pengembangan |
+| DL M2 (unduh + cache model) | Downloader belum tersambung ke native; model tidak diunduh | Dalam pengembangan |
+| DL M3/M5 (muat model custom ke game) | Model custom tetap placeholder / baseId | Tidak tersedia (NO-GO) |
 | Discord Rich Presence | Tidak tersedia di Android tanpa Discord Activity + Application ID | Belum tersedia |
-| CEF browser (method Java baru dicatat, belum ada implementasi browser) | Panggilan dicatat di log | Diketahui |
+| CEF browser | Method Java sudah mendelegasikan ke `CEFBrowser`; jalur WebView belum diuji di HP | BELUM DIUJI |
 | Mode "Hemat" pada importer | Belum terbukti berjalan | BELUM DIUJI |
 | Akses OBB di Android 11-14 | Perlu picker/fallback | BELUM DIUJI |
-| Uji di perangkat | Sebagian besar fitur baru hanya lolos kompilasi | BELUM TERVERIFIKASI |
-
----
-
-## Lisensi
-
-Kode ini diturunkan dari source exerenrz SA-MP Mobile (17.x) yang dirilis bebas oleh penulisnya,
-di atas arsitektur Alyn SA-MP Mobile. Semua hak dan lisensi upstream dipertahankan.
-Proyek ini tidak berafiliasi dengan Rockstar Games, Take-Two Interactive, atau tim SA-MP.
-
-
-## Status fitur (ringkas, sesuai docs/STATUS.md)
-
-| Fitur | Status |
-|---|---|
-| Launcher: daftar server, editor `ip:port`, importer data | Tersedia (hanya lolos kompilasi) |
-| Scoreboard dua tap, sort, ping berwarna, kurangi animasi | Tersedia (hanya lolos kompilasi) |
-| Overlay aset per server (mode DL) | Tersedia (hanya lolos kompilasi) |
-| Downloader model custom (M2) | Belum aktif (tanpa jembatan JNI) |
-| Muat model custom ke game (M3/M5) | Tidak tersedia (NO-GO) |
-| Screenshot `/screenshot` | Tidak tersedia |
-| Discord Rich Presence | Tidak tersedia |
