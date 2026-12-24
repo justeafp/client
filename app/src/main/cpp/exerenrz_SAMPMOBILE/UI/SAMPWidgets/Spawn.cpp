@@ -2,6 +2,7 @@
 #include "../UI.h"
 #include "../../game/Game.h"
 #include "../../net/NetGame.h"
+#include "../Loc.h"
 
 extern NetGame* pNetGame;
 
@@ -9,7 +10,7 @@ Spawn::Spawn()
 		: Layout(Orientation::HORIZONTAL)
 {
 	m_buttonPrev = new Button("<<", UISettings::fontSize() / 2);
-	m_buttonSpawn = new Button("Spawn", UISettings::fontSize() / 2);
+	m_buttonSpawn = new Button(Loc::Get("spawn.button"), UISettings::fontSize() / 2);
 	m_buttonNext = new Button(">>", UISettings::fontSize() / 2);
 
 	m_buttonPrev->setCallback([]() { if (pNetGame) pNetGame->SendPrevClass(); });

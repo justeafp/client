@@ -44,6 +44,8 @@ public:
 	/* Kurangi animasi UI (aksesibilitas). */
 	static bool reduceMotion() { return m_reduceMotion; }
 	static bool crashReport() { return m_crashReport; }
+	/* Bahasa UI native: 1 = Indonesia, 2 = English (sudah di-resolve dari "auto" oleh Java). */
+	static int language() { return m_language; }
 	static int fpslimit() { return m_fpslimit; }
 	static int chatstrings() { return m_chatstrings; }
 	static float fontsize() { return m_fontsize; }
@@ -79,6 +81,7 @@ private:
 	static bool m_displayfps;
 	static bool m_reduceMotion;
 	static bool m_crashReport;
+	static int m_language;
 	static int m_fpslimit;
 	static int m_chatstrings;
 	static float m_fontsize;

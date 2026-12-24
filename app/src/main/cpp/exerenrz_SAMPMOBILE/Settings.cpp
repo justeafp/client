@@ -2,6 +2,8 @@
 #include "Settings.h"
 #include "Client.h"
 
+#include <cstring>
+
 #include <rapidjson/document.h>
 #include <rapidjson/filereadstream.h>
 #include <rapidjson/filewritestream.h>
@@ -26,6 +28,7 @@ bool Settings::m_fastconnect = false;
 bool Settings::m_voice = false;
 bool Settings::m_displayfps = false;
 bool Settings::m_reduceMotion = false;
+int Settings::m_language = 1;
 bool Settings::m_crashReport = false;
 int Settings::m_fpslimit = 60;
 int Settings::m_chatstrings = 5;
@@ -89,6 +92,14 @@ void Settings::initialize()
 	m_crashReport = settings_json["client"]["settings"].HasMember("crash_report") &&
 		settings_json["client"]["settings"]["crash_report"].IsBool() &&
 		settings_json["client"]["settings"]["crash_report"].GetBool();
+	/* Bahasa UI native; Java menuliskan nilai yang sudah di-resolve ("id"/"en"). */
+	m_language = 1;
+	if (settings_json["client"]["settings"].HasMember("language") &&
+		settings_json["client"]["settings"]["language"].IsString()) {
+		const char* lang = settings_json["client"]["settings"]["language"].GetString();
+		if (strcmp(lang, "en") == 0)
+			m_language = 2;
+	}
 	m_fpslimit = settings_json["client"]["settings"]["fps_limit"].GetInt();
 	m_chatstrings = settings_json["client"]["settings"]["chat_strings"].GetInt();
 	m_fontsize = settings_json["client"]["settings"]["font_size"].GetFloat();
@@ -165,6 +176,11 @@ bool Settings::save()
 			if (s.HasMember("timestamp")) s["timestamp"].SetBool(m_timestamp);
 			if (s.HasMember("fast_jiggle")) s["fast_jiggle"].SetBool(m_fastjiggle);
 			else s.AddMember("fast_jiggle", m_fastjiggle, doc.GetAllocator());
+			/* Pertahankan bahasa UI agar tidak hilang saat native menyimpan. */
+			rapidjson::Value langVal(rapidjson::kStringType);
+			langVal.SetString(m_language == 2 ? "en" : "id", doc.GetAllocator());
+			if (s.HasMember("language")) s["language"] = langVal;
+			else s.AddMember("language", langVal, doc.GetAllocator());
 		}
 	}
 

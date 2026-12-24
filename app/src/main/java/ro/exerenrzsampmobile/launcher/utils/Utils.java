@@ -621,6 +621,20 @@ public class Utils {
             jSONObject.getJSONObject("client").getJSONObject("settings").put("chat_sizey", settings_prefs.getInt("chat_sizey", 150));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("font_size", settings_prefs.getFloat("font_size", 26.0f));
 
+            /* Bahasa UI: "auto" di-resolve dari locale device (JVM), "id"/"en" dipakai langsung.
+             * Default bila pref belum ada: "auto". Native hanya membaca hasil akhir "id"/"en". */
+            String languagePref = settings_prefs.getString("language", "auto");
+            String resolvedLanguage;
+            if ("auto".equals(languagePref)) {
+                String deviceLang = java.util.Locale.getDefault().getLanguage();
+                resolvedLanguage = "id".equals(deviceLang) ? "id" : "en";
+            } else if ("en".equals(languagePref)) {
+                resolvedLanguage = "en";
+            } else {
+                resolvedLanguage = "id";
+            }
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("language", resolvedLanguage);
+
             file.createNewFile();
 
             writeJSONToFile(file, jSONObject);
@@ -656,6 +670,7 @@ public class Utils {
         edit.putInt("chat_sizex", 400);
         edit.putInt("chat_sizey", 150);
         edit.putFloat("font_size", 26.0f);
+        edit.putString("language", "auto");
         edit.apply();
 
         saveSettings(ctx);

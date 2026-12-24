@@ -15,6 +15,7 @@
 #include "Pickups.h"
 #include "AdjustableHUDHook.h"
 #include "../Perf.h"
+#include "../UI/Loc.h"
 
 extern UI *pUI;
 extern Game *pGame;
@@ -1110,7 +1111,7 @@ DECL_HOOK(int, CRadar_SetCoordBlip, uint32_t BlpType, sa::CVector vecPosition, u
 			pGame->FindPlayerPed()->m_ped->SetMatrix((sa::CMatrix &)mat);
 		}
 
-		pUI->chat()->addInfoMessage("-> Teleported to: %.2f %.2f %.2f", vecPosition.x, vecPosition.y, vecPosition.z);
+		pUI->chat()->addInfoMessage(Loc::Get("hook.teleported"), vecPosition.x, vecPosition.y, vecPosition.z);
 	}
 
 	if (pScriptName && !strncmp(pScriptName, "CODEWAY", 7))

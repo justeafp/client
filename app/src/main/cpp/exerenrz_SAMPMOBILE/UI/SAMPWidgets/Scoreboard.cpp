@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include "../UI.h"
+#include "../Loc.h"
 #include "../../Client.h"
 #include "../../Game/Game.h"
 #include "../../Net/NetGame.h"
@@ -243,7 +244,7 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 	}
 
 	char szPlayerCount[30];
-	sprintf(szPlayerCount, "Players: %d", (int)m_rows.size());
+	sprintf(szPlayerCount, Loc::Get("score.players"), (int)m_rows.size());
 
 	float uiScale = UISettings::scaleFactor().y > 0.0f ? UISettings::scaleFactor().y : 1.0f;
 
@@ -283,7 +284,7 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 		m_headerX[0] = x0;
 		for (int c = 0; c < 4; c++) m_headerX[c + 1] = m_headerX[c] + usable * frac[c];
 
-		const char* labels[4] = { " id", " name", " score", " ping" };
+		const char* labels[4] = { Loc::Get("score.id"), Loc::Get("score.name"), Loc::Get("score.score"), Loc::Get("score.ping") };
 		SortKey keys[4] = { SORT_ID, SORT_NAME, SORT_SCORE, SORT_PING };
 		ImVec4 hdrCol(0.57f, 0.65f, 0.78f, 1.0f);
 		ImVec4 hdrActive(UITheme::Accent.Value.x, UITheme::Accent.Value.y, UITheme::Accent.Value.z, 1.0f);
@@ -309,7 +310,7 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 	if (m_rows.empty()) {
 		/* Panel tetap digambar walau data belum siap, supaya tap pertama
 		 * tidak hilang dan user melihat status yang jelas. */
-		ImGui::TextColored(ImVec4(0.70f, 0.70f, 0.70f, 1.0f), "Mengukur...");
+		ImGui::TextColored(ImVec4(0.70f, 0.70f, 0.70f, 1.0f), "%s", Loc::Get("score.measuring"));
 		m_bodyTop = ImGui::GetCursorScreenPos().y;
 		m_rowHeight = 0.0f;
 	}

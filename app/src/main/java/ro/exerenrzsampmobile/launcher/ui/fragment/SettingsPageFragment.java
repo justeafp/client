@@ -37,7 +37,7 @@ import ro.exerenrzsampmobile.launcher.utils.Utils;
 
 @Obfuscate
 public class SettingsPageFragment extends Fragment {
-    private MaterialAutoCompleteTextView samp_version, game_version;
+    private MaterialAutoCompleteTextView samp_version, game_version, language_select;
     private Switch voice, timestamp, fullscreen, displayfps, systemkeyboard, cleo, aml, monet, modloader, modify_files;
     private Switch reduce_motion, crash_report;
     private MaterialButton data_full, data_lite, restore_button;
@@ -128,6 +128,7 @@ public class SettingsPageFragment extends Fragment {
     private void initViews(View view) {
         samp_version = view.findViewById(R.id.samp_version);
         game_version = view.findViewById(R.id.game_version);
+        language_select = view.findViewById(R.id.language_select);
         game_version_layout = view.findViewById(R.id.game_version_layout);
         voice = view.findViewById(R.id.voice_switch);
         timestamp = view.findViewById(R.id.timestamp_switch);
@@ -173,6 +174,17 @@ public class SettingsPageFragment extends Fragment {
         if (versionIdx < 0 || versionIdx >= items.length) versionIdx = 0;
         samp_version.setText(items[versionIdx], false);
         samp_version.setOnItemClickListener((adapterView, v, i, l) -> savePreference("samp_version", i));
+
+        /* Pilihan bahasa UI: Otomatis (ikut locale device) / Indonesia / English. */
+        String[] languageKeys = {"auto", "id", "en"};
+        String[] languageLabels = {"Otomatis", "Indonesia", "English"};
+        ArrayAdapter<String> selectLanguageAdapter = new ArrayAdapter<>(requireContext(), R.layout.layout_setting_version, languageLabels);
+        language_select.setAdapter(selectLanguageAdapter);
+        String currentLanguage = settings_prefs.getString("language", "auto");
+        int languageIdx = java.util.Arrays.asList(languageKeys).indexOf(currentLanguage);
+        if (languageIdx < 0) languageIdx = 0;
+        language_select.setText(languageLabels[languageIdx], false);
+        language_select.setOnItemClickListener((adapterView, v, i, l) -> savePreference("language", languageKeys[i]));
 
         /*String[] gameItems = {"New", "Old"};
         ArrayAdapter<String> selectGameAdapter = new ArrayAdapter<>(requireContext(), R.layout.layout_setting_version, gameItems);

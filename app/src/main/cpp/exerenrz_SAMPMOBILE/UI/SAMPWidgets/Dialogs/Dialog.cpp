@@ -2,6 +2,7 @@
 #include "../../UI.h"
 #include "../../../Game/Game.h"
 #include "../../../Net/NetGame.h"
+#include "../../Loc.h"
 
 extern NetGame* pNetGame;
 
@@ -122,7 +123,7 @@ void Dialog::touchEvent(const ImVec2& pos, TouchType type)
 /* DialogTitle */
 DialogTitle::DialogTitle()
 {
-	m_label = new Label("Title", ImColor(1.0f, 1.0f, 1.0f), false, UISettings::fontSize() / 2);
+	m_label = new Label(Loc::Get("dialog.title"), ImColor(1.0f, 1.0f, 1.0f), false, UISettings::fontSize() / 2);
 	this->addChild(m_label);
 }
 

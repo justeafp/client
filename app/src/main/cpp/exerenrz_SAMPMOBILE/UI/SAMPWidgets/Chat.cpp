@@ -4,6 +4,7 @@
 #include "../../Net/NetGame.h"
 #include "../../Java/Java.h"
 #include "../../Settings.h"
+#include "../Loc.h"
 #include <algorithm>
 
 extern UI* pUI;
@@ -276,8 +277,8 @@ void Chat::draw(ImGuiRenderer* renderer)
 			{"+ Baris", ImColor(45, 55, 75),  ImColor(90, 110, 150), ImColor(240, 240, 240)},
 			{"- Lebar", ImColor(45, 55, 75),  ImColor(90, 110, 150), ImColor(240, 240, 240)},
 			{"+ Lebar", ImColor(45, 55, 75),  ImColor(90, 110, 150), ImColor(240, 240, 240)},
-			{"SIMPAN",  ImColor(35, 130, 60), ImColor(55, 190, 85),  ImColor(255, 255, 255)},
-			{"RESET",   ImColor(140, 40, 40), ImColor(200, 60, 60),  ImColor(255, 255, 255)}
+			{Loc::Get("chat.save"),  ImColor(35, 130, 60), ImColor(55, 190, 85),  ImColor(255, 255, 255)},
+			{Loc::Get("chat.reset"), ImColor(140, 40, 40), ImColor(200, 60, 60),  ImColor(255, 255, 255)}
 		};
 
 		for (int i = 0; i < 6; i++) {
