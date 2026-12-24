@@ -6,7 +6,8 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 - Package: `ren.exsamp.id`
 - ABI: `armeabi-v7a`, `arm64-v8a`
 - Build terbaru (debug): `v1.0.6-pre` di halaman Releases
-- Lisensi upstream dipertahankan (lihat bagian Lisensi).
+- Asal-usul dan lisensi upstream belum terverifikasi; lihat `docs/PROVENANCE.md`.
+  Lisensi proyek menunggu keputusan pemilik.
 
 ---
 
@@ -55,7 +56,7 @@ flowchart LR
     end
 
     GTA[(GTA SA Android 2.10<br/>libGTASA.so)]
-    DATA[(Android/data/ren.exsamp.id/files<br/>data Â· models Â· texdb Â· SAMP)]
+    DATA[(Android/data/ren.exsamp.id/files<br/>data · models · texdb · SAMP)]
 
     SPL --> MAIN
     MAIN --> SRV
@@ -182,9 +183,9 @@ tidak diterapkan.
 ### Migrasi dari ren.candacandu.id
 
 Package aplikasi sekarang **`ren.exsamp.id`** (aplikasi baru pada Android). Pemasangan
-sebelumnya tidak akan menimpa dan data lama tidak terbaca karena path folder berubah.
-Untuk transisi: buang aplikasi lama, masukkan data GTA SA ulang (importer), lalu sambung
-server. Kunci/EC dan app data lama tidak diwarnai otomatis.
+sebelumnya tidak akan tertimpa dan data lama tidak terbaca karena path folder berubah.
+Untuk transisi: hapus aplikasi lama, impor data GTA SA ulang lewat importer, lalu
+sambungkan server. Kunci/EC dan data aplikasi lama tidak dipindahkan otomatis.
 
 ---
 
