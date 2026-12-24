@@ -624,15 +624,7 @@ public class Utils {
             /* Bahasa UI: "auto" di-resolve dari locale device (JVM), "id"/"en" dipakai langsung.
              * Default bila pref belum ada: "auto". Native hanya membaca hasil akhir "id"/"en". */
             String languagePref = settings_prefs.getString("language", "auto");
-            String resolvedLanguage;
-            if ("auto".equals(languagePref)) {
-                String deviceLang = java.util.Locale.getDefault().getLanguage();
-                resolvedLanguage = "id".equals(deviceLang) ? "id" : "en";
-            } else if ("en".equals(languagePref)) {
-                resolvedLanguage = "en";
-            } else {
-                resolvedLanguage = "id";
-            }
+            String resolvedLanguage = LanguageResolver.resolve(languagePref, java.util.Locale.getDefault());
             jSONObject.getJSONObject("client").getJSONObject("settings").put("language", resolvedLanguage);
 
             file.createNewFile();
