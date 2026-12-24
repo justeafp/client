@@ -122,9 +122,12 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 	/* Setelan aksesibilitas "kurangi animasi" dibaca dari settings.json. */
 	UITheme::setReduceMotion(Settings::reduceMotion());
 
-	if (firebase::crashlytics::Initialize()) {
+	/* A6: Crashlytics hanya diinisialisasi bila pengguna menyetujui (default mati). */
+	if (Settings::crashReport() && firebase::crashlytics::Initialize()) {
 		spdlog::info("Crashlytics initialized");
 		firebase::crashlytics::SetUserId(Settings::nick());
+	} else {
+		spdlog::info("Crash report dinonaktifkan (persetujuan belum diberikan)");
 	}
 
 	if (Settings::sampversion() == 0) {
@@ -179,7 +182,9 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 
 	char str[100];
 	sprintf(str, "0x%llx", g_saSym->GetLibAddr());
-	firebase::crashlytics::SetCustomKey("libGTASA.so", str);
+	if (Settings::crashReport()) {
+		firebase::crashlytics::SetCustomKey("libGTASA.so", str);
+	}
 
 	sa::Initialize();
 	LoadBassLibrary();

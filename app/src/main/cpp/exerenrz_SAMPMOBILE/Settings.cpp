@@ -26,6 +26,7 @@ bool Settings::m_fastconnect = false;
 bool Settings::m_voice = false;
 bool Settings::m_displayfps = false;
 bool Settings::m_reduceMotion = false;
+bool Settings::m_crashReport = false;
 int Settings::m_fpslimit = 60;
 int Settings::m_chatstrings = 5;
 float Settings::m_fontsize = 26.0f;
@@ -84,6 +85,10 @@ void Settings::initialize()
 	m_reduceMotion = settings_json["client"]["settings"].HasMember("reduce_motion") &&
 		settings_json["client"]["settings"]["reduce_motion"].IsBool() &&
 		settings_json["client"]["settings"]["reduce_motion"].GetBool();
+	/* A6: persetujuan kirim laporan crash, default MATI. */
+	m_crashReport = settings_json["client"]["settings"].HasMember("crash_report") &&
+		settings_json["client"]["settings"]["crash_report"].IsBool() &&
+		settings_json["client"]["settings"]["crash_report"].GetBool();
 	m_fpslimit = settings_json["client"]["settings"]["fps_limit"].GetInt();
 	m_chatstrings = settings_json["client"]["settings"]["chat_strings"].GetInt();
 	m_fontsize = settings_json["client"]["settings"]["font_size"].GetFloat();

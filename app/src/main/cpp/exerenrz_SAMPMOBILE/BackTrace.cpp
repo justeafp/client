@@ -28,7 +28,9 @@ void crash_log(const char* format, ...)
 	}
 
 	spdlog::error("{}", buffer);
-	firebase::crashlytics::Log(buffer);
+	if (Settings::crashReport()) {
+		firebase::crashlytics::Log(buffer);
+	}
 }
 
 void logDeviceInfo()

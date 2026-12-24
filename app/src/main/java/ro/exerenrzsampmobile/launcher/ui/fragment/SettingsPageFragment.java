@@ -39,7 +39,7 @@ import ro.exerenrzsampmobile.launcher.utils.Utils;
 public class SettingsPageFragment extends Fragment {
     private MaterialAutoCompleteTextView samp_version, game_version;
     private Switch voice, timestamp, fullscreen, displayfps, systemkeyboard, cleo, aml, monet, modloader, modify_files;
-    private Switch reduce_motion;
+    private Switch reduce_motion, crash_report;
     private MaterialButton data_full, data_lite, restore_button;
     private MaterialButton chat_minus, chat_strings, chat_plus;
     private TextInputEditText chatposx, chatposy, chatsizex, chatsizey, fontsize;
@@ -135,6 +135,7 @@ public class SettingsPageFragment extends Fragment {
         displayfps = view.findViewById(R.id.displayfps_switch);
         systemkeyboard = view.findViewById(R.id.systemkeyboard_switch);
         reduce_motion = view.findViewById(R.id.reduce_motion_switch);
+        crash_report = view.findViewById(R.id.crash_report_switch);
         mods_layout = view.findViewById(R.id.mods_layout);
         cleo = view.findViewById(R.id.cleo_switch);
         aml = view.findViewById(R.id.aml_switch);
@@ -195,6 +196,7 @@ public class SettingsPageFragment extends Fragment {
         Map<CompoundButton, String> switchMap = new HashMap<>();
         switchMap.put(systemkeyboard, "system_keyboard");
         switchMap.put(reduce_motion, "reduce_motion");
+        switchMap.put(crash_report, "crash_report");
         switchMap.put(timestamp, "timestamp");
         switchMap.put(fullscreen, "fullscreen");
         switchMap.put(displayfps, "display_fps");

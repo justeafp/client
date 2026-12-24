@@ -289,6 +289,44 @@
                         android:layout_centerVertical="true" />
                 </RelativeLayout>
 
+                <!-- Kirim laporan crash (A6, default MATI) -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_4sdp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Kirim laporan crash"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_9ssp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat"
+                            android:text="Dinonaktifkan secara default. Aktifkan hanya bila ingin membantu perbaikan."
+                            android:textColor="#7A8196"
+                            android:textSize="@dimen/_7ssp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/crash_report_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+
                 <!-- Proximity Voice Chat Switch -->
                 <RelativeLayout
                     android:layout_width="match_parent"
