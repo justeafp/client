@@ -15,12 +15,24 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONObject;
+
 import ro.exerenrzsampmobile.game.SAMP;
 
 
 @SuppressLint("SetJavaScriptEnabled")
 public class CEFBrowser {
     private static final String TAG = "CEFBrowser";
+
+    /* Shim bergaya nova-cef: window.cef.on(nama, fn) dan window.cef.emit(nama, ...args).
+     * Event dari native masuk lewat window.__cefDispatch(nama, jsonArgs). */
+    private static final String CEF_SHIM_JS =
+            "(function(){if(window.cef)return;var h={};" +
+            "window.cef={on:function(n,f){(h[n]=h[n]||[]).push(f);}," +
+            "emit:function(n){var a=Array.prototype.slice.call(arguments,1);" +
+            "if(window.SampCEF&&SampCEF.triggerEvent)SampCEF.triggerEvent(String(n),JSON.stringify(a));}};" +
+            "window.__cefDispatch=function(n,j){var a=[];try{a=JSON.parse(j)||[];}catch(e){}" +
+            "var l=h[n]||[];for(var i=0;i<l.length;i++){try{l[i].apply(null,a);}catch(e){}}};})();";
 
     
     public static class CEFWebView extends WebView {
@@ -155,6 +167,12 @@ public class CEFBrowser {
 
             webView.setWebViewClient(new WebViewClient() {
                 @Override
+                public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                    super.onPageStarted(view, url, favicon);
+                    view.evaluateJavascript(CEF_SHIM_JS, null);
+                }
+
+                @Override
                 public void onPageFinished(WebView view, String url) {
                     super.onPageFinished(view, url);
                     Log.d(TAG, "CEF page loaded: " + url);
@@ -247,6 +265,14 @@ public class CEFBrowser {
                 webView.setInteractive(interactive);
 
                 String resolvedPath = assetPath;
+                if (resolvedPath != null && resolvedPath.startsWith("http://cef/")) {
+                    String rest = resolvedPath.substring("http://cef/".length());
+                    if (!isSafeCefPath(rest)) {
+                        Log.e(TAG, "showBrowser: path resource ditolak");
+                        return;
+                    }
+                    resolvedPath = "cef/" + rest;
+                }
                 if (!resolvedPath.startsWith("cef/") && !resolvedPath.contains("/")) {
                     try {
                         String[] cefList = samp.getAssets().list("cef");
@@ -291,7 +317,7 @@ public class CEFBrowser {
 
                 webView.setInteractive(interactive);
 
-                String injected = "<script>window.sampData=" + jsonData + ";</script>" + html;
+                String injected = "<script>" + CEF_SHIM_JS + "</script><script>window.sampData=" + jsonData + ";</script>" + html;
                 webView.loadDataWithBaseURL(
                         "file:///android_asset/cef/",
                         injected,
@@ -365,6 +391,18 @@ public class CEFBrowser {
                 Log.i(TAG, "CEF destroyed");
             }
         });
+    }
+
+    /** Kirim event ke window.cef.on(nama, ...) pada halaman yang sedang tampil. */
+    public void dispatchEvent(final String name, final String argsJson) {
+        if (name == null || !name.matches("[A-Za-z0-9_:.\\-]{1,64}")) return;
+        String json = (argsJson == null || argsJson.isEmpty()) ? "[]" : argsJson;
+        executeJS("if(window.__cefDispatch)window.__cefDispatch(" + JSONObject.quote(name) + "," + JSONObject.quote(json) + ");");
+    }
+
+    /** Path resource hanya boleh huruf, angka, '_', '-', '.', '/' dan tanpa '..'. */
+    private static boolean isSafeCefPath(String p) {
+        return p != null && p.matches("[A-Za-z0-9_\\-./]{1,256}") && !p.contains("..") && !p.startsWith("/");
     }
 
     public boolean isVisible() {
