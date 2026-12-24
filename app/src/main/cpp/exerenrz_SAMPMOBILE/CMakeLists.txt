@@ -69,6 +69,12 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE RAKSAMP_CLIENT)
+if (PERF)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE EXRN_PERF=1)
+endif()
+if (PERF_LOG)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE EXRN_PERF_LOG=1)
+endif()
 
 add_subdirectory(Memory)
 add_subdirectory(Deps)

@@ -43,6 +43,7 @@ public class SAMP extends GTASA {
     public native void nativeOnMouseMove(float dx, float dy);
     public native void nativeOnMouseButton(int button, boolean isDown);
     public native void nativeOnMouseWheel(float distance);
+    public native void nativeOnAppPause();
 
     private void loadLibraries() {
         Log.i(TAG, "**** Loading libraries");
@@ -518,7 +519,20 @@ public class SAMP extends GTASA {
     @Override
     public void onPause() {
         Log.i(TAG, "**** onPause");
+        try {
+            nativeOnAppPause();
+        } catch (UnsatisfiedLinkError ignored) {}
         super.onPause();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) {
+            try {
+                nativeOnAppPause();
+            } catch (UnsatisfiedLinkError ignored) {}
+        }
     }
 
     @Override

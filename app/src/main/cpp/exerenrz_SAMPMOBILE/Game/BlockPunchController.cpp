@@ -156,6 +156,11 @@ void BlockPunchController::ForceRelease()
 	m_iReArmDelay = BLOCK_REARM_DELAY;
 }
 
+void BlockPunchController::OnAppPause()
+{
+	ResetAll("app-pause");
+}
+
 void BlockPunchController::Update()
 {
 	CheckInvariant();

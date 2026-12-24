@@ -5,6 +5,7 @@
 #include "../Client.h"
 #include "../Settings.h"
 #include "BlockPunchController.h"
+#include "../Perf.h"
 
 extern UI* pUI;
 extern Game* pGame;
@@ -61,6 +62,13 @@ extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnM
 	} else if (distance < 0.0f) {
 		g_bCycleWeaponLeft = true;
 	}
+}
+
+extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnAppPause(JNIEnv* env, jobject obj)
+{
+	/* B2: reset penuh state BlockPunch saat aplikasi pause / kehilangan fokus
+	 * agar tidak ada KEY_HANDBRAKE + KEY_JUMP tertinggal saat kembali ke game. */
+	g_blockPunch.OnAppPause();
 }
 
 void ApplyMouseCameraRotation(sa::CCam* pCam = nullptr)
@@ -165,6 +173,7 @@ DECL_HOOK(void, CPed_ProcessControl, sa::CPed* _this)
 
 		// Block Punch: update state SEBELUM orig CPed_ProcessControl membaca pad keys.
 		// Ini single point yang mengelola KEY_HANDBRAKE + KEY_JUMP per frame.
+		EXRN_PERF_SCOPE("Pad::BlockPunch.Update");
 		g_blockPunch.Update();
 
 		// call orig

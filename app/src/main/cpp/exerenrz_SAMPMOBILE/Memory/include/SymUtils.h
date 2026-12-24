@@ -8,7 +8,7 @@ public:
 	SymUtils() = default;
 	~SymUtils() = default;
 private:
-	std::unordered_map<const char*, uintptr_t> cached_symbols;
+	std::unordered_map<std::string, uintptr_t> cached_symbols;
 public:
 	GHandle handle = nullptr;
 	uintptr_t libAddr = 0;
@@ -52,7 +52,7 @@ public:
 			spdlog::error("GetSymbol: Invalid address! Address: 0x{:X} Name: {}", symbolAddr, name);
 			return 0;
 		}
-		cached_symbols.emplace(name, symbolAddr);
+		cached_symbols.emplace(std::string(name), symbolAddr);
 		return (T) symbolAddr;
 	}
 

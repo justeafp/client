@@ -1,6 +1,7 @@
 /* @exrn:id-exeren-core */
 #include "Client.h"
 #include "BackTrace.h"
+#include "Perf.h"
 #include "Settings.h"
 #include "ClientCmds.h"
 #include "Game/Patches.h"
@@ -218,6 +219,17 @@ void Client::process()
 {
 	static bool gameInited = false;
 	static bool netgameInited = false;
+
+	EXRN_PERF_SCOPE("Client::process");
+
+	/* Flush log perf tiap ~10 detik (600 frame @60fps) pada varian perf_log. */
+#ifdef EXRN_PERF_LOG
+	static int perfFrameCounter = 0;
+	if (++perfFrameCounter >= 600) {
+		perfFrameCounter = 0;
+		EXRN_PERF_FLUSH();
+	}
+#endif
 
 	if (!gameInited) {
 		spdlog::info("Initializing game...");

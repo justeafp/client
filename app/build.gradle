@@ -45,6 +45,29 @@ android {
             shrinkResources true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        perf {
+            initWith release
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            externalNativeBuild {
+                cmake {
+                    arguments.add("-DPERF=ON")
+                }
+            }
+        }
+        perf_log {
+            initWith release
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            externalNativeBuild {
+                cmake {
+                    arguments.add("-DPERF=ON")
+                    arguments.add("-DPERF_LOG=ON")
+                }
+            }
+        }
     }
 
     compileOptions {

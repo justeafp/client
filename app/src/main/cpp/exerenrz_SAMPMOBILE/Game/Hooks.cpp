@@ -14,6 +14,7 @@
 #include "../Java/Java.h"
 #include "Pickups.h"
 #include "AdjustableHUDHook.h"
+#include "../Perf.h"
 
 extern UI *pUI;
 extern Game *pGame;
@@ -21,6 +22,7 @@ extern NetGame *pNetGame;
 
 DECL_HOOK(void, AND_TouchEvent, int type, int num, int posX, int posY)
 {
+	EXRN_PERF_SCOPE("Hooks::AND_TouchEvent");
 	if (Game::IsGamePaused())
 	{
 		if (AdjustableHUDHook::isActive())

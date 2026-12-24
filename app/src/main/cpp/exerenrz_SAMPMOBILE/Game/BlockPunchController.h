@@ -32,6 +32,8 @@ public:
 	void ReleaseBlock();
 	/* Dipaksa lepas (mis. player mati / masuk kendaraan / dialog terbuka). */
 	void ForceRelease();
+	/* Reset penuh saat aplikasi pause / kehilangan fokus (onPause / onWindowFocusChanged). */
+	void OnAppPause();
 
 	/* Dipanggil setiap frame. Mengelola state key & hysteresis. */
 	void Update();
