@@ -41,3 +41,13 @@ app/src/main/jniLibs_backup/
 # Rockstar binaries and game data (see docs/EXCLUDED-ASSETS.md)
 app/src/main/jniLibs/**/libGTASA*.so
 app/google-services.json
+
+# Berkas lokal/pribadi dan data (A4/A7)
+*.obb
+*.rar
+*.log
+**/google-services.json
+/settings.json
+/samp_server.xml
+/tracks_clean.json
+/samp_cef.inc
