@@ -70,6 +70,10 @@ target_compile_options(${PROJECT_NAME} PRIVATE
 )
 
 target_compile_definitions(${PROJECT_NAME} PRIVATE RAKSAMP_CLIENT)
+
+target_link_options(${PROJECT_NAME} PRIVATE
+        "-Wl,-z,max-page-size=16384")
+
 if (PERF)
     target_compile_definitions(${PROJECT_NAME} PRIVATE EXRN_PERF=1)
 endif()
