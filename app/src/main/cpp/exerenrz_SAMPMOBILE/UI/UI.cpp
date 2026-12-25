@@ -98,6 +98,12 @@ bool UI::initialize()
 	m_scoreboard->setPosition(ImVec2(((displaySize().x - UISettings::scoreboardSize().x) / 2), ((displaySize().y - UISettings::scoreboardSize().y) / 2)));
 	m_scoreboard->setVisible(false);
 
+	m_downloadOverlay = new DownloadOverlay();
+	this->addChild(m_downloadOverlay);
+	m_downloadOverlay->setFixedSize(ImVec2(displaySize().x * 0.5f, ScaleY(84.0f)));
+	m_downloadOverlay->setPosition(ImVec2(displaySize().x * 0.25f, displaySize().y - ScaleY(180.0f)));
+	m_downloadOverlay->setVisible(true);
+
 	/*auto copyright = new Label(OBFUSCATE("exerenrz_SAMPMOBILE"), ImColor(1.0f, 1.0f, 1.0f), true, UISettings::fontSize() / 3);
 	this->addChild(copyright);
 	copyright->setPosition(ImVec2(RsGlobal->maximumWidth * 0.83, ScaleY(5)));*/

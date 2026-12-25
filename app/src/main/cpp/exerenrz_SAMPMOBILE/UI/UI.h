@@ -21,6 +21,7 @@
 #include "SAMPWidgets/PlayerTags.h"
 #include "SAMPWidgets/Keyboard.h"
 #include "SAMPWidgets/SplashScreen.h"
+#include "SAMPWidgets/DownloadOverlay.h"
 #include "SAMPWidgets/Chat.h"
 #include "SAMPWidgets/Spawn.h"
 #include "SAMPWidgets/ButtonPanel.h"
@@ -83,6 +84,7 @@ protected:
 private:
 	Keyboard* m_keyboard;
 	SplashScreen* m_splashScreen;
+	DownloadOverlay* m_downloadOverlay;
 	Chat* m_chat;
 	Spawn* m_spawn;
 	Dialog* m_dialog;

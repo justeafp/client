@@ -2,6 +2,7 @@
 #include "../Game/Game.h"
 #include "NetGame.h"
 #include "CustomModelRegistry.h"
+#include "CustomModelDownloader.h"
 #include "../Settings.h"
 #include <vector>
 #include "../UI/UI.h"
@@ -113,6 +114,9 @@ void dl::ModelRequestRPC(RPCParameters* rpcParams)
 	}
 
 	bool accepted = dl::g_customModels.upsert(e);
+	if (accepted) {
+		dl::onModelEntry(e);
+	}
 	{
 		std::lock_guard<std::mutex> lock(statsMutex);
 		if (expectedCount != count) {
@@ -130,19 +134,7 @@ void dl::ModelRequestRPC(RPCParameters* rpcParams)
 				observedSinceLog, acceptedSinceLog, rejectedSinceLog, count, poolID);
 			expectedCount = -1;
 			observedSinceLog = acceptedSinceLog = rejectedSinceLog = 0;
-
-			/* SEMENTARA untuk uji M1: ack FinishDownload (184) sekali setelah daftar
-			 * diterima, tanpa unduhan. Body kosong; hanya build debug + mode DL. */
-#ifndef NDEBUG
-			if (count > 0 && dl::g_customModels.size() >= (size_t)count &&
-				Settings::protocolDl() && Settings::dlDebugFinish() &&
-				dl::g_customModels.markDebugFinishSent() && pNetGame && pNetGame->GetRakClient()) {
-				int* rpcFinishId = &dl::g_rpcFinishDownloadId;
-				RakNet::BitStream bsEmpty;
-				pNetGame->GetRakClient()->RPC(rpcFinishId, &bsEmpty, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);
-				spdlog::info("0.3.DL DEBUG: FinishDownload (184) sent once (M1 test only)");
-			}
-#endif
+			dl::onModelListComplete(count);
 		}
 	}
 }
@@ -166,11 +158,8 @@ void dl::ModelUrlRPC(RPCParameters* rpcParams)
 		return;
 	}
 	url[urlLen] = '\0';
-	static bool logged = false;
-	if (!logged) {
-		logged = true;
-		spdlog::info("0.3.DL ModelUrl diterima (fileType={}, checksum={}); M1 tidak mengunduh", (int)fileType, checksum);
-	}
+	spdlog::info("0.3.DL ModelUrl diterima (fileType={}, checksum={:08x})", (int)fileType, checksum);
+	dl::onModelUrl(fileType, checksum, url);
 }
 
 void dl::DownloadCompletedRPC(RPCParameters* rpcParams)

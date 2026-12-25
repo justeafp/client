@@ -186,11 +186,14 @@ Nama RPC client yang memetakan paket penting diperiksa di `Net/NetRPC.cpp` dan
 Dengan demikian istilah "world player add", "spawn", dan "player object" di rencana
 awal masing-masing dipetakan ke 32, 68/128, dan 44; bukan RPC tambahan.
 
-### Batas perilaku M1
+### Batas perilaku M1/M2
 
-- Hanya parser/registry data dan substitusi ID pada enam RPC terverifikasi (44, 68,
-  128, 32, 153, 171). Belum ada HTTP download, load DFF/TXD, dan `FinishDownload`
-  RPC 184 **tidak dikirim**.
+- M1: parser/registry data dan substitusi ID pada enam RPC terverifikasi (44, 68,
+  128, 32, 153, 171).
+- M2: `Net/CustomModelDownloader` mengirim `RequestDFF`/`RequestTXD` (181/182),
+  meneruskan `ModelUrl` (183) ke `CustomModelDownloader.java`, dan mengirim
+  `FinishDownload` (184) otomatis setelah semua file selesai/gagal. Load DFF/TXD ke
+  game tetap belum (M3/M4).
 - open.mp memanggil `onPlayerFinishedDownloading` untuk RPC 184
   (`models.cpp:384-401`); `Objects::onPlayerFinishedDownloading` mulai stream objek
   global (`objects_main.cpp:54-68`). Karena itu objek global mungkin belum muncul bila
@@ -246,8 +249,11 @@ SA-MP version: 0.3.DL-R1
 0.3.DL: registered handlers for RPC 179/181-185; FinishDownload is NOT sent in M1
 0.3.DL ModelRequest summary: entries=N, accepted=N, rejected=0, announcedCount=N, pool=0
 0.3.DL: ModelRequest: Count di luar batas, paket dibuang        (bila ada data aneh)
-0.3.DL DEBUG: FinishDownload (184) sent once (M1 test only)
-0.3.DL ModelUrl diterima (fileType=..., checksum=...); M1 tidak mengunduh
+0.3.DL downloader: sesi baru <host>:<port> job=<id>
+0.3.DL: RequestDFF (RPC 181) checksum=<hex>
+0.3.DL: ModelUrl diterima (fileType=..., checksum=<hex>)
+0.3.DL: unduhan selesai <dff|txd> checksum=<hex> path=<path>
+0.3.DL FinishDownload (184) sent (files=N, failed=0)
 ```
 
 Filter logcat di Windows:

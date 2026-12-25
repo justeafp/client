@@ -4,6 +4,7 @@
 #include "../UI/Loc.h"
 #include "NetGame.h"
 #include "CustomModelRegistry.h"
+#include "CustomModelDownloader.h"
 #include "../UI/UI.h"
 #include "RakNet/SAMP/samp_auth.h"
 #include "../Game/AudioStream.h"
@@ -110,6 +111,7 @@ NetGame::NetGame(const char* host, int port, const char* playerName, const char*
 NetGame::~NetGame()
 {
 	/* Data model berlaku per koneksi server. */
+	dl::endSession();
 	dl::g_customModels.clear();
 	m_rakClient->Disconnect(0);
 	UnregisterRPCs(m_rakClient);
@@ -209,6 +211,7 @@ void NetGame::UninitializePools()
 void NetGame::Process()
 {
 	UpdateNetwork();
+	dl::processDownloads();
 	if (m_netSet->holdTime) {
 		pGame->SetWorldTime(m_netSet->worldTime_Hour, m_netSet->worldTime_Minute);
 	}
@@ -530,6 +533,7 @@ void NetGame::Packet_DisconnectionNotification(Packet* pkt)
 	}
 
 	m_rakClient->Disconnect(2000);
+	dl::endSession();
 }
 
 void NetGame::Packet_ConnectionSucceeded(Packet* pkt)
@@ -553,6 +557,8 @@ void NetGame::Packet_ConnectionSucceeded(Packet* pkt)
 		pUI->chat()->addDebugMessage(Loc::Get("net.connected"));
 	}
 
+	dl::g_customModels.clear();
+	dl::beginSession(m_host, m_port);
 	SetGameState(GAMESTATE_AWAIT_JOIN);
 
 	uint8_t byteNameLen = strlen(GetPlayerPool()->GetLocalPlayerName());
@@ -610,6 +616,7 @@ void NetGame::Packet_ConnectionLost(Packet* pkt)
 		pUI->chat()->addDebugMessage(Loc::Get("net.lostconn"));
 	}
 
+	dl::endSession();
 	ShutdownForGameModeRestart();
 
 	CPlayerPool* pPlayerPool = GetPlayerPool();

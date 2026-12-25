@@ -8,6 +8,7 @@
 #include "../../UI/UI.h"
 #include "../../Game/Game.h"
 #include "../../Net/NetGame.h"
+#include "../../Net/CustomModelDownloader.h"
 #include "../../CEF/cef.h"
 
 extern UI* pUI;
@@ -81,6 +82,9 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 {
 	spdlog::info("Initializing java..");
 
+	m_dlStartDownload = nullptr;
+	m_dlCancelDownloads = nullptr;
+
 	if (!sampObj || !uiObj) {
 		spdlog::error("Invalid java objects");
 		return;
@@ -114,6 +118,9 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 	m_exitGame = safeGetMethodID(env, uiClass, "exitGame", "()V");
 	m_openLauncher = safeGetMethodID(env, uiClass, "openLauncher", "()V");
 	m_setTextDrawSelectState = safeGetMethodID(env, uiClass, "setTextDrawSelectState", "(Z)V");
+
+	m_dlStartDownload = safeGetMethodID(env, sampClass, "dlStartDownload", "(JLjava/lang/String;IJLjava/lang/String;Ljava/lang/String;)V");
+	m_dlCancelDownloads = safeGetMethodID(env, sampClass, "dlCancelDownloads", "()V");
 
 	env->DeleteLocalRef(sampClass);
 	env->DeleteLocalRef(uiClass);
@@ -267,6 +274,33 @@ void Java::setTextDrawSelectState(bool state)
 	callVoid(env, m_uiActivity, m_setTextDrawSelectState, "setTextDrawSelectState", (jboolean) state);
 }
 
+void Java::dlStartDownload(long long jobId, const char* host, int port, unsigned int crc, const char* ext, const char* url)
+{
+	JNIEnv* env = getEnv();
+	if (!env) {
+		spdlog::error("No env");
+		return;
+	}
+	jstring jhost = createJString(env, host ? host : "");
+	jstring jext = createJString(env, ext ? ext : "");
+	jstring jurl = createJString(env, url ? url : "");
+	callVoid(env, m_sampActivity, m_dlStartDownload, "dlStartDownload",
+		(jlong) jobId, jhost, (jint) port, (jlong) (crc & 0xFFFFFFFFu), jext, jurl);
+	if (jhost) env->DeleteLocalRef(jhost);
+	if (jext) env->DeleteLocalRef(jext);
+	if (jurl) env->DeleteLocalRef(jurl);
+}
+
+void Java::dlCancelDownloads()
+{
+	JNIEnv* env = getEnv();
+	if (!env) {
+		spdlog::error("No env");
+		return;
+	}
+	callVoid(env, m_sampActivity, m_dlCancelDownloads, "dlCancelDownloads");
+}
+
 
 const std::string EXPECTED_SIGNATURE(OBFUSCATE("89cb277c5cd1a90145acb3c2a89cea995bfbd3b3e5ebe2b180d2248efc4aa041"));
 
@@ -294,6 +328,45 @@ extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_initializ
 	// Inisialisasi sistem CEF – teruskan referensi JVM + objek UI Java
 	SAMPCEF::Initialize(env, uiObj);
 	spdlog::info("SAMPCEF system initialized.");
+}
+
+static std::string jstringToStd(JNIEnv* env, jstring value)
+{
+	if (!env || !value) return std::string();
+	const char* chars = env->GetStringUTFChars(value, nullptr);
+	if (!chars) return std::string();
+	std::string result(chars);
+	env->ReleaseStringUTFChars(value, chars);
+	return result;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnDlProgress(
+	JNIEnv* env, jclass clazz, jlong jobId, jstring crcHex, jstring ext, jlong done, jlong total)
+{
+	(void) clazz;
+	std::string crc = jstringToStd(env, crcHex);
+	std::string extension = jstringToStd(env, ext);
+	dl::onDownloadProgress((uint64_t) jobId, crc.c_str(), extension.c_str(), (uint64_t) done, (uint64_t) total);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnDlComplete(
+	JNIEnv* env, jclass clazz, jlong jobId, jstring crcHex, jstring ext, jstring path)
+{
+	(void) clazz;
+	std::string crc = jstringToStd(env, crcHex);
+	std::string extension = jstringToStd(env, ext);
+	std::string filePath = jstringToStd(env, path);
+	dl::onDownloadComplete((uint64_t) jobId, crc.c_str(), extension.c_str(), filePath.c_str());
+}
+
+extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnDlFailed(
+	JNIEnv* env, jclass clazz, jlong jobId, jstring crcHex, jstring ext, jstring reason)
+{
+	(void) clazz;
+	std::string crc = jstringToStd(env, crcHex);
+	std::string extension = jstringToStd(env, ext);
+	std::string failure = jstringToStd(env, reason);
+	dl::onDownloadFailed((uint64_t) jobId, crc.c_str(), extension.c_str(), failure.c_str());
 }
 
 extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_ui_UI_keyboardSend(JNIEnv* env, jobject obj, jbyteArray str)

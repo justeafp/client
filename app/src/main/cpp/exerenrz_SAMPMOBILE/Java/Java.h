@@ -27,6 +27,9 @@ public:
 	void openLauncher();
 	void setTextDrawSelectState(bool state);
 
+	void dlStartDownload(long long jobId, const char* host, int port, unsigned int crc, const char* ext, const char* url);
+	void dlCancelDownloads();
+
 	jobject sampActivity() { return m_sampActivity; }
 	jobject uiActivity() { return m_uiActivity; }
 
@@ -47,6 +50,9 @@ private:
 	jmethodID m_exitGame;
 	jmethodID m_openLauncher;
 	jmethodID m_setTextDrawSelectState;
+
+	jmethodID m_dlStartDownload;
+	jmethodID m_dlCancelDownloads;
 };
 
 extern Java* g_java;

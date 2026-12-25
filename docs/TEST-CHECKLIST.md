@@ -83,8 +83,8 @@ adb logcat -d -v threadtime | Select-String -Pattern 'FATAL EXCEPTION|AndroidRun
 | G2 | Putus jaringan saat unduh | Retry 3x, lalu gagal tanpa crash | Log |
 | G3 | File melebihi batas 64 MB | Ditolak | Log |
 
-Catatan N3: jembatan JNI, overlay progres, dan pemicu RPC 184 otomatis **belum** diimplementasikan,
-jadi G1â€“G3 baru bisa diuji setelah itu.
+Catatan N3: jembatan JNI, overlay progres, dan pemicu RPC 184 otomatis sudah diimplementasikan
+(kompilasi); G1-G3 siap diuji di perangkat.
 
 ## Yang harus dilaporkan
 
@@ -112,7 +112,7 @@ jadi G1â€“G3 baru bisa diuji setelah itu.
 | H3 | Selesai/lLewati | RPC 184 terkirim sekali | Log `0.3.DL FinishDownload` |
 | H4 | Hapus cache server ini / semua | Folder cache hilang | Screenshot |
 
-Catatan: H2/H3 DITUNDA karena jembatan JNI belum ada (lihat STATUS.md).
+Catatan: H2/H3 sudah tersambung lewat jembatan JNI (kompilasi); verifikasi di HP tetap diperlukan.
 
 ## Urutan uji final
 

@@ -28,6 +28,7 @@ import java.io.File;
 import java.util.Objects;
 
 import ro.exerenrzsampmobile.game.ui.UI;
+import ro.exerenrzsampmobile.launcher.utils.CustomModelDownloader;
 import ro.exerenrzsampmobile.launcher.utils.SignatureChecker;
 
 @Obfuscate
@@ -44,6 +45,46 @@ public class SAMP extends GTASA {
     public native void nativeOnMouseButton(int button, boolean isDown);
     public native void nativeOnMouseWheel(float distance);
     public native void nativeOnAppPause();
+
+    private static native void nativeOnDlProgress(long jobId, String crcHex, String ext, long done, long total);
+    private static native void nativeOnDlComplete(long jobId, String crcHex, String ext, String path);
+    private static native void nativeOnDlFailed(long jobId, String crcHex, String ext, String reason);
+
+    private CustomModelDownloader mModelDownloader;
+    private long mModelDownloadJobId = -1;
+
+    public void dlStartDownload(final long jobId, final String host, final int port,
+                                final long crc, final String ext, final String url) {
+        if (mModelDownloader == null || jobId != mModelDownloadJobId) {
+            if (mModelDownloader != null) mModelDownloader.shutdown();
+            mModelDownloader = new CustomModelDownloader(this);
+            mModelDownloadJobId = jobId;
+        }
+        mModelDownloader.download(host, port, crc, ext, url, new CustomModelDownloader.Callback() {
+            @Override
+            public void onProgress(String crcHex, long done, long total) {
+                nativeOnDlProgress(jobId, crcHex, ext, done, total);
+            }
+
+            @Override
+            public void onComplete(String crcHex, File file) {
+                nativeOnDlComplete(jobId, crcHex, ext, file != null ? file.getAbsolutePath() : "");
+            }
+
+            @Override
+            public void onFailed(String crcHex, String reason) {
+                nativeOnDlFailed(jobId, crcHex, ext, reason != null ? reason : "");
+            }
+        });
+    }
+
+    public void dlCancelDownloads() {
+        if (mModelDownloader != null) {
+            mModelDownloader.shutdown();
+            mModelDownloader = null;
+        }
+        mModelDownloadJobId = -1;
+    }
 
     private void loadLibraries() {
         Log.i(TAG, "**** Loading libraries");

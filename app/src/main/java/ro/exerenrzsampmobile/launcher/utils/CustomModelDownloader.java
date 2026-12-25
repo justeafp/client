@@ -78,9 +78,26 @@ public class CustomModelDownloader {
         mCancelled.set(true);
     }
 
+    public void shutdown() {
+        mCancelled.set(true);
+        mExecutor.shutdownNow();
+    }
+
+    private static String sanitizeHost(String host) {
+        if (host == null || host.isEmpty()) return "unknown";
+        StringBuilder sb = new StringBuilder(host.length());
+        for (int i = 0; i < host.length(); i++) {
+            char c = host.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+            sb.append(ok ? c : '_');
+        }
+        return sb.toString();
+    }
+
     public static File cacheDir(Context context, String host, int port) {
         File base = new File(context.getExternalFilesDir(null), "SAMP/cache");
-        return new File(base, host + "_" + port);
+        return new File(base, sanitizeHost(host) + "_" + port);
     }
 
     public static File cacheFile(Context context, String host, int port, long crc, String ext) {
