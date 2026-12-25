@@ -1411,6 +1411,20 @@
                     app:cornerRadius="@dimen/_8sdp"
                     app:strokeColor="#FF5252"
                     app:strokeWidth="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/delete_data_button"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_38sdp"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:text="HAPUS DATA SAYA"
+                    android:textColor="#FF5252"
+                    android:textSize="@dimen/_8ssp"
+                    app:cornerRadius="@dimen/_8sdp"
+                    app:strokeColor="#FF5252"
+                    app:strokeWidth="1dp" />
             </LinearLayout>
 
             <!-- Hidden / GONE Mods layout to keep java logic intact -->

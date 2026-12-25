@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
@@ -247,6 +248,32 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     }
 
     private void startMain() {
+        SharedPreferences prefs = getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("consent_shown", false)) {
+            showConsentDialog(prefs);
+            return;
+        }
+        launchMain();
+    }
+
+    private void showConsentDialog(SharedPreferences prefs) {
+        new AlertDialog.Builder(this)
+                .setTitle("Selamat datang di ExSAMP")
+                .setMessage("ExSAMP mengumpulkan data minimal untuk operasional:\n\n"
+                        + "- Laporan crash dan Discord Rich Presence default MATI dan hanya aktif bila Anda menyalakannya.\n"
+                        + "- Log lokal disimpan di perangkat (maks 10 file / 20 MB) untuk debugging.\n"
+                        + "- Tidak ada data pribadi yang dikirim tanpa persetujuan.\n\n"
+                        + "Lihat Privasi & Ketentuan di Pengaturan untuk detail.")
+                .setPositiveButton("Setuju", (d, w) -> {
+                    prefs.edit().putBoolean("consent_shown", true).apply();
+                    launchMain();
+                })
+                .setNegativeButton("Tidak", (d, w) -> finish())
+                .setCancelable(false)
+                .show();
+    }
+
+    private void launchMain() {
         if (!isFinishing()) {
             try {
                 Intent intent = new Intent(SplashActivity.this, MainActivity.class);

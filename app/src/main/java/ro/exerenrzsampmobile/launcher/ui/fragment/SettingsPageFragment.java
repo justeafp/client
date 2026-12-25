@@ -61,6 +61,10 @@ public class SettingsPageFragment extends Fragment {
 
         initViews(view);
         setupListeners();
+        View deleteData = view.findViewById(R.id.delete_data_button);
+        if (deleteData != null) {
+            deleteData.setOnClickListener(v -> confirmDeleteMyData());
+        }
         setWidgetsForSettings();
 
         return view;
@@ -443,6 +447,22 @@ public class SettingsPageFragment extends Fragment {
                 .setMessage(message)
                 .setPositiveButton("OK", positiveListener)
                 .setNegativeButton("Cancel", negativeListener)
+                .show();
+    }
+
+    private void confirmDeleteMyData() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Hapus data saya")
+                .setMessage("Menghapus log, cache unduhan/CEF, daftar server, dan pengaturan. Data game tidak dihapus. Lanjutkan?")
+                .setPositiveButton("Hapus", (dialog, which) -> {
+                    ro.exerenrzsampmobile.launcher.utils.DeleteMyData.Result r =
+                            ro.exerenrzsampmobile.launcher.utils.DeleteMyData.deleteAll(requireContext());
+                    android.widget.Toast.makeText(requireContext(),
+                            "Dihapus: " + r.filesDeleted + " file, " + r.prefsCleared + " preferensi",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    setWidgetsForSettings();
+                })
+                .setNegativeButton("Batal", (dialog, which) -> dialog.dismiss())
                 .show();
     }
 

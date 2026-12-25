@@ -44,6 +44,7 @@ public final class Logcat {
         if (!file.exists()) {
             file.mkdirs();
         }
+        LogRotation.enforce(file, ".log");
     }
 
     public void start() {
