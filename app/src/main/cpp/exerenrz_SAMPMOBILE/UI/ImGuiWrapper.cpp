@@ -1,8 +1,8 @@
 /* @exrn:id-exeren-core */
 #include "ImGuiWrapper.h"
 #include "UISettings.h"
-#include "../game/Game.h"
-#include "../net/NetGame.h"
+#include "../Game/Game.h"
+#include "../Net/NetGame.h"
 
 extern NetGame* pNetGame;
 

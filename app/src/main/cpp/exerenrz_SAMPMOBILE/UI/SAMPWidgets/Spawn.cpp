@@ -1,7 +1,7 @@
 /* @exrn:id-exeren-core */
 #include "../UI.h"
-#include "../../game/Game.h"
-#include "../../net/NetGame.h"
+#include "../../Game/Game.h"
+#include "../../Net/NetGame.h"
 #include "../Loc.h"
 
 extern NetGame* pNetGame;
