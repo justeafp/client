@@ -22,6 +22,8 @@ Nilai rahasia **sengaja tidak dicetak** di dokumen ini.
 | 2225791 | 2026-12-10 | `app/google-services.json.example` | berisi api_key asli (bukan templat) |
 | 34e2259 | 2026-12-10 | `app/google-services.json` | api_key/current_key Firebase |
 
+**Status perbaikan (2026-12-25, `6d24764`):** `app/google-services.json.example` kini hanya berisi placeholder `REPLACE_ME` (diverifikasi grep pola `AIza` kosong); tidak ada key asli di working tree. Temuan riwayat di atas tetap dipertahankan sebagai fakta historis karena rotasi key oleh pemilik tetap wajib.
+
 ### Kredensial yang wajib dirotasi pemilik
 
 1. **Firebase Web API key** (`api_key`/`current_key` pada `google-services.json`)
