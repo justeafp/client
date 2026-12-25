@@ -1,7 +1,7 @@
 #pragma once
 /* @exrn:id-exeren-core */
 
-#include "../Deps/Bass/Bass.h"
+#include "../Deps/Bass/bass.h"
 
 #include "Channel.h"
 
