@@ -60,9 +60,9 @@ Semua alamat fungsi global sebaiknya diambil dari `GetSymbol` bila GLOBAL. Simbo
 
 | Butir | Jawaban | Status |
 |---|---|---|
-(a) Model tanpa slot streaming bisa dimuat lewat ConvertBufferToObject? | Signature terverifikasi (`char*, int32 index, int32 ch`) dan simbol GLOBAL tersedia. Namun implementasi fungsi belum dibaca/dibuktikan menerima buffer tanpa entri `CStreamingInfo` sah. | **BELUM TERVERIFIKASI** |
-(b) Arti TXD PC (D3D9) di texture database Android | Tidak ada bukti bahwa texture DB Android menerima TXD D3D9 langsung; belum diuji. | **BELUM TERVERIFIKASI** |
-(c) Rekomendasi A vs B | Belum final. Secara struktur A (pasang clump/atomic ke CModelInfo) lebih dekat dengan hook M1 yang sudah ada, tetapi bergantung pada (a) dan (b). | **BELUM (menunggu a & b)** |
+| (a) Model tanpa slot streaming bisa dimuat lewat ConvertBufferToObject? | **TIDAK langsung.** `streaming.cpp:931-1075`: fungsi membaca `ms_aInfoForModel[index]`, ukuran buffer dihitung dari `pHasLoaded->GetCdSize() * CDSTREAM_SECTOR_SIZE`, memanggil `CTxdStore::SetCurrentTxd(pModelInfo->GetTexDictionary(), ...)`, lalu `CFileLoader::LoadAtomicFile`/`LoadClumpFile`, dan mengubah `ms_aInfoForModel[index]` + loaded list. `index` juga harus `< RESOURCE_ID_TXD` (20000). Jadi buffer tanpa `CStreamingInfo`/model slot sah tidak bisa lewat jalur ini. Kandidat A harus memanggil `CFileLoader`/`RpClumpStreamRead` sendiri dengan slot model valid (bukan `ConvertBufferToObject`). | **TERVERIFIKASI (butuh slot)** |
+| (b) Arti TXD PC (D3D9) di texture database Android | **Tidak kompatibel langsung.** `TxdLoad.cpp:69-112` (`RwTextureGtaStreamRead`) memakai `RwStreamFindChunk(stream, rwID_TEXTURENATIVE, ...)` dan `rwSTANDARDNATIVETEXTUREREAD`; `TxdLoad.cpp:112-152` (`RwTexDictionaryGtaStreamRead`) membaca chunk `rwID_STRUCT` lalu texture native. TXD PC memakai texture D3D9 (`rwID_TEXTURE`), bukan `rwID_TEXTURENATIVE`; tidak ada konverter di `ref/` (fungsi konversi hanya stub). Perlu konversi PC TXD -> native Android sebelum bisa dimuat. | **TERVERIFIKASI (butuh konversi)** |
+| (c) Rekomendasi A vs B | **NO-GO untuk keduanya saat ini.** B bergantung pada mapping slot internal + `CStreamingInfo` + file reader; A tetap butuh konversi TXD ke format native Android serta validasi lifetime RW/cleanup. Tidak boleh menebak texture API. | **NO-GO** |
 
-Konsekuensi: M3 tetap NO-GO (lihat STATUS.md).
+Konsekuensi: M3/M5 tetap NO-GO sampai tersedia konverter TXD PC -> native Android yang terverifikasi atau sumber TXD native Android. Validasi layout struct sudah selesai (lihat `docs/offsets-2.10.md` bagian 3b).
 

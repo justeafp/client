@@ -44,9 +44,9 @@ Dari `ref/gtasa-android` (hanya signature/layout, bukan kode disalin). Alamat te
 - `RwStreamOpen(RwStreamType, RwStreamAccessType, const void*)` (bastream.h:132); `RpClumpStreamRead(RwStream*)` (baclump.h:220)
 - `CModelInfo::SetModelInfo(int32, CBaseModelInfo*)` (ModelInfo.h:89) = penulisan `ms_modelInfoPtrs[index]`
 
-Status: signature TERVERIFIKASI dari decompile; alamat fungsi TIDAK diverifikasi -> M3 DITUNDA sampai tabel simbol dicocokkan.
+Status: signature TERVERIFIKASI dari decompile; alamat fungsi sudah dicocokkan dengan `.symtab` (lihat 3c). M3 tetap DITUNDA karena alasan TXD/slot (lihat `docs/dl-model-loading.md` bagian 6).
 
-Validasi struct (ukuran/offset GameSA/include/Model/*.h vs decompile, armv7+arm64): DITUNDA - belum dikerjakan pada sesi ini.
+Validasi struct (ukuran/offset GameSA/include/Model/*.h vs decompile, armv7+arm64): SELESAI untuk `CBaseModelInfo`, `CClumpModelInfo`, `CPedModelInfo`, `CStreamingInfo` (lihat 3b).
 
 ## 5. Hud-system
 Dihapus duplikasi; lihat docs/hud-system.md.
@@ -55,10 +55,10 @@ Dihapus duplikasi; lihat docs/hud-system.md.
 
 | Struct | Ukuran kita (x32/x64) | Ukuran decompile | Status |
 |---|---|---|---|
-| CBaseModelInfo | 0x38 / 0x48 | vptr + m_hashKey(4) + m_modelName[21] + m_numRefs/n_txdIndex/alpha/n2dEffects/n2dEffects/dynamicIndex/flags + m_pColModel + m_lodDistance + m_pRwObject -> 0x38 (x32) dan 0x48 (x64) setelah padding | **COCOK** (diturunkan manual, bukan static_assert di decompile) |
-| CClumpModelInfo | 0x3C / 0x50 | belum diturunkan | BELUM |
-| CPedModelInfo | 0x5C / 0x78 | belum diturunkan | BELUM |
-| CStreamingInfo | 0x14 | struct CStreamingInfo tidak ditemukan di path yang diizinkan | BELUM |
+| CBaseModelInfo | 0x38 / 0x48 | vptr + m_hashKey(4) + m_modelName[21] + m_numRefs/n_txdIndex/alpha/n2dEffects/n2dEffects/dynamicIndex/flags + m_pColModel + m_lodDistance + m_pRwObject -> 0x38 (x32) dan 0x48 (x64) setelah padding | **COCOK** |
+| CClumpModelInfo | 0x3C / 0x50 | `BaseModelInfo.h` + `ClumpModelInfo.h:66-70`: CBaseModelInfo + `u_native m_animFileIndex` -> 0x38+4=0x3C (x32), 0x48+8=0x50 (x64) | **COCOK** |
+| CPedModelInfo | 0x5C / 0x78 | `PedModelInfo.h:48-65`: CClumpModelInfo + AssocGroupId(4) + ePedType(4) + ePedStats(4) + drives(2) + flags(2) + pointer(4/8) + radio1/radio2/Race/pad + AudioPedType(2) + FirstVoice/LastVoice/NextVoice(2 each) -> 0x5C (x32), 0x78 (x64 dengan padding align 8) | **COCOK** |
+| CStreamingInfo | 0x14 | `Streaming.h:61-68`: nextIndex(2)+prevIndex(2)+nextModelOnCd(2)+flags(1)+image(1)+cdPosn(4)+cdSize(4)+status(1) = 0x11, align 4 -> 0x14 | **COCOK** |
 | CTxdStore | pembungkus fungsi (tanpa data member) | class dengan method statis | N/A |
 
 ### 3c. Fungsi M3: cara akses + alamat
