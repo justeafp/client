@@ -3,6 +3,8 @@
 Urutan: server 0.3.7 biasa dulu, lalu open.mp mode DL, lalu importer, lalu UI.
 Catat hasil: OK / GAGAL + log atau screenshot.
 
+> **Status Sprint 1 (25 Des 2026): MENUNGGU PERANGKAT.** `adb devices` kosong; belum ada langkah 1-12 atau I1-I10 yang dijalankan. Jalankan ulang checklist ini setelah perangkat tersambung.
+
 Perintah log (PowerShell):
 
 ```powershell
