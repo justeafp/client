@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<!--
+  HTTPS-only. Satu-satunya pengecualian cleartext adalah artwork 0.3.DL yang
+  URL-nya dikirim server SA-MP dan belum tentu punya TLS. Pengecualian ini
+  dicatat di docs/network-inventory.md.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Artwork DL dari server pihak ketiga; lihat docs/dl-protocol.md. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">43.173.15.219</domain>
+    </domain-config>
+</network-security-config>
