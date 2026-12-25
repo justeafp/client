@@ -188,7 +188,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
 
         if (!BuildConfig.DATA_DOWNLOAD_ENABLED) {
             // Fase uji: importer tidak dipaksa. Data game diisi manual ke folder files/
-            // (lihat docs/data-import.md untuk struktur folder yang dibaca native).
+            // (lihat docs/DEVELOPMENT.md untuk struktur folder yang dibaca native).
             java.io.File readyRoot = GtaDataImporter.findReadyDataRoot(this);
             Log.i("DataImport", readyRoot != null
                     ? "Startup: data siap di " + readyRoot

@@ -15,8 +15,8 @@ adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
   `https://m.youtube.com` tanpa aset HTML lokal.
 - Command CEF native `SET_INTERACTIVE (0x07)` dengan `browser_id` opsional dan
   `DESTROY_BROWSER (0x08)`; `HIDE_BROWSER` dapat menargetkan satu browser.
-- Dokumentasi `docs/cef-protocol.md`, `docs/QA-MATRIX.md`,
-  `docs/RELEASE-CHECKLIST.md`, dan `docs/REKAP-IMPLEMENTASI.md`.
+- Dokumentasi `docs/DEVELOPMENT.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT.md`,
+  dan `docs/QA-MATRIX.md`.
 - Workflow CI `.github/workflows/build.yml`, skrip `tools/smoke_test.ps1`.
 - Signing release berbasis env/local.properties
   (`EXSAMP_KEYSTORE_PATH`, `EXSAMP_KEYSTORE_PASSWORD`, `EXSAMP_KEY_ALIAS`,

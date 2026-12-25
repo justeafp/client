@@ -6,7 +6,7 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 - Package: `ren.exsamp.id`
 - ABI: `armeabi-v7a`, `arm64-v8a`
 - Versi kerja: `1.0.7-pre` (release debug terakhir: `v1.0.6-pre`)
-- Asal-usul dan lisensi upstream belum terverifikasi; lihat `docs/PROVENANCE.md`.
+- Asal-usul dan lisensi upstream belum terverifikasi; lihat `docs/PROJECT.md`.
   Lisensi proyek menunggu keputusan pemilik.
 
 ---
@@ -21,9 +21,9 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 | In-game | Scoreboard dua tap, chat, dialog, keyboard, voice, button panel, tombol DEFF |
 | Server overlay | Aset custom per server ditimpa di atas data dasar â€” hanya aktif di mode 0.3.DL |
 | Downloader model DL | Aktif (kompilasi): jembatan JNI, overlay progres, RPC 184 otomatis |
-| Muat model custom ke game | **Tidak tersedia** (M3/M5 masih NO-GO, lihat `docs/STATUS.md`) |
+| Muat model custom ke game | **Tidak tersedia** (M3/M5 masih NO-GO, lihat `docs/DEVELOPMENT.md`) |
 | Screenshot `/screenshot` | Tersedia (kompilasi): `/screenshot` & `/ss` -> `SAMP/screens/sa-mp-NNN.png` |
-| CEF kustom ExSAMP | `/cefurl <url>`, `/cefhide`, `/youtube`; multi-browser + fokus sentuh; protokol CEF kustom ExSAMP (0xFA over RakNet), **tidak kompatibel** dengan plugin `nova-cef` asli (lihat `docs/cef-protocol.md`) |
+| CEF kustom ExSAMP | `/cefurl <url>`, `/cefhide`, `/youtube`; multi-browser + fokus sentuh; protokol CEF kustom ExSAMP (0xFA over RakNet), **tidak kompatibel** dengan plugin `nova-cef` asli (lihat `docs/DEVELOPMENT.md`) |
 | Discord Rich Presence | **Tidak tersedia** (Android butuh Discord Activity + Application ID) |
 
 ---
@@ -195,13 +195,13 @@ sambungkan server. Kunci/EC dan data aplikasi lama tidak dipindahkan otomatis.
 Repo ini tidak menyertakan data game GTA: SA (milik Rockstar) maupun `libGTASA.so`.
 Pemain harus memiliki GTA: SA resmi; data diambil lewat importer di aplikasi
 (OBB main/patch milik pemain) atau ditaruh manual di `Android/data/ren.exsamp.id/files/`.
-Detail: `docs/EXCLUDED-ASSETS.md` dan `docs/data-import.md`.
+Detail: `docs/PROJECT.md` dan `docs/DEVELOPMENT.md`.
 
 ---
 
 ## Status pengembangan
 
-Lihat `docs/STATUS.md` dan `docs/TEST-CHECKLIST.md`. Fitur yang belum terverifikasi di perangkat
+Lihat `docs/PROJECT.md` dan `docs/QA-MATRIX.md`. Fitur yang belum terverifikasi di perangkat
 ditandai di sana; yang sudah lolos hanya kompilasi.
 
 ## Pengembangan

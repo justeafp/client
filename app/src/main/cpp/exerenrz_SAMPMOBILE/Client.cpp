@@ -139,7 +139,7 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 	}
 
 	/* Mode 0.3.DL: hanya untuk server yang dikonfigurasi DL. Nilai string ini
-	 * BELUM TERVERIFIKASI terhadap klien resmi; lihat docs/dl-protocol.md. */
+	 * BELUM TERVERIFIKASI terhadap klien resmi; lihat docs/DEVELOPMENT.md. */
 	if (Settings::protocolDl()) {
 		samp_version = "0.3.DL-R1";
 	}
