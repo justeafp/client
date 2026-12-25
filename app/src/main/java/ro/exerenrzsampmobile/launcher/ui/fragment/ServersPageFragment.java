@@ -595,6 +595,8 @@ public class ServersPageFragment extends Fragment {
         edit.putString("port", String.valueOf(selected.port()));
         edit.putString("password", sessionPassword);
         edit.putBoolean("protocol_dl", selected.protocolDl);
+        edit.putInt("client_version", ro.exerenrzsampmobile.launcher.utils.ClientVersion.effective(
+                selected.clientVersion, selected.protocolDl));
         edit.apply();
         Utils.saveSettings(requireContext());
 

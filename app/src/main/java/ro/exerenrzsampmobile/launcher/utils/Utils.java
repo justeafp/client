@@ -580,6 +580,7 @@ public class Utils {
              * dipilih di Settings. Selain itu perilaku 0.3.7 tidak berubah. */
             boolean dlRequested = server_prefs.getBoolean("protocol_dl", false)
                     || settings_prefs.getInt("samp_version", 0) == 2;
+            int serverClientVersion = server_prefs.getInt("client_version", settings_prefs.getInt("samp_version", 0));
             if (dlRequested) {
                 jSONObject.getJSONObject("client").getJSONObject("server").put("protocol_dl", true);
                 if (BuildConfig.DEBUG && server_prefs.getBoolean("dl_debug_finish", false)) {
@@ -597,7 +598,7 @@ public class Utils {
 
             jSONObject.getJSONObject("client").put("settings", new JSONObject());
             jSONObject.getJSONObject("client").getJSONObject("settings").put("nick_name", settings_prefs.getString("nick_name", "samp_player"));
-            jSONObject.getJSONObject("client").getJSONObject("settings").put("samp_version", settings_prefs.getInt("samp_version", 0));
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("samp_version", serverClientVersion);
             jSONObject.getJSONObject("client").getJSONObject("settings").put("game_version", settings_prefs.getInt("game_version", 0));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("new_interface", settings_prefs.getBoolean("new_interface", false));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("system_keyboard", settings_prefs.getBoolean("system_keyboard", false));

@@ -27,6 +27,8 @@ public class ServerManager {
         public boolean favorite;
         /* Protocol mode per server; legacy records default to 0.3.7. */
         public boolean protocolDl;
+        /* Versi klien server: ClientVersion.R5/R4/DL. */
+        public int clientVersion = ClientVersion.R5;
         /* Debug-only opt-in to send FinishDownload once; never enabled in release. */
         public boolean dlDebugFinish;
 
@@ -88,6 +90,7 @@ public class ServerManager {
                 o.put("address", address);
                 o.put("favorite", favorite);
                 o.put("protocol_dl", protocolDl);
+                o.put("client_version", clientVersion);
                 o.put("dl_debug_finish", dlDebugFinish);
                 return o;
             } catch (Exception e) {
@@ -114,6 +117,7 @@ public class ServerManager {
                 e.password = "";
                 e.favorite = o.optBoolean("favorite", false);
                 e.protocolDl = o.optBoolean("protocol_dl", false);
+                e.clientVersion = ClientVersion.clamp(o.optInt("client_version", ClientVersion.R5));
                 e.dlDebugFinish = o.optBoolean("dl_debug_finish", false);
             } catch (Exception ignored) {}
             return e;
