@@ -9,7 +9,7 @@ adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 ## [1.0.7-pre] - Belum dirilis
 
 ### Ditambahkan
-- Live CEF: dukungan URL `http://`/`https://` langsung di `CEFBrowser`, multi-browser
+- CEF kustom ExSAMP (0xFA over RakNet, tidak kompatibel dengan plugin `nova-cef` asli): dukungan URL `http://`/`https://` langsung di `CEFBrowser`, multi-browser
   berdasarkan `browser_id`, opsi `hidden`/`focused`/`x`/`y`/`w`/`h`.
 - Perintah klien `/cefurl <url>` dan `/cefhide`; `/youtube` kini membuka
   `https://m.youtube.com` tanpa aset HTML lokal.

@@ -3,6 +3,8 @@
 Status di bawah ini konservatif: "TERVERIFIKASI KOMPILASI" berarti lolos build/test
 tetapi belum diuji di perangkat fisik. Isi kolom perangkat saat pengujian nyata dilakukan.
 
+> **Protokol CEF:** fitur D1-D6 memakai **protokol CEF kustom ExSAMP (0xFA over RakNet, tidak kompatibel dengan plugin `nova-cef` asli)**. Klien ini tidak mengimplementasikan transport KCP/UDP, handshake, atau manifest `.pak` milik `nova-cef`; detail di `docs/cef-protocol.md`.
+
 ## Lingkungan Acuan
 
 | Komponen | Nilai |
@@ -29,10 +31,10 @@ tetapi belum diuji di perangkat fisik. Isi kolom perangkat saat pengujian nyata 
 | B3 | Perf | Jalankan build `perf` dan ukur FPS | Tidak ada penurunan FPS pada jalur render | BELUM DIUJI | |
 | C1 | Lokalisasi | Ganti bahasa ID/EN | Semua label mengikuti bahasa | BELUM DIUJI | |
 | C2 | Setting | Sakelar reduce motion | Animasi scoreboard instan | BELUM DIUJI | |
-| D1 | Live CEF | `/cefurl https://example.com` | Overlay fokus terbuka, tidak crash | TERVERIFIKASI KOMPILASI | |
-| D2 | Live CEF | `/cefhide` | Semua overlay CEF tersembunyi | TERVERIFIKASI KOMPILASI | |
-| D3 | Live CEF | HUD `focused=false` + popup `focused=true` | Sentuhan HUD lolos ke game; popup menangkap input | TERVERIFIKASI KOMPILASI | |
-| D4 | Live CEF | Navigasi `file://`/`content://` dari browser remote | Diblokir; tidak ada akses file lokal | TERVERIFIKASI KOMPILASI | |
+| D1 | CEF kustom ExSAMP | `/cefurl https://example.com` | Overlay fokus terbuka, tidak crash | TERVERIFIKASI KOMPILASI | |
+| D2 | CEF kustom ExSAMP | `/cefhide` | Semua overlay CEF tersembunyi | TERVERIFIKASI KOMPILASI | |
+| D3 | CEF kustom ExSAMP | HUD `focused=false` + popup `focused=true` | Sentuhan HUD lolos ke game; popup menangkap input | TERVERIFIKASI KOMPILASI | |
+| D4 | CEF kustom ExSAMP | Navigasi `file://`/`content://` dari browser remote | Diblokir; tidak ada akses file lokal | TERVERIFIKASI KOMPILASI | |
 | D5 | YouTube | `/youtube` | Membuka `https://m.youtube.com`; `/yt` tetap musik | TERVERIFIKASI KOMPILASI | |
 | D6 | CEF event | JS `cef.emit` / `cefSendEvent` | Event diterima server sebagai paket 0x06 | TERVERIFIKASI KOMPILASI | |
 | E1 | Screenshot | `/ss` dan `/screenshot` | File `SAMP/screens/sa-mp-NNN.png` valid | TERVERIFIKASI KOMPILASI | |

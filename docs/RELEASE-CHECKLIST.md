@@ -64,7 +64,7 @@ $env:EXSAMP_KEY_PASSWORD = "..."
 
 - Ikuti `docs/QA-MATRIX.md` dan `docs/TEST-CHECKLIST.md`.
 - Minimal: launcher, game >= 60 detik, DEFF multi-touch, lokalisasi, screenshot,
-  Live CEF (`/cefurl`, `/cefhide`, fokus/unfocused), dan mode 0.3.7 tidak berubah.
+  CEF kustom ExSAMP (`/cefurl`, `/cefhide`, fokus/unfocused; 0xFA over RakNet, tidak kompatibel dengan plugin `nova-cef` asli), dan mode 0.3.7 tidak berubah.
 - Catat hasil nyata beserta log/screenshot di `docs/STATUS.md` dan `docs/QA-MATRIX.md`.
 
 ## 6. Tag dan Publikasi

@@ -32,7 +32,7 @@ static stock CEF_WriteString(BitStream:bs, const str[], maxlen = sizeof(str)) {
     BS_WriteString(bs, str, len);
 }
 
-// URL live http(s) atau path asset lama ("cef/hud.html").
+// URL remote http(s) atau path asset lama ("cef/hud.html").
 // jsonData opsional: {"browser_id":"hud","focused":false,"hidden":false,"x":0,"y":0,"w":0,"h":0}
 stock CEF_ShowBrowser(playerid, const assetPath[], const jsonData[] = "{}") {
     new BitStream:bs = BS_New();

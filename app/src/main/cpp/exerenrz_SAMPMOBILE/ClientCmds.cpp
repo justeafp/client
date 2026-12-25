@@ -183,7 +183,7 @@ void cmdCmds(const std::string& params)
 		pUI->chat()->addInfoMessage("/dw                   -> On/Off Death Window");
 		pUI->chat()->addInfoMessage("/bbmusic (/music, /yt)-> Player Lagu In-Game (BBMusic)");
 		pUI->chat()->addInfoMessage("/youtube              -> Buka YouTube Mobile In-Game");
-		pUI->chat()->addInfoMessage("/cefurl <url>         -> Buka URL Live CEF (http/https)");
+		pUI->chat()->addInfoMessage("/cefurl <url>         -> Buka URL di CEF kustom ExSAMP (http/https)");
 		pUI->chat()->addInfoMessage("/cefhide              -> Sembunyikan Semua Overlay CEF");
 		pUI->chat()->addInfoMessage("/fastjiggle           -> On/Off Fast Jiggle Strafe Lincah");
 		pUI->chat()->addInfoMessage("/gps (/gpsroute)      -> On/Off Garis Rute GPS Radar (Gaya GTA V)");
@@ -325,7 +325,7 @@ void cmdCefUrl(const std::string& params)
 	}
 
 	if (pUI) {
-		pUI->chat()->addInfoMessage("-> Membuka URL Live CEF...");
+		pUI->chat()->addInfoMessage("-> Membuka URL di CEF kustom ExSAMP...");
 	}
 	SAMPCEF::CallJavaShowBrowser(url,
 		"{\"browser_id\":\"live\",\"interactive\":true,\"focused\":true}");
@@ -396,7 +396,7 @@ void ClientCmds::initialize()
 		pUI->chat()->addClientCommand("lagu", cmdMusic);
 		pUI->chat()->addClientCommand("musik", cmdMusic);
 
-		// Live CEF URL browser
+		// URL browser CEF kustom ExSAMP (0xFA over RakNet)
 		pUI->chat()->addClientCommand("cefurl", cmdCefUrl);
 		pUI->chat()->addClientCommand("cefhide", cmdCefHide);
 

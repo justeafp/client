@@ -23,7 +23,7 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 | Downloader model DL | Aktif (kompilasi): jembatan JNI, overlay progres, RPC 184 otomatis |
 | Muat model custom ke game | **Tidak tersedia** (M3/M5 masih NO-GO, lihat `docs/STATUS.md`) |
 | Screenshot `/screenshot` | Tersedia (kompilasi): `/screenshot` & `/ss` -> `SAMP/screens/sa-mp-NNN.png` |
-| Live CEF | `/cefurl <url>`, `/cefhide`, `/youtube`; multi-browser + fokus sentuh (lihat `docs/cef-protocol.md`) |
+| CEF kustom ExSAMP | `/cefurl <url>`, `/cefhide`, `/youtube`; multi-browser + fokus sentuh; protokol CEF kustom ExSAMP (0xFA over RakNet), **tidak kompatibel** dengan plugin `nova-cef` asli (lihat `docs/cef-protocol.md`) |
 | Discord Rich Presence | **Tidak tersedia** (Android butuh Discord Activity + Application ID) |
 
 ---

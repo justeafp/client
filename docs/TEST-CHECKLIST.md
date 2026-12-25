@@ -127,7 +127,7 @@ Catatan: H2/H3 sudah tersambung lewat jembatan JNI (kompilasi); verifikasi di HP
 9. **HUD (N6)**: geser, pinch, tap dua kali untuk BlockPunch/Voice/Passenger; simpan dan muat ulang `custom_buttons.ini`; restore defaults.
 10. **Sensitivitas/gyro (N6)**: ubah sensitivitas hip/scope di Pengaturan, aktifkan gyro, uji aim hip dan scope.
 11. **CEF (J8)**: `/youtube` membuka `https://m.youtube.com`; jalur `cefShowBrowser` tidak crash.
-12. **Live CEF (D0-D1)**: `/cefurl https://example.com` membuka overlay fokus; `/cefhide` menyembunyikan semua overlay; sentuhan lolos saat unfocused; `file://`/`content://` diblokir; `browser_id` ganda tetap hidup bersamaan.
+12. **CEF kustom ExSAMP (D0-D1)**: protokol 0xFA over RakNet (tidak kompatibel dengan plugin `nova-cef` asli); `/cefurl https://example.com` membuka overlay fokus; `/cefhide` menyembunyikan semua overlay; sentuhan lolos saat unfocused; `file://`/`content://` diblokir; `browser_id` ganda tetap hidup bersamaan.
 
 ## I. N5/N6/J8 (perangkat)
 

@@ -1,8 +1,9 @@
-# Protokol CEF Klien ExSAMP
+# Protokol CEF Kustom ExSAMP
 
 Dokumen ini mendeskripsikan protokol CEF yang benar-benar diimplementasikan klien
 Android saat ini. Basisnya adalah custom packet SA-MP `PACKET_ID_CEF = 0xFA` yang sudah
-dipakai `samp_cef.inc`, dengan tambahan dukungan Live URL dan multi-browser.
+dipakai `samp_cef.inc`, dengan tambahan dukungan URL remote `http(s)` dan multi-browser.
+**Protokol CEF kustom ExSAMP (0xFA over RakNet) ini tidak kompatibel dengan plugin `nova-cef` asli.**
 
 > Catatan: repositori `ndyy2/nova-cef` memakai transport KCP/UDP dan handshake/manifest
 > tersendiri. Klien ini belum mengimplementasikan transport tersebut; yang tersedia adalah
@@ -27,7 +28,7 @@ Semua bilangan memakai little-endian. String adalah `uint16 length` diikuti byte
 
 `SHOW_BROWSER` menerima:
 
-- URL live `http://...` atau `https://...` (maks 2048 karakter), langsung dimuat WebView.
+- URL remote `http://...` atau `https://...` (maks 2048 karakter), langsung dimuat WebView.
 - Path asset lama `cef/...` atau `http://cef/...` (dipertahankan untuk kompatibilitas
   `hud.html` / `bbmusic.html`).
 
@@ -87,7 +88,7 @@ Event dari JS diteruskan ke UI thread lalu ke C++ (`UI.cefSendEvent` ->
 
 ## Perintah Uji Klien
 
-- `/cefurl <http/https-url>` — buka URL live sebagai browser `live` yang fokus.
+- `/cefurl <http/https-url>` — buka URL remote sebagai browser `live` yang fokus.
 - `/cefhide` — sembunyikan semua overlay CEF.
 - `/youtube` — buka `https://m.youtube.com` sebagai browser `youtube` yang fokus.
 - `/yt`, `/bbmusic`, `/music` — tetap membuka pemutar musik lokal `cef/bbmusic.html`.
@@ -97,7 +98,7 @@ Event dari JS diteruskan ke UI thread lalu ke C++ (`UI.cefSendEvent` ->
 - Transport KCP/UDP, handshake, manifest resource, dan `cef_port` milik `nova-cef` belum
   diimplementasikan; komunikasi memakai custom packet RakNet `0xFA`.
 - Salinan lokal `samp_cef.inc` (tidak di-commit) mungkin masih versi lama; gunakan
-  `samp_cef.inc.example` yang menyediakan helper URL live, `DESTROY_BROWSER`, dan `browser_id`.
+  `samp_cef.inc.example` yang menyediakan helper URL remote, `DESTROY_BROWSER`, dan `browser_id`.
 - Aset HTML lama `base.html`, `hud.html`, `bbmusic.html`, `bbmusic_tracks.json` masih
   dipertahankan untuk fitur lokal yang sudah ada. `youtube.html` sudah tidak dipakai.
 - Semua perilaku runtime (WebView, fokus sentuh, keyboard, multi-browser) belum diuji di

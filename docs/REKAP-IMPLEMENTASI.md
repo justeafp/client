@@ -15,21 +15,23 @@ kompilasi/unit test dan belum diuji di perangkat fisik.
 | B3 | Varian `perf`/`perf_log`, instrumen, cache simbol | SELESAI (kompilasi) | `app/build.gradle`, `Game/Perf.h`, `Game/SymUtils.h`, `docs/perf.md` | `2d18a3e` |
 | C1-C3 | Lokalisasi ID/EN + token UI | SELESAI (kompilasi) | `UI/Loc.*`, `values/strings.xml`, `values-en/strings.xml`, `tools/check_strings.py` | `8765be8`, `e72ecf9` |
 | C4-C8 | Launcher multi-server, pengaturan, update, unit test | SELESAI (kompilasi) | `ServerAddress.java`, `ServerManager*.java`, `SettingsPageFragment.java`, `*Test.java` | `1bcbffe`, `0143be4`, `be99e8d` dan commit launcher sebelumnya |
-| D0-D1 | Live CEF URL, multi-browser, fokus, keamanan, lifecycle | SELESAI (kompilasi; working tree) | `CEFBrowser.java`, `CEF/cef.*`, `ClientCmds.cpp`, `UI.java`, `SAMP.java`, `docs/cef-protocol.md` | **belum di-commit** |
+| D0-D1 | CEF kustom ExSAMP: URL remote, multi-browser, fokus, keamanan, lifecycle | SELESAI (kompilasi) | `CEFBrowser.java`, `CefUrlPolicy.java`, `CEF/cef.*`, `ClientCmds.cpp`, `UI.java`, `SAMP.java`, `docs/cef-protocol.md`, `samp_cef.inc.example` | `6bf668f` |
 | D3-D6 | Screenshot, sensitivitas/gyro, HUD kustom | SELESAI (kompilasi) | `Game/Screenshot.*`, `Game/Pad.cpp`, `Settings.*`, `AdjustableHUDHook.*`, `SettingsPageFragment.java` | `dc48780` |
 | D7 | Importer GTA + dokumentasi | SELESAI (kompilasi) | `GtaDataImporter`, `RandomAccessZip`, `SplashActivity`, `docs/data-import.md` | commit importer sebelumnya |
 | E1 | DL M2 downloader JNI + overlay + RPC 184 | SELESAI (kompilasi) | `Net/CustomModelDownloader.*`, `CustomModelDownloader.java`, `DownloadOverlay.*`, `SAMP.java` | `3f123da`, `9da87e1` |
 | E2 | M3/M5 model store / TXD | DITUNDA (NO-GO) | `docs/dl-model-loading.md`, `docs/offsets-2.10.md` | `e6fe85d` |
-| F1-F7 | CI, versioning, signing, smoke test, QA/Release docs | SELESAI (working tree) | `.github/workflows/build.yml`, `CHANGELOG.md`, `app/build.gradle`, `app/proguard-rules.pro`, `tools/smoke_test.ps1`, `docs/QA-MATRIX.md`, `docs/RELEASE-CHECKLIST.md`, `docs/REKAP-IMPLEMENTASI.md` | **belum di-commit** |
+| F1-F7 | CI, versioning, signing, smoke test, QA/Release docs | SELESAI (kompilasi lokal) | `.github/workflows/build.yml`, `CHANGELOG.md`, `app/build.gradle`, `app/proguard-rules.pro`, `tools/smoke_test.ps1`, `docs/QA-MATRIX.md`, `docs/RELEASE-CHECKLIST.md`, `docs/REKAP-IMPLEMENTASI.md` | `6bf668f` |
 | Uji perangkat | S1/S2, DEFF, FPS, CEF, screenshot, gyro, DL | DITUNDA | `docs/TEST-CHECKLIST.md`, `docs/QA-MATRIX.md` | — |
 
-Catatan commit: HEAD saat rekap ini ditulis adalah `e6fe85d`; perubahan D0-D1 dan F
-masih berada di working tree dan belum dibuat commit.
+Catatan commit: HEAD terakhir sebelum Sprint 0 adalah `e6fe85d`; D0-D1 dan FASE F sudah
+di-commit pada `6bf668f`. Commit Sprint 0 berikutnya tercatat di `git log`.
 
-## 2. Detail Teknis Sistem Live CEF
+## 2. Detail Teknis CEF kustom ExSAMP
 
-- Transport yang dipakai: custom packet RakNet `0xFA` (`SAMPCEF::PACKET_ID_CEF`), bukan
-  transport KCP/UDP `nova-cef`; detail lengkap ada di `docs/cef-protocol.md`.
+- Transport yang dipakai: custom packet RakNet `0xFA` (`SAMPCEF::PACKET_ID_CEF`).
+  **Protokol CEF kustom ExSAMP (0xFA over RakNet) ini tidak kompatibel dengan plugin
+  `nova-cef` asli** (KCP/UDP, handshake, manifest `.pak`); detail lengkap ada di
+  `docs/cef-protocol.md`.
 - Alur native: `NetGame.cpp` meneruskan body packet ke `SAMPCEF::ProcessPacket` ->
   helper `CallJava*` (JNI `GetMethodID` ke `UI.java`) -> `CEFBrowser.java` di UI thread.
 - Alur balik: halaman JS memanggil `window.cef.emit` / `window.cefSendEvent` /
@@ -47,7 +49,7 @@ masih berada di working tree dan belum dibuat commit.
   memblokir skema selain `http(s)`/`about:blank`, log URL menyamarkan query/fragment/userinfo.
 - Perintah klien: `/cefurl <url>`, `/cefhide`; `/youtube` membuka `https://m.youtube.com`.
 - Policy URL (`CefUrlPolicy.java`) + `CefUrlPolicyTest.java`: validasi `browser_id`, klasifikasi URL remote/alias asset, resolusi path `cef/`, dan sanitasi log.
-- Include server contoh: `samp_cef.inc.example` (helper URL live, hide/destroy/interactive per `browser_id`); salinan `samp_cef.inc` tetap di-ignore.
+- Include server contoh: `samp_cef.inc.example` (helper URL remote, hide/destroy/interactive per `browser_id`); salinan `samp_cef.inc` tetap di-ignore.
 
 ## 3. Detail Teknis 0.3.DL & Engine Hooks (`ref/gtasa-android`)
 
@@ -73,7 +75,7 @@ masih berada di working tree dan belum dibuat commit.
 | `:app:assembleDebug --max-workers=2 --build-cache --console=plain` | BUILD SUCCESSFUL (arm64-v8a + armeabi-v7a, 28s) |
 | Uji perangkat ADB | BELUM — tidak ada perangkat tersambung |
 | Pengukuran FPS/simpleperf | BELUM — menunggu perangkat |
-| Uji Live CEF di HP | BELUM — checklist ada di `docs/TEST-CHECKLIST.md` bagian I |
+| Uji CEF kustom ExSAMP di HP | BELUM — checklist ada di `docs/TEST-CHECKLIST.md` bagian I |
 
 Daftar uji manual prioritas: S1/S2 launcher & game 60 detik, DEFF multi-touch, `/ss`,
 `/youtube`, `/cefurl` + `/cefhide`, fokus/unfocused HUD, importer OBB, dan DL M2 pada
@@ -90,4 +92,4 @@ server open.mp 0.3.DL.
 - Lokasi APK debug terbaru: `app/build/outputs/apk/debug/exsamp.apk`
   (salinan rilis sebelumnya: `C:\Users\Administrator\Downloads\exsamp.apk`).
 - Putuskan apakah transport penuh `nova-cef` (KCP/UDP + manifest) diperlukan; saat ini
-  Live CEF berjalan di atas custom packet RakNet `0xFA`.
+  CEF kustom ExSAMP berjalan di atas custom packet RakNet `0xFA` dan tidak kompatibel dengan plugin `nova-cef` asli.
