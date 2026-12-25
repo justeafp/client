@@ -1,0 +1,20 @@
+ExSAMP 1.0.7-pre — Apa yang baru
+
+• Privasi lebih baik
+  - Crash report & Discord Rich Presence default MATI, hanya aktif bila Anda menyalakannya.
+  - Tombol "Hapus Data Saya" di Pengaturan untuk menghapus log, cache, preferensi, dan daftar server.
+  - Kebijakan Privasi & Ketentuan tersedia.
+
+• Keamanan jaringan
+  - Koneksi wajib HTTPS (kecuali server game yang Anda tambahkan secara eksplisit).
+
+• Versi klien per server
+  - Pilih R5 (0.3.7), R4 (0.3.7-R4), atau DL (0.3.DL-R1) di editor server.
+
+• Server Indonesia
+  - Tab "Indonesia" baru untuk server lokal.
+
+• Peningkatan lain
+  - Preset Grafis: Hemat / Seimbang / Kualitas.
+  - Rotasi log otomatis (maks 10 file / 20 MB).
+  - FAQ in-app dan dukungan 16 KB page size untuk Android 15.

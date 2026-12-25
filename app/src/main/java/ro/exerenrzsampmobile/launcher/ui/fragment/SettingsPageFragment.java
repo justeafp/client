@@ -12,6 +12,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
+import android.widget.Spinner;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -139,6 +141,7 @@ public class SettingsPageFragment extends Fragment {
         timestamp = view.findViewById(R.id.timestamp_switch);
         fullscreen = view.findViewById(R.id.fullscreen_switch);
         displayfps = view.findViewById(R.id.displayfps_switch);
+        setupGraphicsPreset(view);
         systemkeyboard = view.findViewById(R.id.systemkeyboard_switch);
         reduce_motion = view.findViewById(R.id.reduce_motion_switch);
         crash_report = view.findViewById(R.id.crash_report_switch);
@@ -211,6 +214,41 @@ public class SettingsPageFragment extends Fragment {
         setupRestoreButton();
         setupChatButtons();
         setupTextWatchers();
+    }
+
+    private void setupGraphicsPreset(View view) {
+        Spinner sp = view.findViewById(R.id.sp_graphics_preset);
+        if (sp == null) return;
+        SharedPreferences prefs = requireContext().getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+        int current = ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.fromSettings(
+                prefs.getInt("fps_limit", 60), prefs.getBoolean("display_fps", false));
+        String[] items = {
+                ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.label(ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.HEMAT),
+                ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.label(ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.SEIMBANG),
+                ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.label(ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.KUALITAS)
+        };
+        ArrayAdapter<String> ad = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, items);
+        sp.setAdapter(ad);
+        sp.setSelection(current, false);
+        sp.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
+                applyGraphicsPreset(pos);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    private void applyGraphicsPreset(int preset) {
+        SharedPreferences prefs = requireContext().getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+        prefs.edit()
+                .putInt("fps_limit", ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.fpsLimitFor(preset))
+                .putBoolean("display_fps", ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.displayFpsFor(preset))
+                .apply();
+        if (displayfps != null) displayfps.setChecked(ro.exerenrzsampmobile.launcher.utils.GraphicsPreset.displayFpsFor(preset));
     }
 
     private void setupSwitchListeners() {

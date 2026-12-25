@@ -51,12 +51,12 @@ public class SupportPageFragment extends Fragment {
         recyclerView.setHasFixedSize(false);
 
         initTutorialData();
+        loadFaqFromAssets();
 
         adapter = new TutorialAdapter(new ArrayList<>(fullList), this::openUrl);
         recyclerView.setAdapter(adapter);
-        /* Bagian tutorial dihapus atas permintaan: daftar dan tab disembunyikan. */
-        recyclerView.setVisibility(View.GONE);
-        view.findViewById(R.id.tab_all).setVisibility(View.GONE);
+        /* FAQ dari assets; tutorial lama disembunyikan. */
+        recyclerView.setVisibility(View.VISIBLE);
         view.findViewById(R.id.tab_ic).setVisibility(View.GONE);
         view.findViewById(R.id.tab_voice).setVisibility(View.GONE);
         view.findViewById(R.id.tab_jobs).setVisibility(View.GONE);
@@ -65,13 +65,10 @@ public class SupportPageFragment extends Fragment {
         View search = view.findViewById(R.id.faqsearch);
         if (search != null) search.setVisibility(View.GONE);
 
-        // Tab click listeners
-        tabAll.setOnClickListener(v -> setCategory("ALL", tabAll));
-        tabIc.setOnClickListener(v -> setCategory("IC", tabIc));
-        tabVoice.setOnClickListener(v -> setCategory("VOICE", tabVoice));
-        tabJobs.setOnClickListener(v -> setCategory("JOBS", tabJobs));
-        tabMobilador.setOnClickListener(v -> setCategory("MOBILADOR", tabMobilador));
-        tabTroubleshoot.setOnClickListener(v -> setCategory("TROUBLESHOOT", tabTroubleshoot));
+        if (tabAll != null) {
+            tabAll.setText("FAQ");
+            tabAll.setOnClickListener(v -> setCategory("ALL", tabAll));
+        }
 
         // Discord footer click
         TextView discordText = view.findViewById(R.id.discordText);
@@ -80,6 +77,22 @@ public class SupportPageFragment extends Fragment {
         }
 
         return view;
+    }
+
+    private void loadFaqFromAssets() {
+        try (java.io.InputStream is = requireContext().getAssets().open("faq-id.json")) {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+            for (ro.exerenrzsampmobile.launcher.utils.FaqLoader.FaqItem item
+                    : ro.exerenrzsampmobile.launcher.utils.FaqLoader.parse(bos.toString("UTF-8"))) {
+                fullList.add(new TutorialItem(
+                        "FAQ", "FAQ",
+                        item.question, item.answer, "", ""));
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void setCategory(String category, TextView selectedTab) {

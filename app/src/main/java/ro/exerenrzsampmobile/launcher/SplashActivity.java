@@ -266,9 +266,44 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                         + "Lihat Privasi & Ketentuan di Pengaturan untuk detail.")
                 .setPositiveButton("Setuju", (d, w) -> {
                     prefs.edit().putBoolean("consent_shown", true).apply();
-                    launchMain();
+                    maybeShowWhatsNew(prefs);
                 })
                 .setNegativeButton("Tidak", (d, w) -> finish())
+                .setCancelable(false)
+                .show();
+    }
+
+    private void maybeShowWhatsNew(SharedPreferences prefs) {
+        String current;
+        try {
+            current = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            current = null;
+        }
+        String last = prefs.getString("last_seen_version", null);
+        if (!ro.exerenrzsampmobile.launcher.utils.WhatsNew.shouldShow(last, current)) {
+            launchMain();
+            return;
+        }
+        String body;
+        try {
+            java.io.InputStream is = getAssets().open("whatsnew-id.txt");
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+            body = bos.toString("UTF-8");
+        } catch (Exception e) {
+            body = "Lihat CHANGELOG untuk detail.";
+        }
+        final String ver = current;
+        new AlertDialog.Builder(this)
+                .setTitle("Apa yang baru")
+                .setMessage(body)
+                .setPositiveButton("Oke", (d, w) -> {
+                    if (ver != null) prefs.edit().putString("last_seen_version", ver).apply();
+                    launchMain();
+                })
                 .setCancelable(false)
                 .show();
     }

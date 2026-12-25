@@ -92,6 +92,9 @@ public class ServersPageFragment extends Fragment {
     private ProgressBar playersProgress;
     private EditText inputNickname, inputPassword;
     private ImageView btnFavorite;
+    private TextView tabAll, tabIndonesia;
+    private boolean indonesiaMode;
+    private final java.util.Set<String> indonesiaAddresses = new java.util.HashSet<>();
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -211,6 +214,40 @@ public class ServersPageFragment extends Fragment {
         inputNickname = v.findViewById(R.id.input_nickname);
         inputPassword = v.findViewById(R.id.input_password);
         btnFavorite = v.findViewById(R.id.btn_favorite);
+        setupIndonesiaTabs(v);
+    }
+
+    private void setupIndonesiaTabs(View v) {
+        tabAll = v.findViewById(R.id.tab_all);
+        tabIndonesia = v.findViewById(R.id.tab_indonesia);
+        indonesiaAddresses.clear();
+        try (java.io.InputStream is = requireContext().getAssets().open("servers-id.json")) {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+            for (ro.exerenrzsampmobile.launcher.utils.IndonesiaServers.Entry e
+                    : ro.exerenrzsampmobile.launcher.utils.IndonesiaServers.parse(bos.toString("UTF-8"))) {
+                indonesiaAddresses.add(e.address);
+            }
+        } catch (Exception ignored) {
+        }
+        if (tabAll != null) tabAll.setOnClickListener(x -> selectTab(false));
+        if (tabIndonesia != null) tabIndonesia.setOnClickListener(x -> selectTab(true));
+        selectTab(false);
+    }
+
+    private void selectTab(boolean indonesia) {
+        indonesiaMode = indonesia;
+        if (tabAll != null) {
+            tabAll.setTextColor(getResources().getColor(
+                    indonesia ? R.color.srv_text_tertiary : R.color.srv_text_primary));
+        }
+        if (tabIndonesia != null) {
+            tabIndonesia.setTextColor(getResources().getColor(
+                    indonesia ? R.color.srv_text_primary : R.color.srv_text_tertiary));
+        }
+        if (isAdded()) loadServers();
     }
 
     private void setupList(View v) {
@@ -253,7 +290,10 @@ public class ServersPageFragment extends Fragment {
         ServerManager.ensureSeeded(requireContext());
         ensureStatusEntries();
         servers.clear();
-        servers.addAll(ServerManager.getSorted(requireContext()));
+        for (ServerManager.ServerEntry e : ServerManager.getSorted(requireContext())) {
+            if (indonesiaMode && !indonesiaAddresses.contains(e.address)) continue;
+            servers.add(e);
+        }
         listAdapter.setItems(servers);
         serverCount.setText(servers.size() + " server");
         emptyList.setVisibility(servers.isEmpty() ? View.VISIBLE : View.GONE);

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "updated": "2026-12-26",
+  "faqs": [
+    {
+      "category": "Umum",
+      "question": "Apakah ExSAMP gratis?",
+      "answer": "Ya, ExSAMP gratis. Anda hanya perlu data game GTA: San Andreas yang sah."
+    },
+    {
+      "category": "Umum",
+      "question": "Apakah ExSAMP terafiliasi dengan Rockstar atau SA-MP?",
+      "answer": "Tidak. ExSAMP adalah klien tidak resmi dan tidak berafiliasi dengan Rockstar Games, Take-Two Interactive, atau SA-MP."
+    },
+    {
+      "category": "Install",
+      "question": "Mengapa game crash saat dibuka?",
+      "answer": "Pastikan data game (GTA: San Andreas) terpasang lengkap dan sah. Periksa ruang penyimpanan minimal 2 GB. Jika masalah berlanjut, aktifkan crash report di Pengaturan dan hubungi Discord."
+    },
+    {
+      "category": "Install",
+      "question": "Bagaimana cara menambah server?",
+      "answer": "Buka tab Servers, ketuk ikon + di pojok kanan atas. Masukkan nama, alamat (IP:port), dan pilih versi klien (R5/R4/DL)."
+    },
+    {
+      "category": "Server",
+      "question": "Apa beda R5, R4, dan DL?",
+      "answer": "R5 = SA-MP 0.3.7 (default). R4 = SA-MP 0.3.7-R4 (server lawas). DL = 0.3.DL-R1 (download model custom). Pilih sesuai versi server tujuan."
+    },
+    {
+      "category": "Server",
+      "question": "Mengapa ping tinggi?",
+      "answer": "Ping bergantung jarak server dan koneksi internet Anda. Gunakan tab Indonesia untuk server terdekat. Hindari WiFi publik."
+    },
+    {
+      "category": "Privasi",
+      "question": "Apakah ExSAMP mengirim data tanpa izin?",
+      "answer": "Tidak. Crash report dan Discord Rich Presence default MATI. Log disimpan lokal di perangkat dengan rotasi otomatis."
+    },
+    {
+      "category": "Privasi",
+      "question": "Bagaimana menghapus semua data ExSAMP?",
+      "answer": "Buka Pengaturan, ketuk tombol HAPUS DATA SAYA. Log, cache, preferensi, dan daftar server dihapus. Data game tidak dihapus."
+    },
+    {
+      "category": "Discord",
+      "question": "Apa itu Discord Rich Presence?",
+      "answer": "Menampilkan status bermain ExSAMP di profil Discord Anda. Default MATI dan hanya aktif bila Anda menyalakannya di Pengaturan."
+    },
+    {
+      "category": "Model",
+      "question": "Apa itu model custom (DL)?",
+      "answer": "Server 0.3.DL dapat mengirim model custom (pakaian, kendaraan, peta). ExSAMP mengunduhnya otomatis ke SAMP/cache. Aktifkan versi DL di editor server."
+    }
+  ]
+}
