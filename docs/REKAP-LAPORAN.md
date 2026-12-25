@@ -1,207 +1,131 @@
-# REKAP LAPORAN SESI PENGEMBANGAN — ExSAMP
+# REKAP LAPORAN PENGEMBANGAN ExSAMP
 
 **Proyek:** ExSAMP (SA-MP Mobile Android)
-**Package:** `ro.exerenrzsampmobile`
-**Tanggal sesi:** 8–9 Desember 2026
-**AI Agent:** Cline (model cline-claude-sonnet-4-6)
-**IDE:** VS Code · **Platform:** Windows (win32)
+**Package:** `ren.exsamp.id`
+**Platform:** Windows (win32)
 **Lokasi proyek:** `C:\Users\Administrator\Downloads\samp-project-client`
-**APK akhir:** `exsamp.apk` (~68 MB, debug build)
+**Tanggal rekap:** 25 Desember 2026
+**HEAD Git:** `e6fe85d`
+**Status working tree:** perubahan D0-D1 dan FASE F belum di-commit
 
-> Jam eksekusi diambil dari timestamp file hasil kerja (bukti nyata), bukan perkiraan.
-> Zona waktu: waktu lokal mesin (WIB).
-
----
-
-## 1. Analisis Proyek Awal & Perbaikan Build
-
-| Item | Isi |
-|------|-----|
-| **Tugas** | Analisis proyek, cek apakah butuh Android Studio |
-| **Hasil** | Proyek dibedah: Java launcher + native C++ + deps. Build GAGAL karena karakter BOM (`EF BB BF`) nyelip di 2 header. |
-| **File diubah** | `Game/Common.h`, `Voice/include/util/Samp.h` (hapus 3 byte BOM di offset 28) |
-| **Verifikasi** | `BUILD SUCCESSFUL in 21m 39s`, APK 62 MB terbentuk |
+> Semua status di sini konservatif: kecuali disebut lain, verifikasi hanya sampai
+> kompilasi/unit test dan belum diuji di perangkat fisik. Perangkat ADB tidak tersambung.
 
 ---
 
-## 2. Block Punch / Tombol DEFF
+## 1. Ringkasan Eksekusi & Hash Commit
 
-| Item | Isi |
-|------|-----|
-| **Tugas** | Buat tombol nahan pukulan (block punch) lebih stabil + integrasi HUD setting GTA |
-| **File baru** | `Game/BlockPunchController.h`, `Game/BlockPunchController.cpp` |
-| **File diubah** | `Game/Pad.cpp`, `Game/PlayerPed.cpp`, `UI/SAMPWidgets/ButtonPanel.h/.cpp`, `Game/AdjustableHUDHook.h/.cpp` |
-| **Jam (bukti)** | `BlockPunchController.cpp` → 8 Des 2026 23:40 |
-| **Masalah lama diperbaiki** | (1) tanpa hysteresis → block drop saat flicker; (2) jump leak (KEY_JUMP terbaca sebelum HANDBRAKE); (3) state terpecah di 3 tempat; (4) tanpa toggle ON/OFF |
-| **Solusi** | Aim-first engage, hysteresis + grace window, re-arm delay, suppression, atomic release, single source of truth |
-| **Verifikasi** | `BUILD SUCCESSFUL in 20m 6s` |
+| Fase | Item | Status | File utama yang diubah/dibuat | Commit |
+|---|---|---|---|---|
+| A1-A3 | README, PROVENANCE, NOTICE | SELESAI | `README.md`, `docs/PROVENANCE.md`, `NOTICE.md`, `docs/EXCLUDED-ASSETS.md` | `0b36f90` |
+| A4-A7 | Audit repo, untrack config pribadi, privacy opt-in | SELESAI | `.gitignore`, `docs/REPO-AUDIT.md`, `settings.json.example`, `app/build.gradle` | `813caea`, `8187099`, `9340cac`, `0b36f90` |
+| B0 | Hardening JNI/keep-rules + `openLauncher` | SELESAI | `Java/Java.cpp`, `UI.java`, `proguard-rules.pro`, `tools/check_jni_symbols.py` | `5aa84ac`, `c1e587e` |
+| B1-B2 | DEFF/BlockPunch invariant & reset | SELESAI (kompilasi) | `Game/BlockPunchController.*`, `Game/Pad.cpp`, `Game/Hooks.cpp`, `docs/block-punch.md` | `dbedaa8`, `2d18a3e` |
+| B3 | Varian `perf`/`perf_log`, instrumen, cache simbol | SELESAI (kompilasi) | `app/build.gradle`, `Game/Perf.h`, `Game/SymUtils.h`, `docs/perf.md` | `2d18a3e` |
+| C1-C3 | Lokalisasi ID/EN + token UI | SELESAI (kompilasi) | `UI/Loc.*`, `values/strings.xml`, `values-en/strings.xml`, `tools/check_strings.py` | `8765be8`, `e72ecf9` |
+| C4-C8 | Launcher multi-server, pengaturan, update, unit test | SELESAI (kompilasi) | `ServerAddress.java`, `ServerManager*.java`, `SettingsPageFragment.java`, `*Test.java` | `1bcbffe`, `0143be4`, `be99e8d` |
+| D0-D1 | Live CEF URL, multi-browser, fokus, keamanan, lifecycle | SELESAI (kompilasi; working tree) | `CEFBrowser.java`, `CefUrlPolicy.java`, `CEF/cef.*`, `ClientCmds.cpp`, `UI.java`, `SAMP.java`, `docs/cef-protocol.md`, `samp_cef.inc.example` | **belum di-commit** |
+| D3-D6 | Screenshot, sensitivitas/gyro, HUD kustom | SELESAI (kompilasi) | `Game/Screenshot.*`, `Game/Pad.cpp`, `Settings.*`, `AdjustableHUDHook.*`, `SettingsPageFragment.java` | `dc48780` |
+| D7 | Importer GTA + dokumentasi | SELESAI (kompilasi) | `GtaDataImporter`, `RandomAccessZip`, `SplashActivity`, `docs/data-import.md` | commit importer sebelumnya |
+| E1 | DL M2 downloader JNI + overlay + RPC 184 | SELESAI (kompilasi) | `Net/CustomModelDownloader.*`, `CustomModelDownloader.java`, `DownloadOverlay.*`, `SAMP.java` | `3f123da`, `9da87e1` |
+| E2 | M3/M5 model store / TXD | DITUNDA (NO-GO) | `docs/dl-model-loading.md`, `docs/offsets-2.10.md` | `e6fe85d` |
+| F1-F7 | CI, versioning, signing, smoke test, QA/Release docs | SELESAI (working tree) | `.github/workflows/build.yml`, `CHANGELOG.md`, `app/build.gradle`, `app/proguard-rules.pro`, `tools/smoke_test.ps1`, `docs/QA-MATRIX.md`, `docs/RELEASE-CHECKLIST.md`, `docs/REKAP-IMPLEMENTASI.md` | **belum di-commit** |
+| Uji perangkat | S1/S2, DEFF, FPS, CEF, screenshot, gyro, DL | DITUNDA | `docs/TEST-CHECKLIST.md`, `docs/QA-MATRIX.md` | — |
 
----
-
-## 3. Sistem CEF YouTube & Multi-IP Launcher
-
-| Item | Isi |
-|------|-----|
-| **Tugas** | Buat halaman CEF untuk memunculkan YouTube + ubah launcher dari 1 IP ke multi-IP |
-| **File baru** | `assets/cef/youtube.html`, `utils/ServerManager.java`, `launcher/ServerManagerActivity.java`, `layout/activity_server_manager.xml`, `layout/item_server_entry.xml`, `layout/dialog_server_editor.xml` |
-| **File diubah** | `utils/Utils.java`, `ui/fragment/ServersPageFragment.java`, `AndroidManifest.xml` |
-| **Jam (bukti)** | `ServerManagerActivity.java` → 9 Des 2026 02:51; `ServerManager.java` → 03:48 |
-| **Hasil** | CRUD server multi-IP (nama/IP/port/password/favorit/pilih aktif) + UI beranimasi (stagger fade-in, FAB overshoot, ripple). Sistem download data dimatikan sesuai permintaan. |
-| **Verifikasi** | `BUILD SUCCESSFUL in 55s` |
-| **Revisi CEF** | YouTube memblokir iframe (X-Frame-Options) → diubah ke redirect `m.youtube.com` penuh (mode web-to-apk). Jam: `youtube.html` → 9 Des 05:04 |
+Catatan commit: perubahan D0-D1 dan FASE F masih berada di working tree.
+Penghapusan `app/src/main/assets/cef/youtube.html` sudah ter-stage; file lain belum.
 
 ---
 
-## 4. Redesign Halaman Servers (Grafik Ping Jujur)
+## 2. Detail Teknis Sistem Live CEF
 
-| Item | Isi |
-|------|-----|
-| **Tugas** | Redesign halaman Servers: dua panel, grafik ping jujur, hapus semua data palsu |
-| **File baru** | `layout/layout_servers_page.xml`, `layout/layout_server_list_item.xml`, `drawable/ic_copy.xml`, `ui/adapter/ServerListAdapter.java` |
-| **File ditulis ulang** | `ui/view/PingGraphView.java`, `ui/fragment/ServersPageFragment.java`, `utils/SampQuery.java` |
-| **Jam (bukti)** | `layout_servers_page.xml` → 9 Des 2026 03:26 |
-| **Data palsu dihapus** | 12 titik ping awal, ping `Random()`, fallback "ONLINE", "1/100", "CCRP Roleplay v1.0", "SANGAT STABIL", "Bahasa: Indonesia" |
-| **Data jujur** | Ping dari round-trip UDP opcode `'p'` + validasi echo; timeout → gap + packet loss; polling 1,5 dtk; maks 60 sampel |
-
----
-
-## 5. Rebrand, Logo Baru & Palet Biru Laut
-
-| Item | Isi |
-|------|-----|
-| **Tugas** | Rebrand "Canda Candu"→"ExSAMP", logo baru, palet biru laut |
-| **Jam logo (bukti)** | `exsamp_logo_v1.svg` → 9 Des 2026 04:00; `render_icons.py` → 04:06 |
-| **Logo** | Monogram "EX" 3 varian SVG; Varian 1 (X Crossbar) dipilih. Resource: foreground/background/monochrome + adaptive-icon + PNG semua densitas + master 512px |
-| **Rebrand** | `strings.xml`, 6 layout, `SplashActivity`, `Utils`, `ServerManager`, `SupportPageFragment`, `Client.cpp`, `BackTrace.cpp`, `ClientCmds.cpp`, `samp_cef.inc`, `app/build.gradle` (APK → `exsamp.apk`) |
-| **Palet** | Aksen biru laut `#2F8FB5`; seluruh token `md_theme_*` (light+dark) dibangun ulang; 0 sisa pink |
-| **Butuh keputusan** | `applicationId`, nama zip update, key `canda_candu_tester`, UA `CandaCandu-1.0` |
-
----
-
-## 6. SA-MP 0.3.DL (Custom Model) — Riset M0
-
-| Item | Isi |
-|------|-----|
-| **Tugas** | Riset protokol 0.3.DL dari open.mp lalu dokumentasi |
-| **Jam (bukti)** | `docs/dl-protocol.md` → 9 Des 2026 04:33 |
-| **Sumber** | `ref/open.mp` (clone github.com/openmultiplayer/open.mp) |
-| **Hasil** | Handshake versi DL (4057/4062), 6 RPC (179/181/182/183/184/185), format ID negatif signed INT32, endpoint HTTP + CRC (`User-Agent` wajib `SAMP/0.3`), RPC selesai unduh |
-| **Belum terverifikasi** | Batas `MIN/MAX_CUSTOM_*_ID`, `QUESTION_MARK_MODEL_ID`, offset arm32/arm64 model store |
-| **Status** | M0 selesai. M1–M6 BELUM dimulai |
+- Transport aktual: custom packet RakNet `0xFA` (`SAMPCEF::PACKET_ID_CEF`), bukan transport
+  KCP/UDP `nova-cef`; detail ada di `docs/cef-protocol.md`.
+- Alur native: `NetGame.cpp` meneruskan body packet ke `SAMPCEF::ProcessPacket` -> helper
+  `CallJava*` (JNI `GetMethodID` ke `UI.java`) -> `CEFBrowser.java` di UI thread.
+- Alur balik: halaman JS memanggil `window.cef.emit` / `window.cefSendEvent` /
+  `SampCEF.triggerEvent` -> `UI.cefSendEvent` (native) -> `SAMPCEF::OnJSEvent` ->
+  `RakClient::Send` packet `0xFA 0x06` berisi nama dan data event.
+- Browser: `CEFBrowser` menyimpan map `browser_id -> BrowserInstance`; setiap instance adalah
+  `CEFWebView` transparan di `android.R.id.content`. `SHOW_BROWSER` menerima URL `http(s)`
+  atau asset legacy, plus JSON opsi `browser_id`, `focused`/`interactive`, `hidden`,
+  `x/y/w/h` (dp), `badge_touch`.
+- Fokus sentuh: `focused=false` membuat `dispatchTouchEvent`/`onTouchEvent` mengembalikan
+  `false` sehingga sentuhan jatuh ke game; `focused=true` meminta fokus WebView + IME.
+  Command `SET_INTERACTIVE (0x07)` dapat menyertakan `browser_id`; `DESTROY_BROWSER (0x08)`
+  menghancurkan instance; `HIDE_BROWSER (0x03)` tanpa ID menyembunyikan semua.
+- Keamanan: browser remote mematikan akses file/content, `shouldOverrideUrlLoading`
+  memblokir skema selain `http(s)`/`about:blank`, log URL menyamarkan query/fragment/userinfo.
+- Policy URL: `CefUrlPolicy.java` memisahkan validasi `browser_id`, klasifikasi URL remote vs
+  alias `http://cef/`, resolusi path asset `cef/`, dan sanitasi log; diuji `CefUrlPolicyTest`.
+- Perintah klien: `/cefurl <url>`, `/cefhide`; `/youtube` membuka `https://m.youtube.com`;
+  `assets/cef/youtube.html` sudah dihapus.
+- Include server contoh: `samp_cef.inc.example` (helper URL live, hide/destroy/interactive per
+  `browser_id`); salinan lokal `samp_cef.inc` tetap di-ignore.
 
 ---
 
-## 7. Nonaktifkan Download Data Awal & Bersihkan Logo Lama
+## 3. Detail Teknis 0.3.DL & Engine Hooks (`ref/gtasa-android`)
 
-| Item | Isi |
-|------|-----|
-| **Tugas** | Nonaktifkan download data game saat load awal + ganti logo lama yang masih tersisa |
-| **File diubah** | `SplashActivity.java` (blok download dikomentari, ditandai `SEMENTARA NONAKTIF`), 6 layout (`activity_game_loadingscreen`, `activity_main`, `fragment_information_page`, `fragment_settings_page`, `layout_preview_item`, `layout_server_dashboard`) — `samp_logo` → `ic_launcher_foreground` |
-| **Hasil** | Load awal langsung ke main menu; 0 sisa logo/pink lama |
-| **Verifikasi** | `BUILD SUCCESSFUL in 54s` |
-
----
-
-## 8. Perbaikan Voice Button (sesi terakhir)
-
-| Item | Isi |
-|------|-----|
-| **Tugas** | Perbaiki error pada tombol voice |
-| **File diubah** | `UI/SAMPWidgets/VoiceButton.h` |
-| **Bug ditemukan** | `draw()` return early saat `Settings::voice()` mati, TAPI `visible()` tetap `true` → `Hooks.cpp:136` menelan sentuhan pada area tombol yang tidak terlihat (input hilang) |
-| **Perbaikan** | Override `visible()` → `Settings::voice() && Button::visible()` |
-| **Verifikasi** | `BUILD SUCCESSFUL in 8m 55s` (9 Des 2026 05:30) |
+- Validasi struct `CClumpModelInfo`, `CPedModelInfo`, `CStreamingInfo` cocok untuk kedua ABI
+  (`docs/offsets-2.10.md` bagian 3b).
+- `CStreaming::ConvertBufferToObject` membutuhkan `CStreamingInfo`/slot model sah
+  (`index < 20000`, ukuran dari `GetCdSize()`), sehingga buffer tidak bisa dimuat langsung.
+- TXD PC memakai `rwID_TEXTURE` sedangkan loader Android membaca `rwID_TEXTURENATIVE`;
+  belum ada konverter PC->native terverifikasi. Keputusan M3/M5: **NO-GO**
+  (`docs/dl-model-loading.md`).
+- M2 downloader selesai (kompilasi): JNI `CustomModelDownloader`, cache per-server, overlay
+  progres ImGui, pengiriman otomatis RPC 184 setelah selesai/dilewati, cancel saat disconnect.
+- Perbaikan DEFF memakai `BlockPunchController` sebagai sumber kebenaran dengan invariant
+  pemulihan, reset saat pause/kendaraan/mati/senjata; FPS ditingkatkan dengan cache simbol
+  statis `SymUtils::GetSymbol`, varian `perf`/`perf_log`, dan instrumen `Perf.h`.
+- HUD kustom memakai `AdjustableHUDHook` untuk tiga target (BlockPunch/Voice/Passenger)
+  dengan INI `SAMP/custom_buttons.ini`.
 
 ---
 
-## RINGKASAN STATUS
+## 4. Hasil Build & Pengujian Perangkat
 
-### Selesai & terverifikasi kompilasi
-1. Perbaikan build (BOM) — APK terbentuk
-2. Block Punch + toggle HUD GTA
-3. Multi-IP launcher
-4. Halaman CEF YouTube (redirect web-to-apk)
-5. Redesign Servers + grafik ping jujur
-6. Rebrand ExSAMP
-7. Logo & ikon APK baru (monogram EX)
-8. Palet biru laut (0 sisa pink)
-9. Download data awal dinonaktifkan
-10. Voice button diperbaiki
-11. Riset 0.3.DL (M0) + `docs/dl-protocol.md`
+| Pemeriksaan | Hasil |
+|---|---|
+| `python tools/check_jni_symbols.py` | OK, 29 simbol ditemukan |
+| `python tools/check_strings.py` | OK, parity 68 key ID/EN |
+| `:app:testDebugUnitTest --max-workers=2 --build-cache --console=plain` | BUILD SUCCESSFUL (17 test, termasuk `CefUrlPolicyTest` 5 test) |
+| `:app:assembleDebug --max-workers=2 --build-cache --console=plain` | BUILD SUCCESSFUL (arm64-v8a + armeabi-v7a, 28s) |
+| `tools/smoke_test.ps1 -SkipTests -SkipBuild` | OK (APK + SHA-256) |
+| Uji perangkat ADB | BELUM — tidak ada perangkat tersambung |
+| Pengukuran FPS/simpleperf | BELUM — menunggu perangkat |
+| Uji Live CEF di HP | BELUM — checklist ada di `docs/TEST-CHECKLIST.md` bagian I |
+| Workflow GitHub Actions | BELUM dijalankan di GitHub |
 
-### Sebagian / belum dikerjakan
-- **Redesign Scoreboard (menu TAB)** — rencana siap, BELUM eksekusi
-- **Screenshot F8 + pesan chat ala PC** — rencana siap, BELUM eksekusi
-- **Gyro + sensitivitas scope/hip terpisah** — rencana siap, BELUM eksekusi
-- **Visual sync dengan PC** — BELUM, menunggu gejala spesifik dari user
-- **0.3.DL M1–M6** (handshake, downloader, model objek, tekstur, skin, stabilitas)
-- **Layout sempit (<600dp)** untuk halaman Servers
-- **Bersihkan kode mati** (`FavoriteServersFragment`, `HostedServersFragment`, `ServerAdapter`, `layout_servers.xml`, `servers_nav.xml`, dll.)
-- **`docs/dl-test.md`** (rencana pengujian DL)
-
-### Butuh keputusan (belum diubah)
-- `applicationId` (`ren.candacandu.id`) — ganti atau pertahankan?
-- Nama zip update (`canda_candu_<tipe>.zip`) & link Discord/channel
-- Key SharedPreferences `canda_candu_tester`
-- User-Agent `CandaCandu-1.0`
+Daftar uji manual prioritas: S1/S2 launcher & game 60 detik, DEFF multi-touch, `/ss`,
+`/youtube`, `/cefurl` + `/cefhide`, fokus/unfocused HUD, importer OBB, dan DL M2 pada
+server open.mp 0.3.DL.
 
 ---
 
-## CATATAN PENTING
-- Semua build di atas **hanya terverifikasi sampai kompilasi & linking**. **Belum ada uji runtime di HP.**
-- Working tree git kotor sejak awal sesi (folder `Alyn_SAMPMOBILE` lama terhapus, dll.) — **bukan** dari AI agent.
-- Sebelum push ke GitHub: bersihkan artefak (`gradle-build.log`, `gradle-build.err.log`, `sleep.done`), dan jangan push folder `ref/open.mp` (repo pihak lain) — tambahkan ke `.gitignore`.
+## 5. Tindakan yang Dibutuhkan Pemilik
+
+- Putuskan lisensi/asal-usul kode upstream (`docs/PROVENANCE.md`); jangan menerbitkan
+  lisensi baru sebelum keputusan ini.
+- Rotasi kredensial yang pernah terekspos di riwayat Git (lihat `docs/REPO-AUDIT.md`
+  dan catatan remote di `docs/STATUS.md`); jangan cetak nilai token di dokumen.
+- Sediakan library pihak ketiga yang tidak di-commit (mis. `libGTASA.so`) untuk build APK lengkap.
+- Siapkan keystore rilis dan isi env/local.properties signing sebelum `assembleRelease`.
+- Lokasi APK debug terbaru: `app/build/outputs/apk/debug/exsamp.apk`
+  (salinan rilis sebelumnya: `C:\Users\Administrator\Downloads\exsamp.apk`).
+- Putuskan apakah transport penuh `nova-cef` (KCP/UDP + manifest) diperlukan; saat ini
+  Live CEF berjalan di atas custom packet RakNet `0xFA`.
+- Putuskan apakah perubahan D0-D1 + FASE F akan di-commit dan di-push.
 
 ---
 
-## 9. Pencarian Data Zip Full/Lite GTA: SA
+## 6. Yang Masih Tertunda
 
-**Hasil: TIDAK DITEMUKAN di mesin ini.**
-
-- Dicari di `samp-project-client/` dan `Downloads/` (rekursif): tidak ada `full.zip`, `lite.zip`,
-  `full_list.json`, `lite_list.json`, atau `samp_list.json`.
-- Satu-satunya file bernama candacandu (`candacandu-1.2v-obt-fixstreamcrash.zip`, 146 MB) ternyata
-  **source project**, bukan data game (folder `app/`, `discord-bot/`, `gradle/`).
-
-**Konfigurasi (TERVERIFIKASI dari kode):**
-
-| Hal | Nilai | Sumber |
-|---|---|---|
-| Host data | `http://43.173.15.219` | `Utils.java:95-96` |
-| URL zip | `/lite.zip`, `/full.zip` | `Utils.java:98-99` |
-| Nama file cache | `exsamp_<tipe>.zip` | `UpdateActivity.java:122` |
-| Index server | `info.json` -> `full_list_url`, `lite_list_url`, `samp_list_url` | `UpdateService.java:253-254` |
-| Format daftar | `{"files":[{"name","path","size","url","gpu"}]}` | `FileData.java:61-71` |
-| Ekstraksi | `ZipExtractor` memotong prefix `files/`, anti zip-slip, `fixGpuTextures` untuk `texdb/{gta3,gta_int,mobile,player,txd,menu,samp}` | `ZipExtractor.java` |
-
-**Rekomendasi struktur (rencana, data belum ada):**
-- `lite.zip`: `data/`, `models/`, `anim/` wajib + `texdb` ringan.
-- `full.zip`: seluruh `texdb` semua GPU dan seluruh aset.
-- Entry dibungkus folder `files/` karena `ZipExtractor` memotong prefix itu.
-
-**Sumber data sebenarnya:** `http://43.173.15.219/full.zip` dan `lite.zip` dari server bos.
-Alternatif sah: data dari GTA: SA Android asli (v2.10) yang diekstrak dari base.apk milik bos sendiri.
-
----
-
-## 10. Data Lite/Full dari OBB GTA: SA + Sistem Overlay Per-Server
-
-| Folder | File | Ukuran | Isi |
-|---|---:|---:|---|
-| `D:\OBB FILE GTA SAN ANDREAS ANDROID\data_full` | 324 | 2472.7 MB | semua: anim, audio, data, models, texdb (gta3 DXT/ETC/PVR + cutscene) |
-| `D:\OBB FILE GTA SAN ANDREAS ANDROID\data_lite` | 216 | 888.4 MB | tanpa `audio` (-1127 MB), tanpa `texdb/gta3.dxt` + `gta3.pvr` + `cutscene` (-458 MB) |
-
-Sumber: `main.8.com.rockstargames.gtasa.obb` (1.88 GB) + `patch.8.com.rockstargames.gtasa.obb`
-(596 MB), diekstrak bertumpuk (tidak ada file bentrok).
-
-**Sistem overlay per-server (sudah diimplementasi):**
-- `dl::setServerOverlayPath()` / `getServerOverlayPath()` — `Net/CustomModelRegistry.h`, `Net/NetRPC.cpp`.
-- Hook `OS_FileOpen` — `Game/Hooks.cpp`: file dari folder overlay server diprioritaskan,
-  selain itu jatuh ke data dasar (server tanpa custom = polosan).
-- `Client.cpp`: overlay = `<gameDir>/servers/<host>_<port>/`.
-- `Utils.getInstalledDataVersion()` + `getGameDataRoots()`: deteksi `data_lite`/`data_full`.
-
-**Belum selesai (perlu sesi lanjutan):**
-1. Mengarahkan `gameDir` ke `data_lite`/`data_full` (kode masih memakai `getExternalFilesDir`).
-2. Pengiriman data custom server ke `servers/<host>_<port>/` (bagian downloader DL M2).
-3. Uji runtime di HP.
+- Uji runtime di perangkat fisik untuk seluruh fitur (lihat `docs/QA-MATRIX.md` dan
+  `docs/TEST-CHECKLIST.md`).
+- Transport penuh `nova-cef` (KCP/UDP, handshake, manifest, `cef_port`).
+- M3/M5 0.3.DL: konverter TXD PC->native dan validasi slot `CStreamingInfo` di perangkat.
+- Aset HTML legacy `base.html`, `hud.html`, `bbmusic.html`, `bbmusic_tracks.json` masih
+  dipertahankan untuk fitur lokal lama; `youtube.html` sudah dihapus.
+- Verifikasi workflow CI di GitHub dan uji `assembleRelease` bertanda tangan.

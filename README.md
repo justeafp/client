@@ -5,7 +5,7 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 
 - Package: `ren.exsamp.id`
 - ABI: `armeabi-v7a`, `arm64-v8a`
-- Build terbaru (debug): `v1.0.6-pre` di halaman Releases
+- Versi kerja: `1.0.7-pre` (release debug terakhir: `v1.0.6-pre`)
 - Asal-usul dan lisensi upstream belum terverifikasi; lihat `docs/PROVENANCE.md`.
   Lisensi proyek menunggu keputusan pemilik.
 
@@ -20,9 +20,10 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 | Importer data | Ambil data GTA SA dari OBB `main`/`patch` milik pemain sendiri, mode Penuh/Hemat |
 | In-game | Scoreboard dua tap, chat, dialog, keyboard, voice, button panel, tombol DEFF |
 | Server overlay | Aset custom per server ditimpa di atas data dasar â€” hanya aktif di mode 0.3.DL |
-| Downloader model DL | **Belum aktif**: kode cache sudah ada, tetapi belum tersambung ke native |
+| Downloader model DL | Aktif (kompilasi): jembatan JNI, overlay progres, RPC 184 otomatis |
 | Muat model custom ke game | **Tidak tersedia** (M3/M5 masih NO-GO, lihat `docs/STATUS.md`) |
-| Screenshot `/screenshot` | **Tidak tersedia** |
+| Screenshot `/screenshot` | Tersedia (kompilasi): `/screenshot` & `/ss` -> `SAMP/screens/sa-mp-NNN.png` |
+| Live CEF | `/cefurl <url>`, `/cefhide`, `/youtube`; multi-browser + fokus sentuh (lihat `docs/cef-protocol.md`) |
 | Discord Rich Presence | **Tidak tersedia** (Android butuh Discord Activity + Application ID) |
 
 ---

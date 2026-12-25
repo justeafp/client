@@ -319,8 +319,8 @@ public class SAMP extends GTASA implements SensorEventListener {
 
     @Override
     public void onBackPressed() {
-        if (ui != null) {
-            ui.onBackPressed();
+        if (ui != null && ui.onBackPressed()) {
+            return;
         }
         super.onBackPressed();
     }
@@ -620,6 +620,9 @@ public class SAMP extends GTASA implements SensorEventListener {
     public void onPause() {
         Log.i(TAG, "**** onPause");
         stopGyro();
+        if (ui != null) {
+            ui.onPauseEvent();
+        }
         try {
             nativeOnAppPause();
         } catch (UnsatisfiedLinkError ignored) {}

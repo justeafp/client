@@ -11,6 +11,25 @@ if (file("google-services.json").exists()) {
     apply plugin: "com.google.gms.google-services"
 }
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+def releaseCfg = { String envKey, String propKey, String fallback ->
+    def envValue = System.getenv(envKey)
+    if (envValue != null && !envValue.trim().isEmpty()) return envValue.trim()
+    def propValue = localProps.getProperty(propKey)
+    if (propValue != null && !propValue.trim().isEmpty()) return propValue.trim()
+    return fallback
+}
+def releaseStoreFile = releaseCfg("EXSAMP_KEYSTORE_PATH", "exsamp.storeFile", null)
+def releaseStorePassword = releaseCfg("EXSAMP_KEYSTORE_PASSWORD", "exsamp.storePassword", null)
+def releaseKeyAlias = releaseCfg("EXSAMP_KEY_ALIAS", "exsamp.keyAlias", null)
+def releaseKeyPassword = releaseCfg("EXSAMP_KEY_PASSWORD", "exsamp.keyPassword", null)
+def appVersionCode = Integer.parseInt((project.findProperty("VERSION_CODE") ?: "7").toString())
+def appVersionName = (project.findProperty("VERSION_NAME") ?: "1.0.7-pre").toString()
+
 android {
     namespace "ro.exerenrzsampmobile.launcher"
     compileSdk 35
@@ -19,8 +38,8 @@ android {
         applicationId "ren.exsamp.id"
         minSdk 24
         targetSdk 35
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
 
         /* Flag unduh data awal. false = langsung masuk main menu (perilaku sekarang).
          * Hidupkan tanpa mengedit kode, mis. build dengan -PDATA_DOWNLOAD_ENABLED=true. */
@@ -39,8 +58,22 @@ android {
 
     // paranoid { ... }
 
+    signingConfigs {
+        release {
+            if (releaseStoreFile != null) {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseStoreFile != null) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

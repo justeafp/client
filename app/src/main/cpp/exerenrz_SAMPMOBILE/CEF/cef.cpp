@@ -29,8 +29,25 @@ namespace SAMPCEF {
     static jmethodID s_midShowBrowser    = nullptr;
     static jmethodID s_midShowBrowserHTML= nullptr;
     static jmethodID s_midHideBrowser   = nullptr;
+    static jmethodID s_midHideBrowserId = nullptr;
+    static jmethodID s_midDestroyBrowser= nullptr;
+    static jmethodID s_midSetInteractive= nullptr;
+    static jmethodID s_midSetInteractiveId = nullptr;
     static jmethodID s_midExecuteJS     = nullptr;
     static jmethodID s_midUpdateData    = nullptr;
+
+    static std::string SafeUrlForLog(const std::string& raw) {
+        std::string s = raw;
+        size_t q = s.find_first_of("?#");
+        if (q != std::string::npos) s.erase(q);
+        size_t scheme = s.find("://");
+        size_t at = s.find('@');
+        if (scheme != std::string::npos && at != std::string::npos && at > scheme + 3) {
+            s = s.substr(0, scheme + 3) + s.substr(at + 1);
+        }
+        if (s.size() > 160) s = s.substr(0, 160) + "...";
+        return s;
+    }
 
     // Helper: dapatkan JNIEnv dari current thread
     static JNIEnv* GetEnv() {
@@ -72,6 +89,21 @@ namespace SAMPCEF {
         s_midHideBrowser     = env->GetMethodID(s_uiClass, "cefHideBrowser", "()V");
         if (env->ExceptionCheck()) env->ExceptionClear();
 
+        s_midHideBrowserId   = env->GetMethodID(s_uiClass, "cefHideBrowserId",
+                                                "(Ljava/lang/String;)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+
+        s_midDestroyBrowser  = env->GetMethodID(s_uiClass, "cefDestroyBrowser",
+                                                "(Ljava/lang/String;)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+
+        s_midSetInteractive  = env->GetMethodID(s_uiClass, "cefSetInteractive", "(Z)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+
+        s_midSetInteractiveId= env->GetMethodID(s_uiClass, "cefSetInteractiveId",
+                                                "(ZLjava/lang/String;)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+
         s_midExecuteJS       = env->GetMethodID(s_uiClass, "cefExecuteJS",
                                                 "(Ljava/lang/String;)V");
         if (env->ExceptionCheck()) env->ExceptionClear();
@@ -101,10 +133,11 @@ namespace SAMPCEF {
                 bs.Read(assetPath.data(), pathLen);
 
                 bs.Read(dataLen);
+                if (dataLen > 16384) { LOGE("ProcessPacket: show data too large"); return; }
                 std::string jsonData(dataLen, '\0');
                 if (dataLen > 0) bs.Read(jsonData.data(), dataLen);
 
-                LOGI("CEF SHOW_BROWSER: %s", assetPath.c_str());
+                LOGI("CEF SHOW_BROWSER: %s", SafeUrlForLog(assetPath).c_str());
                 CallJavaShowBrowser(assetPath, jsonData.empty() ? "{}" : jsonData);
                 break;
             }
@@ -118,6 +151,7 @@ namespace SAMPCEF {
                 bs.Read(html.data(), htmlLen);
 
                 bs.Read(dataLen);
+                if (dataLen > 16384) { LOGE("ProcessPacket: html data too large"); return; }
                 std::string jsonData(dataLen, '\0');
                 if (dataLen > 0) bs.Read(jsonData.data(), dataLen);
 
@@ -127,8 +161,49 @@ namespace SAMPCEF {
             }
 
             case CEFCommand::HIDE_BROWSER: {
-                LOGI("CEF HIDE_BROWSER");
+                if (bs.GetNumberOfUnreadBits() >= 16) {
+                    uint16_t idLen = 0;
+                    bs.Read(idLen);
+                    if (idLen > 0 && idLen <= 64) {
+                        std::string browserId(idLen, '\0');
+                        bs.Read(browserId.data(), idLen);
+                        LOGI("CEF HIDE_BROWSER id=%s", browserId.c_str());
+                        CallJavaHideBrowserId(browserId);
+                        break;
+                    }
+                }
+                LOGI("CEF HIDE_BROWSER (all)");
                 CallJavaHideBrowser();
+                break;
+            }
+
+            case CEFCommand::SET_INTERACTIVE: {
+                uint8_t flag = 0;
+                bs.Read(flag);
+                if (bs.GetNumberOfUnreadBits() >= 16) {
+                    uint16_t idLen = 0;
+                    bs.Read(idLen);
+                    if (idLen > 0 && idLen <= 64) {
+                        std::string browserId(idLen, '\0');
+                        bs.Read(browserId.data(), idLen);
+                        LOGI("CEF SET_INTERACTIVE id=%s interactive=%d", browserId.c_str(), flag);
+                        CallJavaSetInteractiveId(flag != 0, browserId);
+                        break;
+                    }
+                }
+                LOGI("CEF SET_INTERACTIVE interactive=%d", flag);
+                CallJavaSetInteractive(flag != 0);
+                break;
+            }
+
+            case CEFCommand::DESTROY_BROWSER: {
+                uint16_t idLen = 0;
+                bs.Read(idLen);
+                if (idLen == 0 || idLen > 64) { LOGE("ProcessPacket: bad browser_id length"); return; }
+                std::string browserId(idLen, '\0');
+                bs.Read(browserId.data(), idLen);
+                LOGI("CEF DESTROY_BROWSER id=%s", browserId.c_str());
+                CallJavaDestroyBrowser(browserId);
                 break;
             }
 
@@ -186,12 +261,18 @@ namespace SAMPCEF {
         bs.Write(eventData.data(), dataLen);
 
         g_rakClient->Send(&bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0);
-        LOGI("SendEventToServer: '%s' -> '%s'", eventName.c_str(), eventData.c_str());
+        LOGI("SendEventToServer: '%s' (%u bytes)", eventName.c_str(), dataLen);
     }
 
     void OnJSEvent(JNIEnv* env, jstring jeventName, jstring jeventData) {
+        if (!env || !jeventName || !jeventData) return;
         const char* eventName = env->GetStringUTFChars(jeventName, nullptr);
         const char* eventData = env->GetStringUTFChars(jeventData, nullptr);
+        if (!eventName || !eventData) {
+            if (eventName) env->ReleaseStringUTFChars(jeventName, eventName);
+            if (eventData) env->ReleaseStringUTFChars(jeventData, eventData);
+            return;
+        }
 
         SendEventToServer(std::string(eventName), std::string(eventData));
 
@@ -228,6 +309,41 @@ namespace SAMPCEF {
         if (!env || !s_javaUI || !s_midHideBrowser) return;
         env->CallVoidMethod(s_javaUI, s_midHideBrowser);
         if (env->ExceptionCheck()) env->ExceptionClear();
+    }
+
+    void CallJavaHideBrowserId(const std::string& browserId) {
+        JNIEnv* env = GetEnv();
+        if (!env || !s_javaUI || !s_midHideBrowserId) return;
+        jstring jId = ToJString(env, browserId);
+        env->CallVoidMethod(s_javaUI, s_midHideBrowserId, jId);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(jId);
+    }
+
+    void CallJavaDestroyBrowser(const std::string& browserId) {
+        JNIEnv* env = GetEnv();
+        if (!env || !s_javaUI || !s_midDestroyBrowser) return;
+        jstring jId = ToJString(env, browserId);
+        env->CallVoidMethod(s_javaUI, s_midDestroyBrowser, jId);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(jId);
+    }
+
+    void CallJavaSetInteractive(bool interactive) {
+        JNIEnv* env = GetEnv();
+        if (!env || !s_javaUI || !s_midSetInteractive) return;
+        env->CallVoidMethod(s_javaUI, s_midSetInteractive, interactive ? JNI_TRUE : JNI_FALSE);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+    }
+
+    void CallJavaSetInteractiveId(bool interactive, const std::string& browserId) {
+        JNIEnv* env = GetEnv();
+        if (!env || !s_javaUI || !s_midSetInteractiveId) return;
+        jstring jId = ToJString(env, browserId);
+        env->CallVoidMethod(s_javaUI, s_midSetInteractiveId,
+                            interactive ? JNI_TRUE : JNI_FALSE, jId);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(jId);
     }
 
     void CallJavaExecuteJS(const std::string& jsCode) {

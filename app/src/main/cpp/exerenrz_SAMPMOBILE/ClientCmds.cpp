@@ -183,6 +183,8 @@ void cmdCmds(const std::string& params)
 		pUI->chat()->addInfoMessage("/dw                   -> On/Off Death Window");
 		pUI->chat()->addInfoMessage("/bbmusic (/music, /yt)-> Player Lagu In-Game (BBMusic)");
 		pUI->chat()->addInfoMessage("/youtube              -> Buka YouTube Mobile In-Game");
+		pUI->chat()->addInfoMessage("/cefurl <url>         -> Buka URL Live CEF (http/https)");
+		pUI->chat()->addInfoMessage("/cefhide              -> Sembunyikan Semua Overlay CEF");
 		pUI->chat()->addInfoMessage("/fastjiggle           -> On/Off Fast Jiggle Strafe Lincah");
 		pUI->chat()->addInfoMessage("/gps (/gpsroute)      -> On/Off Garis Rute GPS Radar (Gaya GTA V)");
 		pUI->chat()->addInfoMessage("/screenshot (/ss)     -> Simpan Screenshot ke SAMP/screens");
@@ -299,7 +301,42 @@ void cmdYouTube(const std::string& params)
 	if (pUI) {
 		pUI->chat()->addInfoMessage("-> Membuka YouTube di dalam game...");
 	}
-	SAMPCEF::CallJavaShowBrowser("cef/youtube.html", "{}");
+	SAMPCEF::CallJavaShowBrowser("https://m.youtube.com",
+		"{\"browser_id\":\"youtube\",\"interactive\":true,\"focused\":true}");
+}
+
+void cmdCefUrl(const std::string& params)
+{
+	std::string url = params;
+	size_t first = url.find_first_not_of(" \t\r\n");
+	size_t last = url.find_last_not_of(" \t\r\n");
+	if (first == std::string::npos) {
+		url.clear();
+	} else {
+		url = url.substr(first, last - first + 1);
+	}
+
+	bool validScheme = url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0;
+	if (!validScheme || url.size() < 10 || url.size() > 2048) {
+		if (pUI) {
+			pUI->chat()->addInfoMessage("Gunakan: /cefurl http://... atau https://... (maks 2048 karakter)");
+		}
+		return;
+	}
+
+	if (pUI) {
+		pUI->chat()->addInfoMessage("-> Membuka URL Live CEF...");
+	}
+	SAMPCEF::CallJavaShowBrowser(url,
+		"{\"browser_id\":\"live\",\"interactive\":true,\"focused\":true}");
+}
+
+void cmdCefHide(const std::string& params)
+{
+	SAMPCEF::CallJavaHideBrowser();
+	if (pUI) {
+		pUI->chat()->addInfoMessage("-> Overlay CEF disembunyikan.");
+	}
 }
 
 void cmdScreenshot(const std::string& params)
@@ -358,6 +395,10 @@ void ClientCmds::initialize()
 		pUI->chat()->addClientCommand("youtube", cmdYouTube);
 		pUI->chat()->addClientCommand("lagu", cmdMusic);
 		pUI->chat()->addClientCommand("musik", cmdMusic);
+
+		// Live CEF URL browser
+		pUI->chat()->addClientCommand("cefurl", cmdCefUrl);
+		pUI->chat()->addClientCommand("cefhide", cmdCefHide);
 
 		// Launcher integration command
 		pUI->chat()->addClientCommand("launcher", cmdLauncher);

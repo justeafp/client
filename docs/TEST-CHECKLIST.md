@@ -126,7 +126,8 @@ Catatan: H2/H3 sudah tersambung lewat jembatan JNI (kompilasi); verifikasi di HP
 8. **Screenshot (N5)**: `/screenshot` atau `/ss` -> file di `files/SAMP/screens/sa-mp-NNN.png`, pesan chat tampil.
 9. **HUD (N6)**: geser, pinch, tap dua kali untuk BlockPunch/Voice/Passenger; simpan dan muat ulang `custom_buttons.ini`; restore defaults.
 10. **Sensitivitas/gyro (N6)**: ubah sensitivitas hip/scope di Pengaturan, aktifkan gyro, uji aim hip dan scope.
-11. **CEF (J8)**: `/youtube` membuka `cef/youtube.html`; jalur `cefShowBrowser` tidak crash.
+11. **CEF (J8)**: `/youtube` membuka `https://m.youtube.com`; jalur `cefShowBrowser` tidak crash.
+12. **Live CEF (D0-D1)**: `/cefurl https://example.com` membuka overlay fokus; `/cefhide` menyembunyikan semua overlay; sentuhan lolos saat unfocused; `file://`/`content://` diblokir; `browser_id` ganda tetap hidup bersamaan.
 
 ## I. N5/N6/J8 (perangkat)
 
@@ -138,7 +139,10 @@ Catatan: H2/H3 sudah tersambung lewat jembatan JNI (kompilasi); verifikasi di HP
 | I4 | Restore defaults di AdjustableHUD | Semua tombol kembali ke posisi/skala default, INI terhapus | Screenshot |
 | I5 | Pengaturan: sensitivitas hip 0.5 dan scope 2.0, lalu aim | Hip lebih lambat, scope lebih cepat; nilai tersimpan setelah restart app | Video + log |
 | I6 | Aktifkan gyro, gerakkan HP saat aim | Kamera bergerak halus; saat gyro off sensor tidak aktif | Video |
-| I7 | Di game ketik `/youtube` | Browser CEF `cef/youtube.html` terbuka/tidak crash; `/yt` tetap musik | Screenshot/log CEF |
+| I7 | Di game ketik `/youtube` | Browser CEF `https://m.youtube.com` terbuka/tidak crash; `/yt` tetap musik | Screenshot/log CEF |
+| I8 | Ketik `/cefurl https://example.com` lalu `/cefhide` | Overlay live terbuka fokus; `/cefhide` menyembunyikannya; URL dengan query tidak tercetak mentah di logcat | Screenshot + logcat `CEFBrowser` |
+| I9 | Server mengirim HUD `focused=false` + popup `focused=true` dengan `browser_id` berbeda | HUD tetap tampil; sentuhan di area HUD lolos ke game; popup menangkap sentuhan/keyboard; `DESTROY_BROWSER` popup tidak mematikan HUD | Video/log |
+| I10 | Server/klien mencoba navigasi `file://` atau `content://` | Navigasi diblokir; tidak ada akses file lokal dari browser remote | logcat |
 
 Perintah logcat:
 

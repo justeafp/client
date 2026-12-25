@@ -4,8 +4,8 @@ package ro.exerenrzsampmobile.game.ui.widgets;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
-import android.os.Build;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,26 +17,33 @@ import android.widget.FrameLayout;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import ro.exerenrzsampmobile.game.SAMP;
 
 
 @SuppressLint("SetJavaScriptEnabled")
 public class CEFBrowser {
     private static final String TAG = "CEFBrowser";
+    private static final String DEFAULT_ID = CefUrlPolicy.DEFAULT_ID;
 
-    /* Shim bergaya nova-cef: window.cef.on(nama, fn) dan window.cef.emit(nama, ...args).
-     * Event dari native masuk lewat window.__cefDispatch(nama, jsonArgs). */
     private static final String CEF_SHIM_JS =
-            "(function(){if(window.cef)return;var h={};" +
-            "window.cef={on:function(n,f){(h[n]=h[n]||[]).push(f);}," +
-            "emit:function(n){var a=Array.prototype.slice.call(arguments,1);" +
-            "if(window.SampCEF&&SampCEF.triggerEvent)SampCEF.triggerEvent(String(n),JSON.stringify(a));}};" +
+            "(function(){if(window.cef&&window.cef.__exsamp)return;var h={};" +
+            "function emit(n){var a=Array.prototype.slice.call(arguments,1);" +
+            "if(window.SampCEF&&SampCEF.triggerEvent)SampCEF.triggerEvent(String(n),JSON.stringify(a));}" +
+            "window.cef={__exsamp:true,on:function(n,f){(h[n]=h[n]||[]).push(f);}," +
+            "emit:emit,call:emit,send:emit};" +
+            "window.cefSendEvent=function(n,d){if(window.SampCEF&&SampCEF.triggerEvent){" +
+            "SampCEF.triggerEvent(String(n),typeof d==='string'?d:JSON.stringify(d===undefined?[]:[d]));}};" +
             "window.__cefDispatch=function(n,j){var a=[];try{a=JSON.parse(j)||[];}catch(e){}" +
             "var l=h[n]||[];for(var i=0;i<l.length;i++){try{l[i].apply(null,a);}catch(e){}}};})();";
 
-    
     public static class CEFWebView extends WebView {
         private boolean isInteractive = false;
+        private boolean badgeTouch = false;
 
         public CEFWebView(Context context) {
             super(context);
@@ -48,79 +55,87 @@ public class CEFBrowser {
             setFocusableInTouchMode(interactive);
             setClickable(interactive);
             setLongClickable(interactive);
-            if (!interactive) {
+            if (interactive) {
+                requestFocus();
+            } else {
                 clearFocus();
             }
+        }
+
+        public void setBadgeTouch(boolean badgeTouch) {
+            this.badgeTouch = badgeTouch;
         }
 
         public boolean isInteractive() {
             return isInteractive;
         }
 
+        private boolean isInBadgeZone(MotionEvent event) {
+            if (!badgeTouch) return false;
+            int w = getWidth();
+            if (w <= 0 || event == null) return false;
+            float x = event.getX();
+            float y = event.getY();
+            float density = getResources().getDisplayMetrics().density;
+            float badgeWidth = 320.0f * density;
+            float badgeHeight = 90.0f * density;
+            return x >= (w - badgeWidth) && y <= badgeHeight;
+        }
+
+        private boolean shouldHandleTouch(MotionEvent event) {
+            return isInteractive || isInBadgeZone(event);
+        }
+
         @Override
         public boolean onTouchEvent(MotionEvent event) {
-            if (!isInteractive) {
-                // Jika sedang non-interactive (misal BBMusic minimize floating badge di pojok kanan atas):
-                // Cek apakah sentuhan mengenai badge di pojok kanan atas:
-                // Posisi badge: right: 20px, top: 20px, width: ~280dp, height: ~60dp
-                int w = getWidth();
-                if (w > 0 && event != null) {
-                    float x = event.getX();
-                    float y = event.getY();
-                    float density = getResources().getDisplayMetrics().density;
-                    float badgeWidth = 320.0f * density;
-                    float badgeHeight = 90.0f * density;
-                    if (x >= (w - badgeWidth) && y <= badgeHeight) {
-                        return super.onTouchEvent(event);
-                    }
-                }
-                return false; // Tembus ke game / textdraw
-            }
-            return super.onTouchEvent(event);
+            return shouldHandleTouch(event) && super.onTouchEvent(event);
         }
 
         @Override
         public boolean dispatchTouchEvent(MotionEvent event) {
-            if (!isInteractive) {
-                int w = getWidth();
-                if (w > 0 && event != null) {
-                    float x = event.getX();
-                    float y = event.getY();
-                    float density = getResources().getDisplayMetrics().density;
-                    float badgeWidth = 320.0f * density;
-                    float badgeHeight = 90.0f * density;
-                    if (x >= (w - badgeWidth) && y <= badgeHeight) {
-                        return super.dispatchTouchEvent(event);
-                    }
-                }
-                return false; // Tembus ke game / textdraw / tombol chat
-            }
-            return super.dispatchTouchEvent(event);
+            return shouldHandleTouch(event) && super.dispatchTouchEvent(event);
         }
 
         @Override
         public boolean onGenericMotionEvent(MotionEvent event) {
-            if (!isInteractive) {
-                return false;
-            }
-            return super.onGenericMotionEvent(event);
+            return isInteractive && super.onGenericMotionEvent(event);
         }
 
         @Override
         public boolean onHoverEvent(MotionEvent event) {
-            if (!isInteractive) {
-                return false;
-            }
-            return super.onHoverEvent(event);
+            return isInteractive && super.onHoverEvent(event);
+        }
+    }
+
+    private static class BrowserOptions {
+        String id = DEFAULT_ID;
+        boolean interactive = false;
+        boolean hidden = false;
+        boolean badgeTouch = false;
+        boolean hasBadgeTouch = false;
+        int x = -1;
+        int y = -1;
+        int w = -1;
+        int h = -1;
+    }
+
+    private static class BrowserInstance {
+        final String id;
+        final CEFWebView webView;
+        boolean visible = false;
+        boolean interactive = false;
+        volatile String lastData = "{}";
+
+        BrowserInstance(String id, CEFWebView webView) {
+            this.id = id;
+            this.webView = webView;
         }
     }
 
     private final SAMP samp;
-    private CEFWebView webView = null;
-    private boolean isVisible = false;
-    private boolean isInteractive = false;
+    private final Map<String, BrowserInstance> browsers = new ConcurrentHashMap<>();
+    private volatile String activeId = null;
 
-    /** Listener ke UI.java agar bisa forward event ke native */
     public interface Listener {
         void onCEFEvent(String eventName, String eventData);
     }
@@ -132,24 +147,94 @@ public class CEFBrowser {
         this.listener = listener;
     }
 
-    /**
-     * Memastikan WebView sudah ter-inisialisasi (hanya dipanggil di UI thread)
-     */
-    @SuppressLint("ClickableViewAccessibility")
-    private void ensureWebView() {
-        if (webView != null) return;
-        try {
-            webView = new CEFWebView(samp);
-            webView.setInteractive(isInteractive);
+    private static boolean optFlexibleBool(JSONObject obj, String key, boolean fallback) {
+        if (obj == null || !obj.has(key)) return fallback;
+        Object value = obj.opt(key);
+        if (value instanceof Boolean) return (Boolean) value;
+        if (value instanceof Number) return ((Number) value).intValue() != 0;
+        if (value instanceof String) {
+            String s = ((String) value).trim();
+            return s.equalsIgnoreCase("true") || s.equals("1") || s.equalsIgnoreCase("yes");
+        }
+        return fallback;
+    }
 
-                        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+    private BrowserOptions parseOptions(String jsonData, String sourceHint) {
+        BrowserOptions options = new BrowserOptions();
+        boolean hasInteractive = false;
+        if (jsonData != null && jsonData.trim().startsWith("{")) {
+            try {
+                JSONObject obj = new JSONObject(jsonData);
+                String requestedId = obj.optString("browser_id", "");
+                if (CefUrlPolicy.isSafeBrowserId(requestedId)) {
+                    options.id = requestedId;
+                }
+                if (obj.has("focused")) {
+                    options.interactive = optFlexibleBool(obj, "focused", false);
+                    hasInteractive = true;
+                }
+                if (obj.has("interactive")) {
+                    options.interactive = optFlexibleBool(obj, "interactive", options.interactive);
+                    hasInteractive = true;
+                }
+                options.hidden = optFlexibleBool(obj, "hidden", false);
+                if (obj.has("badge_touch")) {
+                    options.badgeTouch = optFlexibleBool(obj, "badge_touch", false);
+                    options.hasBadgeTouch = true;
+                }
+                options.x = obj.optInt("x", -1);
+                options.y = obj.optInt("y", -1);
+                options.w = obj.optInt("w", -1);
+                options.h = obj.optInt("h", -1);
+            } catch (Exception ignored) {
+            }
+        }
+        if (!hasInteractive) {
+            options.interactive = jsonData != null && (
+                    jsonData.contains("\"interactive\":true") ||
+                    jsonData.contains("\"interactive\": true") ||
+                    jsonData.contains("\"interactive\":1")
+            );
+        }
+        if (!options.hasBadgeTouch) {
+            options.badgeTouch = sourceHint != null && sourceHint.contains("bbmusic");
+        }
+        return options;
+    }
+
+    private String resolveAssetPath(String assetPath) {
+        String[] assetNames = null;
+        try {
+            assetNames = samp.getAssets().list("cef");
+        } catch (Exception ignored) {
+        }
+        return CefUrlPolicy.resolveAssetUrl(assetPath, assetNames);
+    }
+
+    private void configureSecurity(CEFWebView webView, boolean remote) {
+        WebSettings ws = webView.getSettings();
+        ws.setAllowFileAccess(!remote);
+        ws.setAllowContentAccess(false);
+        ws.setAllowFileAccessFromFileURLs(!remote);
+        ws.setAllowUniversalAccessFromFileURLs(!remote);
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private BrowserInstance ensureBrowser(String id, boolean remote) {
+        BrowserInstance existing = browsers.get(id);
+        if (existing != null) {
+            configureSecurity(existing.webView, remote);
+            return existing;
+        }
+        try {
+            CEFWebView webView = new CEFWebView(samp);
+            webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+            webView.setBackgroundColor(Color.TRANSPARENT);
+            webView.addJavascriptInterface(new SampCEFInterface(id), "SampCEF");
 
             WebSettings ws = webView.getSettings();
             ws.setJavaScriptEnabled(true);
             ws.setDomStorageEnabled(true);
-            ws.setAllowFileAccess(true);
-            ws.setAllowFileAccessFromFileURLs(true);
-            ws.setAllowUniversalAccessFromFileURLs(true);
             ws.setMediaPlaybackRequiresUserGesture(false);
             ws.setCacheMode(WebSettings.LOAD_DEFAULT);
             ws.setRenderPriority(WebSettings.RenderPriority.HIGH);
@@ -160,10 +245,7 @@ public class CEFBrowser {
             ws.setSupportZoom(false);
             ws.setBuiltInZoomControls(false);
             ws.setDisplayZoomControls(false);
-
-                        webView.setBackgroundColor(Color.TRANSPARENT);
-
-                        webView.addJavascriptInterface(new SampCEFInterface(), "SampCEF");
+            configureSecurity(webView, remote);
 
             webView.setWebViewClient(new WebViewClient() {
                 @Override
@@ -175,266 +257,365 @@ public class CEFBrowser {
                 @Override
                 public void onPageFinished(WebView view, String url) {
                     super.onPageFinished(view, url);
-                    Log.d(TAG, "CEF page loaded: " + url);
+                    Log.d(TAG, "CEF page loaded: " + CefUrlPolicy.safeUrlForLog(url));
                 }
 
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                    // Paksa semua navigasi http(s) tetap di dalam WebView ini
-                    // (mode web-to-apk). Tanpa ini, tautan bisa mencoba membuka
-                    // aplikasi eksternal / browser.
-                    if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
+                    if (url == null) return true;
+                    if (url.startsWith("http://") || url.startsWith("https://")) {
                         view.loadUrl(url);
                         return true;
                     }
-                    return false;
+                    if (url.equals("about:blank")) {
+                        return false;
+                    }
+                    return true;
                 }
             });
 
-                        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
             );
-
             ViewGroup rootView = (ViewGroup) samp.findViewById(android.R.id.content);
-            if (rootView != null) {
-                webView.setLayoutParams(lp);
-                webView.setVisibility(View.GONE);
-                rootView.addView(webView);
-                Log.i(TAG, "CEFBrowser CEFWebView attached (interactive=" + isInteractive + ")");
-            } else {
+            if (rootView == null) {
                 Log.e(TAG, "Root view not found, CEFBrowser not attached.");
+                webView.destroy();
+                return null;
             }
+            webView.setLayoutParams(lp);
+            webView.setVisibility(View.GONE);
+            rootView.addView(webView);
+
+            BrowserInstance created = new BrowserInstance(id, webView);
+            browsers.put(id, created);
+            Log.i(TAG, "CEF browser created id=" + id + " remote=" + remote);
+            return created;
         } catch (Throwable e) {
-            Log.e(TAG, "Error in ensureWebView: " + e.getMessage());
-            webView = null;
+            Log.e(TAG, "Error in ensureBrowser: " + e.getMessage());
+            return null;
         }
     }
 
-    /**
-     * Pre-warm WebView saat UI dibuat (selama loading screen),
-     * agar saat CEF HUD muncul pertama kali tidak ada frame hitch / lag drop sama sekali.
-     */
-    public void prewarm() {
-        samp.runOnUiThread(() -> {
-            try {
-                ensureWebView();
-                if (webView != null) {
-                    webView.loadUrl("file:///android_asset/cef/hud.html");
-                }
-            } catch (Throwable e) {
-                Log.w(TAG, "CEF prewarm error: " + e.getMessage());
-            }
-        });
+    private void applyRect(BrowserInstance instance, BrowserOptions options) {
+        float density = samp.getResources().getDisplayMetrics().density;
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                options.w > 0 ? Math.round(options.w * density) : ViewGroup.LayoutParams.MATCH_PARENT,
+                options.h > 0 ? Math.round(options.h * density) : ViewGroup.LayoutParams.MATCH_PARENT
+        );
+        lp.gravity = Gravity.TOP | Gravity.START;
+        lp.leftMargin = options.x >= 0 ? Math.round(options.x * density) : 0;
+        lp.topMargin = options.y >= 0 ? Math.round(options.y * density) : 0;
+        instance.webView.setLayoutParams(lp);
     }
 
-    /**
-     * Set mode interaktif (true = bisa diklik, false = tembus sentuhan / HUD mode)
-     */
+    private void applyOptions(BrowserInstance instance, BrowserOptions options) {
+        instance.interactive = options.interactive;
+        instance.webView.setBadgeTouch(options.badgeTouch);
+        instance.webView.setInteractive(options.interactive);
+        applyRect(instance, options);
+    }
+
+    public void prewarm() {
+        Log.d(TAG, "CEF prewarm: browser dibuat lazily saat showBrowser");
+    }
+
+    private BrowserInstance activeBrowser() {
+        String id = activeId;
+        if (id != null) {
+            BrowserInstance active = browsers.get(id);
+            if (active != null) return active;
+        }
+        if (browsers.size() == 1) {
+            return browsers.values().iterator().next();
+        }
+        return null;
+    }
+
     public void setInteractive(final boolean interactive) {
-        this.isInteractive = interactive;
+        setInteractive(null, interactive);
+    }
+
+    public void setInteractive(final String browserId, final boolean interactive) {
         samp.runOnUiThread(() -> {
-            if (webView != null) {
-                webView.setInteractive(interactive);
-                Log.i(TAG, "CEF setInteractive: " + interactive);
+            BrowserInstance target = browserId == null ? activeBrowser() : browsers.get(browserId);
+            if (target == null) {
+                for (BrowserInstance instance : browsers.values()) {
+                    instance.interactive = interactive;
+                    instance.webView.setInteractive(interactive);
+                }
+                return;
             }
+            target.interactive = interactive;
+            target.webView.setBadgeTouch(false);
+            target.webView.setInteractive(interactive);
+            Log.i(TAG, "CEF setInteractive id=" + target.id + " interactive=" + interactive);
         });
     }
 
     public boolean isInteractive() {
-        return isInteractive;
+        BrowserInstance active = activeBrowser();
+        return active != null && active.interactive;
     }
 
-    /**
-     * Tampilkan browser dengan HTML dari file assets (misal: "cef/hud.html")
-     */
     public void showBrowser(final String assetPath, final String jsonData) {
         samp.runOnUiThread(() -> {
             try {
-                // Cek apakah data meminta mode interaktif (default: false untuk HUD)
-                boolean interactive = jsonData != null && (
-                        jsonData.contains("\"interactive\":true") ||
-                        jsonData.contains("\"interactive\": true") ||
-                        jsonData.contains("\"interactive\":1")
-                );
-                this.isInteractive = interactive;
+                if (assetPath == null || assetPath.isEmpty()) return;
+                boolean remote = CefUrlPolicy.isRemoteUrl(assetPath);
+                BrowserOptions options = parseOptions(jsonData, assetPath);
+                BrowserInstance instance = ensureBrowser(options.id, remote);
+                if (instance == null) return;
 
-                ensureWebView();
-                if (webView == null) return;
-
-                webView.setInteractive(interactive);
-
-                String resolvedPath = assetPath;
-                if (resolvedPath != null && resolvedPath.startsWith("http://cef/")) {
-                    String rest = resolvedPath.substring("http://cef/".length());
-                    if (!isSafeCefPath(rest)) {
+                String resolvedUrl;
+                if (remote) {
+                    if (assetPath.length() > CefUrlPolicy.MAX_URL_LENGTH) {
+                        Log.e(TAG, "showBrowser: URL terlalu panjang");
+                        return;
+                    }
+                    resolvedUrl = assetPath;
+                } else {
+                    resolvedUrl = resolveAssetPath(assetPath);
+                    if (resolvedUrl == null) {
                         Log.e(TAG, "showBrowser: path resource ditolak");
                         return;
                     }
-                    resolvedPath = "cef/" + rest;
-                }
-                if (!resolvedPath.startsWith("cef/") && !resolvedPath.contains("/")) {
-                    try {
-                        String[] cefList = samp.getAssets().list("cef");
-                        if (cefList != null) {
-                            for (String item : cefList) {
-                                if (item.equalsIgnoreCase(resolvedPath)) {
-                                    resolvedPath = "cef/" + item;
-                                    break;
-                                }
-                            }
-                        }
-                    } catch (Exception ignored) {}
                 }
 
-                String url = "file:///android_asset/" + resolvedPath;
-                webView.setTag(jsonData);
-                webView.loadUrl(url);
-                webView.setVisibility(View.VISIBLE);
-                isVisible = true;
-                Log.i(TAG, "CEF showBrowser: " + assetPath + " (interactive=" + interactive + ")");
+                instance.lastData = (jsonData == null || jsonData.isEmpty()) ? "{}" : jsonData;
+                applyOptions(instance, options);
+                instance.webView.loadUrl(resolvedUrl);
+                instance.webView.setVisibility(options.hidden ? View.GONE : View.VISIBLE);
+                instance.visible = !options.hidden;
+                if (!options.hidden) {
+                    instance.webView.bringToFront();
+                }
+                activeId = options.id;
+                Log.i(TAG, "CEF showBrowser id=" + options.id
+                        + " remote=" + remote
+                        + " interactive=" + options.interactive
+                        + " hidden=" + options.hidden
+                        + " url=" + CefUrlPolicy.safeUrlForLog(resolvedUrl));
             } catch (Throwable e) {
                 Log.e(TAG, "showBrowser error: " + e.getMessage());
             }
         });
     }
 
-    /**
-     * Tampilkan browser dari HTML string langsung (inline)
-     */
     public void showBrowserHTML(final String html, final String jsonData) {
         samp.runOnUiThread(() -> {
             try {
-                boolean interactive = jsonData != null && (
-                        jsonData.contains("\"interactive\":true") ||
-                        jsonData.contains("\"interactive\": true") ||
-                        jsonData.contains("\"interactive\":1")
-                );
-                this.isInteractive = interactive;
+                BrowserOptions options = parseOptions(jsonData, null);
+                BrowserInstance instance = ensureBrowser(options.id, true);
+                if (instance == null) return;
 
-                ensureWebView();
-                if (webView == null) return;
-
-                webView.setInteractive(interactive);
-
-                String injected = "<script>" + CEF_SHIM_JS + "</script><script>window.sampData=" + jsonData + ";</script>" + html;
-                webView.loadDataWithBaseURL(
-                        "file:///android_asset/cef/",
+                String safeData = (jsonData == null || jsonData.isEmpty()) ? "{}" : jsonData;
+                instance.lastData = safeData;
+                applyOptions(instance, options);
+                String injected = "<script>" + CEF_SHIM_JS + "</script><script>window.sampData=" + safeData + ";</script>" + html;
+                instance.webView.loadDataWithBaseURL(
+                        "https://cef.local/",
                         injected,
                         "text/html",
                         "UTF-8",
                         null
                 );
-                webView.setVisibility(View.VISIBLE);
-                isVisible = true;
-                Log.i(TAG, "CEF showBrowserHTML (inline, interactive=" + interactive + ")");
+                instance.webView.setVisibility(options.hidden ? View.GONE : View.VISIBLE);
+                instance.visible = !options.hidden;
+                if (!options.hidden) {
+                    instance.webView.bringToFront();
+                }
+                activeId = options.id;
+                Log.i(TAG, "CEF showBrowserHTML id=" + options.id
+                        + " interactive=" + options.interactive
+                        + " hidden=" + options.hidden);
             } catch (Throwable e) {
                 Log.e(TAG, "showBrowserHTML error: " + e.getMessage());
             }
         });
     }
 
-    /**
-     * Eksekusi JavaScript di halaman yang sedang tampil
-     */
     public void executeJS(final String jsCode) {
         samp.runOnUiThread(() -> {
-            if (webView == null || !isVisible) return;
+            BrowserInstance target = activeBrowser();
+            if (target == null || target.webView == null) return;
             try {
-                webView.evaluateJavascript(jsCode, null);
+                target.webView.evaluateJavascript(jsCode, null);
             } catch (Throwable e) {
                 Log.e(TAG, "executeJS error: " + e.getMessage());
             }
         });
     }
 
-    /**
-     * Update data HUD tanpa reload halaman
-     */
     public void updateData(final String jsonData) {
-        if (!isVisible || webView == null) return;
+        if (jsonData == null) return;
         String escaped = jsonData.replace("\\", "\\\\").replace("'", "\\'");
         executeJS("if(typeof window.onSampData==='function'){window.onSampData('" + escaped + "');}");
     }
 
-    /**
-     * Sembunyikan browser
-     */
     public void hideBrowser() {
+        hideBrowser(null);
+    }
+
+    public void hideBrowser(final String browserId) {
         samp.runOnUiThread(() -> {
-            if (webView == null) return;
-            webView.setVisibility(View.GONE);
-            isVisible = false;
-            setInteractive(false);
-            Log.i(TAG, "CEF hideBrowser");
+            if (browserId == null) {
+                for (BrowserInstance instance : browsers.values()) {
+                    hideInstance(instance);
+                }
+                activeId = null;
+                Log.i(TAG, "CEF hideBrowser all");
+                return;
+            }
+            BrowserInstance target = browsers.get(browserId);
+            if (target == null) return;
+            hideInstance(target);
+            if (browserId.equals(activeId)) activeId = null;
+            Log.i(TAG, "CEF hideBrowser id=" + browserId);
         });
     }
 
-    /**
-     * Destroy WebView sepenuhnya saat game ditutup
-     */
+    private void hideInstance(BrowserInstance instance) {
+        instance.webView.setVisibility(View.GONE);
+        instance.webView.setInteractive(false);
+        instance.webView.setBadgeTouch(false);
+        instance.visible = false;
+        instance.interactive = false;
+    }
+
+    private void destroyBrowserNow(String browserId) {
+        BrowserInstance instance = browsers.remove(browserId);
+        if (browserId.equals(activeId)) activeId = null;
+        if (instance == null) return;
+        try {
+            ViewGroup parent = (ViewGroup) instance.webView.getParent();
+            if (parent != null) parent.removeView(instance.webView);
+            instance.webView.stopLoading();
+            instance.webView.destroy();
+            Log.i(TAG, "CEF destroyed id=" + browserId);
+        } catch (Throwable e) {
+            Log.e(TAG, "destroy error: " + e.getMessage());
+        }
+    }
+
+    public void destroyBrowser(final String browserId) {
+        if (!CefUrlPolicy.isSafeBrowserId(browserId)) return;
+        samp.runOnUiThread(() -> destroyBrowserNow(browserId));
+    }
+
     public void destroy() {
         samp.runOnUiThread(() -> {
-            if (webView != null) {
+            List<String> ids = new ArrayList<>(browsers.keySet());
+            for (String id : ids) {
+                destroyBrowserNow(id);
+            }
+            activeId = null;
+            Log.i(TAG, "CEF destroyed all");
+        });
+    }
+
+    public void onPause() {
+        samp.runOnUiThread(() -> {
+            for (BrowserInstance instance : browsers.values()) {
                 try {
-                    ViewGroup parent = (ViewGroup) webView.getParent();
-                    if (parent != null) {
-                        parent.removeView(webView);
-                    }
-                    webView.stopLoading();
-                    webView.destroy();
-                } catch (Throwable e) {
-                    Log.e(TAG, "destroy error: " + e.getMessage());
+                    instance.webView.onPause();
+                } catch (Throwable ignored) {
                 }
-                webView = null;
-                isVisible = false;
-                Log.i(TAG, "CEF destroyed");
             }
         });
     }
 
-    /** Kirim event ke window.cef.on(nama, ...) pada halaman yang sedang tampil. */
+    public void onResume() {
+        samp.runOnUiThread(() -> {
+            for (BrowserInstance instance : browsers.values()) {
+                try {
+                    instance.webView.onResume();
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+    }
+
+    public boolean handleBack() {
+        BrowserInstance active = activeBrowser();
+        if (active == null || !active.visible || !active.interactive) {
+            for (BrowserInstance instance : browsers.values()) {
+                if (instance.visible && instance.interactive) {
+                    active = instance;
+                    break;
+                }
+            }
+        }
+        if (active == null || !active.visible || !active.interactive) {
+            return false;
+        }
+        if (active.webView.canGoBack()) {
+            active.webView.goBack();
+        } else {
+            hideInstance(active);
+            if (active.id.equals(activeId)) activeId = null;
+        }
+        return true;
+    }
+
     public void dispatchEvent(final String name, final String argsJson) {
         if (name == null || !name.matches("[A-Za-z0-9_:.\\-]{1,64}")) return;
         String json = (argsJson == null || argsJson.isEmpty()) ? "[]" : argsJson;
-        executeJS("if(window.__cefDispatch)window.__cefDispatch(" + JSONObject.quote(name) + "," + JSONObject.quote(json) + ");");
-    }
-
-    /** Path resource hanya boleh huruf, angka, '_', '-', '.', '/' dan tanpa '..'. */
-    private static boolean isSafeCefPath(String p) {
-        return p != null && p.matches("[A-Za-z0-9_\\-./]{1,256}") && !p.contains("..") && !p.startsWith("/");
+        String code = "if(window.__cefDispatch)window.__cefDispatch("
+                + JSONObject.quote(name) + "," + JSONObject.quote(json) + ");";
+        samp.runOnUiThread(() -> {
+            BrowserInstance target = activeBrowser();
+            if (target != null) {
+                try {
+                    target.webView.evaluateJavascript(code, null);
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
+            for (BrowserInstance instance : browsers.values()) {
+                if (!instance.visible) continue;
+                try {
+                    instance.webView.evaluateJavascript(code, null);
+                } catch (Throwable ignored) {
+                }
+            }
+        });
     }
 
     public boolean isVisible() {
-        return isVisible;
+        BrowserInstance active = activeBrowser();
+        if (active != null && active.visible) return true;
+        for (BrowserInstance instance : browsers.values()) {
+            if (instance.visible) return true;
+        }
+        return false;
     }
 
-    
-
     private class SampCEFInterface {
+        private final String browserId;
+
+        SampCEFInterface(String browserId) {
+            this.browserId = browserId;
+        }
 
         @JavascriptInterface
         public void triggerEvent(String eventName, String eventData) {
-            Log.i(TAG, "CEF triggerEvent: " + eventName + " -> " + eventData);
+            Log.i(TAG, "CEF triggerEvent: " + eventName
+                    + " (" + (eventData == null ? 0 : eventData.length()) + " bytes)");
             if (listener != null) {
                 samp.runOnUiThread(() -> listener.onCEFEvent(eventName, eventData));
             }
         }
 
-        /**
-         * Mengatur mode interaktif dari JavaScript
-         * Contoh di HTML: window.SampCEF.setInteractive(true);
-         */
         @JavascriptInterface
         public void setInteractive(boolean interactive) {
-            Log.i(TAG, "CEF setInteractive from JS: " + interactive);
-            CEFBrowser.this.setInteractive(interactive);
+            CEFBrowser.this.setInteractive(browserId, interactive);
         }
 
         @JavascriptInterface
         public void close() {
-            Log.i(TAG, "CEF close() called from JS");
-            hideBrowser();
+            CEFBrowser.this.hideBrowser(browserId);
         }
 
         @JavascriptInterface
@@ -443,11 +624,16 @@ public class CEFBrowser {
         }
 
         @JavascriptInterface
+        public String getBrowserId() {
+            return browserId;
+        }
+
+        @JavascriptInterface
         public String getInitialData() {
-            if (webView != null && webView.getTag() instanceof String) {
-                return (String) webView.getTag();
-            }
-            return "{}";
+            BrowserInstance instance = browsers.get(browserId);
+            if (instance == null) return "{}";
+            String data = instance.lastData;
+            return data == null ? "{}" : data;
         }
     }
 }

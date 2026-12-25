@@ -22,7 +22,7 @@ import ro.exerenrzsampmobile.game.SAMP;
 import ro.exerenrzsampmobile.game.ui.widgets.ButtonPanel;
 import ro.exerenrzsampmobile.game.ui.widgets.Chat;
 import ro.exerenrzsampmobile.game.ui.widgets.Copyright;
-    import ro.exerenrzsampmobile.game.ui.widgets.CEFBrowser;
+import ro.exerenrzsampmobile.game.ui.widgets.CEFBrowser;
 import ro.exerenrzsampmobile.game.ui.widgets.Dialog;
 import ro.exerenrzsampmobile.game.ui.widgets.EditObject;
 import ro.exerenrzsampmobile.game.ui.widgets.HeightProvider;
@@ -84,10 +84,15 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
         }
     }
 
-    public void onBackPressed() {
+    public boolean onBackPressed() {
         if (keyboard != null && keyboard.isVisible()) {
             showKeyboard(false);
+            return true;
         }
+        if (cefBrowser != null && cefBrowser.handleBack()) {
+            return true;
+        }
+        return false;
     }
 
     public void onTouchEvent(MotionEvent event) {
@@ -142,6 +147,15 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     public void onResumeEvent() {
         if (heightProvider != null) {
             heightProvider.init(samp.GetMainView());
+        }
+        if (cefBrowser != null) {
+            cefBrowser.onResume();
+        }
+    }
+
+    public void onPauseEvent() {
+        if (cefBrowser != null) {
+            cefBrowser.onPause();
         }
     }
 
@@ -352,10 +366,16 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     }
 
     public void destroyCEF() {
-        // Clean CEF overlay
+        if (cefBrowser != null) {
+            try {
+                cefBrowser.destroy();
+            } catch (Exception e) {
+                Log.e(TAG, "destroyCEF: " + e.getMessage());
+            }
+            cefBrowser = null;
+        }
     }
-    /* ===== CEF: dipanggil dari native (CEF/cef.cpp). Belum ada implementasi
-     * browser di kelas ini; dicatat agar simbol JNI cocok dan tidak crash. ===== */
+
     private native void cefSendEvent(String eventName, String eventData);
 
     private CEFBrowser cef() {
@@ -381,6 +401,30 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
         if (!isOnUiThread()) { samp.runOnUiThread(this::cefHideBrowser); return; }
         try { if (cefBrowser != null) cefBrowser.hideBrowser(); }
         catch (Exception e) { Log.e(TAG, "cefHideBrowser: " + e.getMessage()); }
+    }
+
+    public void cefHideBrowserId(final String browserId) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefHideBrowserId(browserId)); return; }
+        try { if (cefBrowser != null) cefBrowser.hideBrowser(browserId); }
+        catch (Exception e) { Log.e(TAG, "cefHideBrowserId: " + e.getMessage()); }
+    }
+
+    public void cefDestroyBrowser(final String browserId) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefDestroyBrowser(browserId)); return; }
+        try { if (cefBrowser != null) cefBrowser.destroyBrowser(browserId); }
+        catch (Exception e) { Log.e(TAG, "cefDestroyBrowser: " + e.getMessage()); }
+    }
+
+    public void cefSetInteractive(final boolean interactive) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefSetInteractive(interactive)); return; }
+        try { if (cefBrowser != null) cefBrowser.setInteractive(interactive); }
+        catch (Exception e) { Log.e(TAG, "cefSetInteractive: " + e.getMessage()); }
+    }
+
+    public void cefSetInteractiveId(final boolean interactive, final String browserId) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefSetInteractiveId(interactive, browserId)); return; }
+        try { if (cefBrowser != null) cefBrowser.setInteractive(browserId, interactive); }
+        catch (Exception e) { Log.e(TAG, "cefSetInteractiveId: " + e.getMessage()); }
     }
 
     public void cefExecuteJS(final String code) {

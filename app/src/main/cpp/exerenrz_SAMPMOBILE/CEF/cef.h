@@ -16,12 +16,14 @@ namespace SAMPCEF {
 
     // Sub-command di dalam packet CEF
     enum class CEFCommand : uint8_t {
-        SHOW_BROWSER    = 0x01, // Tampilkan browser dari file assets
+        SHOW_BROWSER    = 0x01, // Tampilkan browser dari URL http(s) atau asset lama
         SHOW_HTML       = 0x02, // Tampilkan browser dari HTML string langsung
-        HIDE_BROWSER    = 0x03, // Sembunyikan browser
+        HIDE_BROWSER    = 0x03, // Sembunyikan browser (opsional diikuti browser_id)
         EXECUTE_JS      = 0x04, // Eksekusi JS di browser aktif
         UPDATE_DATA     = 0x05, // Update window.sampData tanpa reload
         TRIGGER_EVENT   = 0x06, // Event dari klien ke server (response)
+        SET_INTERACTIVE = 0x07, // Atur fokus/input (opsional diikuti browser_id)
+        DESTROY_BROWSER = 0x08, // Hancurkan browser berdasarkan browser_id
     };
 
     /**
@@ -53,6 +55,10 @@ namespace SAMPCEF {
     void CallJavaShowBrowser(const std::string& assetPath, const std::string& jsonData);
     void CallJavaShowHTML(const std::string& html, const std::string& jsonData);
     void CallJavaHideBrowser();
+    void CallJavaHideBrowserId(const std::string& browserId);
+    void CallJavaDestroyBrowser(const std::string& browserId);
+    void CallJavaSetInteractive(bool interactive);
+    void CallJavaSetInteractiveId(bool interactive, const std::string& browserId);
     void CallJavaExecuteJS(const std::string& jsCode);
     void CallJavaUpdateData(const std::string& jsonData);
 

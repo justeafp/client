@@ -37,6 +37,10 @@
     void cefShowBrowser(java.lang.String, java.lang.String);
     void cefShowBrowserHTML(java.lang.String, java.lang.String);
     void cefHideBrowser();
+    void cefHideBrowserId(java.lang.String);
+    void cefDestroyBrowser(java.lang.String);
+    void cefSetInteractive(boolean);
+    void cefSetInteractiveId(boolean, java.lang.String);
     void cefExecuteJS(java.lang.String);
     void cefUpdateData(java.lang.String);
 }
