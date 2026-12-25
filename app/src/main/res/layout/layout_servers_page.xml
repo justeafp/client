@@ -63,7 +63,48 @@
         android:layout_height="1dp"
         android:background="@color/srv_outline" />
 
-    <!-- Dua panel -->
+    <!-- Tab filter: Semua / Indonesia -->
+    <LinearLayout
+        android:id="@+id/server_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:background="@color/srv_surface">
+
+        <TextView
+            android:id="@+id/tab_all"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:fontFamily="@font/gotham"
+            android:text="Semua"
+            android:textColor="@color/srv_text_primary"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tab_indonesia"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:fontFamily="@font/gotham"
+            android:text="Indonesia"
+            android:textColor="@color/srv_text_tertiary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/srv_outline" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
