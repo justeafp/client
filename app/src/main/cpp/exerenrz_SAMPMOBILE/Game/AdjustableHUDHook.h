@@ -19,6 +19,11 @@ public:
 	static bool getBlockPunchEnabled();
 	static void setBlockPunchEnabled(bool enabled);
 
+	static ImVec2 getVoicePos();
+	static ImVec2 getVoiceSize();
+	static ImVec2 getPassengerPos();
+	static ImVec2 getPassengerSize();
+
 	static void loadSettings();
 	static void saveSettings();
 	static void restoreDefaults();

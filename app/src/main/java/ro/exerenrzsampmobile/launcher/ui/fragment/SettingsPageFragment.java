@@ -39,10 +39,11 @@ import ro.exerenrzsampmobile.launcher.utils.Utils;
 public class SettingsPageFragment extends Fragment {
     private MaterialAutoCompleteTextView samp_version, game_version, language_select;
     private Switch voice, timestamp, fullscreen, displayfps, systemkeyboard, cleo, aml, monet, modloader, modify_files;
-    private Switch reduce_motion, crash_report;
+    private Switch reduce_motion, crash_report, gyro_aim;
     private MaterialButton data_full, data_lite, restore_button;
     private MaterialButton chat_minus, chat_strings, chat_plus;
     private TextInputEditText chatposx, chatposy, chatsizex, chatsizey, fontsize;
+    private TextInputEditText sens_hip, sens_scope;
     private SharedPreferences settings_prefs;
 
     private LinearLayout mods_layout;
@@ -137,6 +138,7 @@ public class SettingsPageFragment extends Fragment {
         systemkeyboard = view.findViewById(R.id.systemkeyboard_switch);
         reduce_motion = view.findViewById(R.id.reduce_motion_switch);
         crash_report = view.findViewById(R.id.crash_report_switch);
+        gyro_aim = view.findViewById(R.id.gyro_aim_switch);
         mods_layout = view.findViewById(R.id.mods_layout);
         cleo = view.findViewById(R.id.cleo_switch);
         aml = view.findViewById(R.id.aml_switch);
@@ -163,6 +165,8 @@ public class SettingsPageFragment extends Fragment {
         chatsizey = view.findViewById(R.id.chatsizey);
 
         fontsize = view.findViewById(R.id.fontsize);
+        sens_hip = view.findViewById(R.id.sens_hip);
+        sens_scope = view.findViewById(R.id.sens_scope);
     }
 
     private void setupListeners() {
@@ -209,6 +213,7 @@ public class SettingsPageFragment extends Fragment {
         switchMap.put(systemkeyboard, "system_keyboard");
         switchMap.put(reduce_motion, "reduce_motion");
         switchMap.put(crash_report, "crash_report");
+        switchMap.put(gyro_aim, "gyro_aim");
         switchMap.put(timestamp, "timestamp");
         switchMap.put(fullscreen, "fullscreen");
         switchMap.put(displayfps, "display_fps");
@@ -307,6 +312,22 @@ public class SettingsPageFragment extends Fragment {
         setupTextWatcher(chatsizex, "chat_sizex", text -> text.isEmpty() ? 400 : Integer.parseInt(text));
         setupTextWatcher(chatsizey, "chat_sizey", text -> text.isEmpty() ? 150 : Integer.parseInt(text));
         setupTextWatcher(fontsize, "font_size", text -> text.isEmpty() ? 0.0f : Float.parseFloat(text));
+        setupTextWatcher(sens_hip, "camera_sens_hip", text -> {
+            try {
+                float value = text.isEmpty() ? 1.0f : Float.parseFloat(text);
+                return Math.max(0.1f, Math.min(3.0f, value));
+            } catch (NumberFormatException e) {
+                return 1.0f;
+            }
+        });
+        setupTextWatcher(sens_scope, "camera_sens_scope", text -> {
+            try {
+                float value = text.isEmpty() ? 1.0f : Float.parseFloat(text);
+                return Math.max(0.1f, Math.min(3.0f, value));
+            } catch (NumberFormatException e) {
+                return 1.0f;
+            }
+        });
     }
 
     private <T> void setupTextWatcher(TextInputEditText editText, String key, Function<String, T> parser) {
@@ -333,6 +354,7 @@ public class SettingsPageFragment extends Fragment {
         Map<CompoundButton, String> switchMap = new HashMap<>();
         switchMap.put(systemkeyboard, "system_keyboard");
         switchMap.put(timestamp, "timestamp");
+        switchMap.put(gyro_aim, "gyro_aim");
         switchMap.put(fullscreen, "fullscreen");
         switchMap.put(displayfps, "display_fps");
         switchMap.put(voice, "voice_chat");
@@ -368,6 +390,10 @@ public class SettingsPageFragment extends Fragment {
         chatsizey.setText(String.valueOf(settings_prefs.getInt("chat_sizey", 150)));
 
         fontsize.setText(String.valueOf(settings_prefs.getFloat("font_size", 26.0f)));
+        float hipSens = settings_prefs.getFloat("camera_sens_hip", 1.0f);
+        float scopeSens = settings_prefs.getFloat("camera_sens_scope", 1.0f);
+        sens_hip.setText(String.valueOf(hipSens));
+        sens_scope.setText(String.valueOf(scopeSens));
     }
 
     private void savePreference(String key, Object value) {

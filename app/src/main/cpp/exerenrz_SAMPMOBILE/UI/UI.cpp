@@ -63,9 +63,6 @@ bool UI::initialize()
 
 	m_blockPunchButton = new ButtonPanel::BlockPunchButton();
 	this->addChild(m_blockPunchButton);
-	AdjustableHUDHook::loadSettings();
-	m_blockPunchButton->setFixedSize(AdjustableHUDHook::getBlockPunchSize());
-	m_blockPunchButton->setPosition(AdjustableHUDHook::getBlockPunchPos());
 	m_blockPunchButton->setVisible(true);
 
 	m_voiceButton = new VoiceButton();
@@ -73,6 +70,14 @@ bool UI::initialize()
 	m_voiceButton->setFixedSize(UISettings::buttonVoiceSize());
 	m_voiceButton->setPosition(UISettings::buttonVoicePos());
 	m_voiceButton->setVisible(false);
+
+	AdjustableHUDHook::loadSettings();
+	m_blockPunchButton->setFixedSize(AdjustableHUDHook::getBlockPunchSize());
+	m_blockPunchButton->setPosition(AdjustableHUDHook::getBlockPunchPos());
+	m_voiceButton->setFixedSize(AdjustableHUDHook::getVoiceSize());
+	m_voiceButton->setPosition(AdjustableHUDHook::getVoicePos());
+	m_passengerButton->setFixedSize(AdjustableHUDHook::getPassengerSize());
+	m_passengerButton->setPosition(AdjustableHUDHook::getPassengerPos());
 
 	m_spawn = new Spawn();
 	this->addChild(m_spawn);

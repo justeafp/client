@@ -986,6 +986,194 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="@dimen/_6sdp"
+                    android:background="#1E2230" />
+
+                <!-- Camera Hip Sensitivity -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_4sdp">
+
+                    <ImageView
+                        android:id="@+id/cameraSensHipIcon"
+                        android:layout_width="@dimen/_24sdp"
+                        android:layout_height="@dimen/_24sdp"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/bg_settings_btn_action"
+                        android:padding="@dimen/_5sdp"
+                        android:src="@drawable/settings_icon" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layout_toEndOf="@id/cameraSensHipIcon"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Sensitivitas Kamera Hip"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_9ssp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat"
+                            android:text="Default: 1.0 (0.1 - 3.0)"
+                            android:textColor="#7A8196"
+                            android:textSize="@dimen/_7ssp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="@dimen/_80sdp"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        app:boxBackgroundColor="#191C26"
+                        app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
+                        app:boxCornerRadiusBottomStart="@dimen/_6sdp"
+                        app:boxCornerRadiusTopEnd="@dimen/_6sdp"
+                        app:boxCornerRadiusTopStart="@dimen/_6sdp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/sens_hip"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat"
+                            android:gravity="center"
+                            android:inputType="numberDecimal"
+                            android:singleLine="true"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_8ssp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="@dimen/_6sdp"
+                    android:background="#1E2230" />
+
+                <!-- Camera Scope Sensitivity -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_4sdp">
+
+                    <ImageView
+                        android:id="@+id/cameraSensScopeIcon"
+                        android:layout_width="@dimen/_24sdp"
+                        android:layout_height="@dimen/_24sdp"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/bg_settings_btn_action"
+                        android:padding="@dimen/_5sdp"
+                        android:src="@drawable/settings_icon" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layout_toEndOf="@id/cameraSensScopeIcon"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Sensitivitas Kamera Scope"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_9ssp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat"
+                            android:text="Sniper scope, default: 1.0"
+                            android:textColor="#7A8196"
+                            android:textSize="@dimen/_7ssp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="@dimen/_80sdp"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        app:boxBackgroundColor="#191C26"
+                        app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
+                        app:boxCornerRadiusBottomStart="@dimen/_6sdp"
+                        app:boxCornerRadiusTopEnd="@dimen/_6sdp"
+                        app:boxCornerRadiusTopStart="@dimen/_6sdp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/sens_scope"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat"
+                            android:gravity="center"
+                            android:inputType="numberDecimal"
+                            android:singleLine="true"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_8ssp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="@dimen/_6sdp"
+                    android:background="#1E2230" />
+
+                <!-- Gyro Aim (optional) -->
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_4sdp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Gyro Aim"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_9ssp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/montserrat"
+                            android:text="Miringkan perangkat saat membidik (opsional)"
+                            android:textColor="#7A8196"
+                            android:textSize="@dimen/_7ssp" />
+                    </LinearLayout>
+
+                    <Switch
+                        android:id="@+id/gyro_aim_switch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
+                </RelativeLayout>
+
                 <!-- Tip In-Game Edit Notice -->
                 <TextView
                     android:layout_width="match_parent"

@@ -620,6 +620,9 @@ public class Utils {
             jSONObject.getJSONObject("client").getJSONObject("settings").put("chat_sizex", settings_prefs.getInt("chat_sizex", 400));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("chat_sizey", settings_prefs.getInt("chat_sizey", 150));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("font_size", settings_prefs.getFloat("font_size", 26.0f));
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("camera_sens_hip", settings_prefs.getFloat("camera_sens_hip", 1.0f));
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("camera_sens_scope", settings_prefs.getFloat("camera_sens_scope", 1.0f));
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("gyro_aim", settings_prefs.getBoolean("gyro_aim", false));
 
             /* Bahasa UI: "auto" di-resolve dari locale device (JVM), "id"/"en" dipakai langsung.
              * Default bila pref belum ada: "auto". Native hanya membaca hasil akhir "id"/"en". */
@@ -645,6 +648,7 @@ public class Utils {
         edit.putBoolean("new_interface", false);
         edit.putBoolean("system_keyboard", false);
         edit.putBoolean("timestamp", false);
+        edit.putBoolean("gyro_aim", false);
         edit.putBoolean("fullscreen", false);
         edit.putBoolean("fast_connect", false);
         edit.putBoolean("voice_chat", false);
@@ -662,6 +666,8 @@ public class Utils {
         edit.putInt("chat_sizex", 400);
         edit.putInt("chat_sizey", 150);
         edit.putFloat("font_size", 26.0f);
+        edit.putFloat("camera_sens_hip", 1.0f);
+        edit.putFloat("camera_sens_scope", 1.0f);
         edit.putString("language", "auto");
         edit.apply();
 

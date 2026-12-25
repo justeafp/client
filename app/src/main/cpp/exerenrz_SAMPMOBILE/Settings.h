@@ -54,6 +54,9 @@ public:
 
 	static bool fastjiggle() { return m_fastjiggle; }
 	static void setFastJiggle(bool enable) { m_fastjiggle = enable; }
+	static float cameraSensHip() { return m_cameraSensHip; }
+	static float cameraSensScope() { return m_cameraSensScope; }
+	static bool gyroAim() { return m_gyroAim; }
 
 	static void setChatPos(const ImVec2& pos) { m_chatpos = pos; }
 	static void setChatSize(const ImVec2& size) { m_chatsize = size; }
@@ -88,4 +91,7 @@ private:
 	static ImVec2 m_chatpos;
 	static ImVec2 m_chatsize;
 	static bool m_fastjiggle;
+	static float m_cameraSensHip;
+	static float m_cameraSensScope;
+	static bool m_gyroAim;
 };

@@ -30,6 +30,8 @@ void* ghook_CWorld_ProcessLineOfSight = nullptr;
 // Mobilador Mouse Support
 static float g_fMouseDeltaX = 0.0f;
 static float g_fMouseDeltaY = 0.0f;
+static float g_fGyroYaw = 0.0f;
+static float g_fGyroPitch = 0.0f;
 static bool g_bMouseLeftDown = false;
 static bool g_bMouseRightDown = false;
 static bool g_bMouseLeftJustDown = false;
@@ -38,6 +40,12 @@ extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnM
 {
 	g_fMouseDeltaX += dx;
 	g_fMouseDeltaY += dy;
+}
+
+extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnGyroMove(JNIEnv* env, jobject obj, jfloat yaw, jfloat pitch)
+{
+	g_fGyroYaw += yaw;
+	g_fGyroPitch += pitch;
 }
 
 extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnMouseButton(JNIEnv* env, jobject obj, jint button, jboolean isDown)
@@ -69,27 +77,82 @@ extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_nativeOnA
 	/* B2: reset penuh state BlockPunch saat aplikasi pause / kehilangan fokus
 	 * agar tidak ada KEY_HANDBRAKE + KEY_JUMP tertinggal saat kembali ke game. */
 	g_blockPunch.OnAppPause();
+	g_fGyroYaw = 0.0f;
+	g_fGyroPitch = 0.0f;
+}
+
+static bool IsScopeCameraMode(uint16_t mode)
+{
+	return mode == sa::MODE_SNIPER || mode == sa::MODE_SNIPER_RUNABOUT;
+}
+
+static bool IsAimCameraMode(uint16_t mode)
+{
+	switch (mode) {
+	case sa::MODE_AIMING:
+	case sa::MODE_SNIPER:
+	case sa::MODE_ROCKETLAUNCHER:
+	case sa::MODE_M16_1STPERSON:
+	case sa::MODE_SNIPER_RUNABOUT:
+	case sa::MODE_ROCKETLAUNCHER_RUNABOUT:
+	case sa::MODE_1STPERSON_RUNABOUT:
+	case sa::MODE_M16_1STPERSON_RUNABOUT:
+	case sa::MODE_HELICANNON_1STPERSON:
+	case sa::MODE_ROCKETLAUNCHER_HS:
+	case sa::MODE_ROCKETLAUNCHER_RUNABOUT_HS:
+	case sa::MODE_AIMWEAPON:
+	case sa::MODE_AIMWEAPON_FROMCAR:
+	case sa::MODE_AIMWEAPON_ATTACHED:
+		return true;
+	default:
+		return false;
+	}
 }
 
 void ApplyMouseCameraRotation(sa::CCam* pCam = nullptr)
 {
 	if (dwCurPlayerActor && byteCurPlayer != 0) return;
 
+	if (!pCam) {
+		sa::CCamera& TheCamera = sa::getTheCamera();
+		uint8_t activeCam = TheCamera.m_nActiveCam;
+		if (activeCam >= 3) activeCam = 0;
+		pCam = &TheCamera.m_aCams[activeCam];
+	}
+
+	const uint16_t camMode = pCam->m_nMode;
+	const bool scope = IsScopeCameraMode(camMode);
+	float sensitivity = scope ? Settings::cameraSensScope() : Settings::cameraSensHip();
+	if (sensitivity < 0.1f) sensitivity = 0.1f;
+	if (sensitivity > 3.0f) sensitivity = 3.0f;
+
+	float dAlpha = 0.0f;
+	float dBeta = 0.0f;
+	bool changed = false;
+
 	if (fabs(g_fMouseDeltaX) > 0.0001f || fabs(g_fMouseDeltaY) > 0.0001f) {
-		if (!pCam) {
-			sa::CCamera& TheCamera = sa::getTheCamera();
-			uint8_t activeCam = TheCamera.m_nActiveCam;
-			if (activeCam >= 3) activeCam = 0;
-			pCam = &TheCamera.m_aCams[activeCam];
-		}
+		const float sens = 0.0028f * sensitivity;
+		dAlpha += g_fMouseDeltaX * sens;
+		dBeta += g_fMouseDeltaY * sens;
+		g_fMouseDeltaX = 0.0f;
+		g_fMouseDeltaY = 0.0f;
+		changed = true;
+	}
 
-		const float sens = 0.0028f;
+	const bool aiming = IsAimCameraMode(camMode) || g_bMouseRightDown;
+	if (Settings::gyroAim() && aiming && (fabs(g_fGyroYaw) > 0.0001f || fabs(g_fGyroPitch) > 0.0001f)) {
+		dAlpha += g_fGyroYaw * sensitivity;
+		dBeta += g_fGyroPitch * sensitivity;
+		changed = true;
+	}
+	g_fGyroYaw = 0.0f;
+	g_fGyroPitch = 0.0f;
 
-		pCam->Alpha -= g_fMouseDeltaX * sens;
+	if (changed) {
+		pCam->Alpha -= dAlpha;
 		while (pCam->Alpha < -3.14159265f) pCam->Alpha += 6.2831853f;
 		while (pCam->Alpha > 3.14159265f) pCam->Alpha -= 6.2831853f;
 
-		float dBeta = g_fMouseDeltaY * sens;
 		pCam->m_fTrueBeta += dBeta;
 		pCam->Beta_Targeting += dBeta;
 
@@ -97,9 +160,6 @@ void ApplyMouseCameraRotation(sa::CCam* pCam = nullptr)
 		if (pCam->m_fTrueBeta > 1.4f) pCam->m_fTrueBeta = 1.4f;
 		if (pCam->Beta_Targeting < -1.4f) pCam->Beta_Targeting = -1.4f;
 		if (pCam->Beta_Targeting > 1.4f) pCam->Beta_Targeting = 1.4f;
-
-		g_fMouseDeltaX = 0.0f;
-		g_fMouseDeltaY = 0.0f;
 	}
 }
 

@@ -123,9 +123,22 @@ Catatan: H2/H3 sudah tersambung lewat jembatan JNI (kompilasi); verifikasi di HP
 5. **Importer data**: marker/validasi, impor ulang.
 6. **Server open.mp mode DL**: log `0.3.DL` handshake, daftar model, status per model.
 7. **`/launcher`**: launcher terbuka, game tertutup.
-8. **Screenshot**: DITUNDA (tidak ada perintah).
-9. **HUD DEFF**: geser, tap dua kali, simpan.
-10. **CEF**: jalur `cefShowBrowser` tidak crash.
+8. **Screenshot (N5)**: `/screenshot` atau `/ss` -> file di `files/SAMP/screens/sa-mp-NNN.png`, pesan chat tampil.
+9. **HUD (N6)**: geser, pinch, tap dua kali untuk BlockPunch/Voice/Passenger; simpan dan muat ulang `custom_buttons.ini`; restore defaults.
+10. **Sensitivitas/gyro (N6)**: ubah sensitivitas hip/scope di Pengaturan, aktifkan gyro, uji aim hip dan scope.
+11. **CEF (J8)**: `/youtube` membuka `cef/youtube.html`; jalur `cefShowBrowser` tidak crash.
+
+## I. N5/N6/J8 (perangkat)
+
+| # | Aksi | Hasil diharapkan | Laporkan |
+|---|---|---|---|
+| I1 | Di game ketik `/ss` | Chat "-> Screenshot disimpan ke SAMP/screens"; file PNG valid di `files/SAMP/screens/` | Screenshot + `adb shell ls files/SAMP/screens` |
+| I2 | Ketik `/screenshot` lagi | Nomor file increment `sa-mp-NNN.png`, tidak menimpa | `adb shell ls` |
+| I3 | HUD: geser Voice/Passenger/BlockPunch, pinch, tap 2x | Posisi/skala berubah dan tersimpan setelah restart game | Video/screenshot + isi `custom_buttons.ini` |
+| I4 | Restore defaults di AdjustableHUD | Semua tombol kembali ke posisi/skala default, INI terhapus | Screenshot |
+| I5 | Pengaturan: sensitivitas hip 0.5 dan scope 2.0, lalu aim | Hip lebih lambat, scope lebih cepat; nilai tersimpan setelah restart app | Video + log |
+| I6 | Aktifkan gyro, gerakkan HP saat aim | Kamera bergerak halus; saat gyro off sensor tidak aktif | Video |
+| I7 | Di game ketik `/youtube` | Browser CEF `cef/youtube.html` terbuka/tidak crash; `/yt` tetap musik | Screenshot/log CEF |
 
 Perintah logcat:
 

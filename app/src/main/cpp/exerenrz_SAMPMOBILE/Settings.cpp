@@ -36,6 +36,9 @@ float Settings::m_fontsize = 26.0f;
 ImVec2 Settings::m_chatpos = ImVec2(100.0f, 10.0f);
 ImVec2 Settings::m_chatsize = ImVec2(400.0f, 150.0f);
 bool Settings::m_fastjiggle = true;
+float Settings::m_cameraSensHip = 1.0f;
+float Settings::m_cameraSensScope = 1.0f;
+bool Settings::m_gyroAim = false;
 
 void Settings::initialize()
 {
@@ -110,6 +113,23 @@ void Settings::initialize()
 	if (settings_json["client"]["settings"].HasMember("fast_jiggle") && settings_json["client"]["settings"]["fast_jiggle"].IsBool()) {
 		m_fastjiggle = settings_json["client"]["settings"]["fast_jiggle"].GetBool();
 	}
+	m_cameraSensHip = 1.0f;
+	if (settings_json["client"]["settings"].HasMember("camera_sens_hip") &&
+		settings_json["client"]["settings"]["camera_sens_hip"].IsNumber()) {
+		m_cameraSensHip = settings_json["client"]["settings"]["camera_sens_hip"].GetFloat();
+	}
+	if (m_cameraSensHip < 0.1f) m_cameraSensHip = 0.1f;
+	if (m_cameraSensHip > 3.0f) m_cameraSensHip = 3.0f;
+	m_cameraSensScope = 1.0f;
+	if (settings_json["client"]["settings"].HasMember("camera_sens_scope") &&
+		settings_json["client"]["settings"]["camera_sens_scope"].IsNumber()) {
+		m_cameraSensScope = settings_json["client"]["settings"]["camera_sens_scope"].GetFloat();
+	}
+	if (m_cameraSensScope < 0.1f) m_cameraSensScope = 0.1f;
+	if (m_cameraSensScope > 3.0f) m_cameraSensScope = 3.0f;
+	m_gyroAim = settings_json["client"]["settings"].HasMember("gyro_aim") &&
+		settings_json["client"]["settings"]["gyro_aim"].IsBool() &&
+		settings_json["client"]["settings"]["gyro_aim"].GetBool();
 
 	spdlog::info("host {}", m_host);
 	spdlog::info("port {}", m_port);
@@ -176,6 +196,12 @@ bool Settings::save()
 			if (s.HasMember("timestamp")) s["timestamp"].SetBool(m_timestamp);
 			if (s.HasMember("fast_jiggle")) s["fast_jiggle"].SetBool(m_fastjiggle);
 			else s.AddMember("fast_jiggle", m_fastjiggle, doc.GetAllocator());
+			if (s.HasMember("camera_sens_hip")) s["camera_sens_hip"].SetFloat(m_cameraSensHip);
+			else s.AddMember("camera_sens_hip", m_cameraSensHip, doc.GetAllocator());
+			if (s.HasMember("camera_sens_scope")) s["camera_sens_scope"].SetFloat(m_cameraSensScope);
+			else s.AddMember("camera_sens_scope", m_cameraSensScope, doc.GetAllocator());
+			if (s.HasMember("gyro_aim")) s["gyro_aim"].SetBool(m_gyroAim);
+			else s.AddMember("gyro_aim", m_gyroAim, doc.GetAllocator());
 			/* Pertahankan bahasa UI agar tidak hilang saat native menyimpan. */
 			rapidjson::Value langVal(rapidjson::kStringType);
 			langVal.SetString(m_language == 2 ? "en" : "id", doc.GetAllocator());

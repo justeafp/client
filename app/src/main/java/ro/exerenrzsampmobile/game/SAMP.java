@@ -2,6 +2,10 @@ package ro.exerenrzsampmobile.game;
 /* @exrn:id-exeren-core */
 
 import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.hardware.input.InputManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -32,7 +36,7 @@ import ro.exerenrzsampmobile.launcher.utils.CustomModelDownloader;
 import ro.exerenrzsampmobile.launcher.utils.SignatureChecker;
 
 @Obfuscate
-public class SAMP extends GTASA {
+public class SAMP extends GTASA implements SensorEventListener {
     private static final String TAG = "SAMP";
 
     public UI ui;
@@ -44,7 +48,13 @@ public class SAMP extends GTASA {
     public native void nativeOnMouseMove(float dx, float dy);
     public native void nativeOnMouseButton(int button, boolean isDown);
     public native void nativeOnMouseWheel(float distance);
+    public native void nativeOnGyroMove(float yaw, float pitch);
     public native void nativeOnAppPause();
+
+    private SensorManager mSensorManager;
+    private Sensor mGyroSensor;
+    private boolean mGyroListening = false;
+    private long mLastGyroTimestamp = 0;
 
     private static native void nativeOnDlProgress(long jobId, String crcHex, String ext, long done, long total);
     private static native void nativeOnDlComplete(long jobId, String crcHex, String ext, String path);
@@ -257,6 +267,54 @@ public class SAMP extends GTASA {
         }
 
         initMobiladorPointerCapture();
+        initGyro();
+    }
+
+    private void initGyro() {
+        mSensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        if (mSensorManager != null) {
+            mGyroSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+        }
+    }
+
+    private void updateGyroListener() {
+        if (mSensorManager == null || mGyroSensor == null) return;
+        boolean enabled = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("gyro_aim", false);
+        if (enabled && !mGyroListening) {
+            mLastGyroTimestamp = 0;
+            mGyroListening = mSensorManager.registerListener(this, mGyroSensor, SensorManager.SENSOR_DELAY_GAME);
+        } else if (!enabled && mGyroListening) {
+            mSensorManager.unregisterListener(this, mGyroSensor);
+            mGyroListening = false;
+            mLastGyroTimestamp = 0;
+        }
+    }
+
+    private void stopGyro() {
+        if (mSensorManager != null && mGyroListening) {
+            mSensorManager.unregisterListener(this, mGyroSensor);
+        }
+        mGyroListening = false;
+        mLastGyroTimestamp = 0;
+    }
+
+    @Override
+    public void onSensorChanged(SensorEvent event) {
+        if (event.sensor.getType() != Sensor.TYPE_GYROSCOPE) return;
+        if (mLastGyroTimestamp == 0) {
+            mLastGyroTimestamp = event.timestamp;
+            return;
+        }
+        float dt = (event.timestamp - mLastGyroTimestamp) * 1e-9f;
+        mLastGyroTimestamp = event.timestamp;
+        if (dt <= 0.0f || dt > 0.1f) return;
+        try {
+            nativeOnGyroMove(-event.values[1] * dt, -event.values[0] * dt);
+        } catch (UnsatisfiedLinkError ignored) {}
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {
     }
 
     @Override
@@ -399,6 +457,7 @@ public class SAMP extends GTASA {
         }
 
         updatePointerCaptureState();
+        updateGyroListener();
     }
 
     public void updatePointerCaptureState() {
@@ -560,6 +619,7 @@ public class SAMP extends GTASA {
     @Override
     public void onPause() {
         Log.i(TAG, "**** onPause");
+        stopGyro();
         try {
             nativeOnAppPause();
         } catch (UnsatisfiedLinkError ignored) {}

@@ -8,6 +8,7 @@
 #include "Game/Game.h"
 #include "Net/NetGame.h"
 #include "Game/AudioStream.h"
+#include "Game/Screenshot.h"
 #include "CEF/cef.h"
 
 #include <thread>
@@ -180,9 +181,11 @@ void cmdCmds(const std::string& params)
 		pUI->chat()->addInfoMessage("/clearmychat          -> Bersihkan Pesan Layar Chat");
 		pUI->chat()->addInfoMessage("/dl                   -> On/Off Debug Labels Kendaraan");
 		pUI->chat()->addInfoMessage("/dw                   -> On/Off Death Window");
-		pUI->chat()->addInfoMessage("/bbmusic (/music, /yt)-> Player Lagu & YouTube In-Game (BBMusic)");
+		pUI->chat()->addInfoMessage("/bbmusic (/music, /yt)-> Player Lagu In-Game (BBMusic)");
+		pUI->chat()->addInfoMessage("/youtube              -> Buka YouTube Mobile In-Game");
 		pUI->chat()->addInfoMessage("/fastjiggle           -> On/Off Fast Jiggle Strafe Lincah");
 		pUI->chat()->addInfoMessage("/gps (/gpsroute)      -> On/Off Garis Rute GPS Radar (Gaya GTA V)");
+		pUI->chat()->addInfoMessage("/screenshot (/ss)     -> Simpan Screenshot ke SAMP/screens");
 		pUI->chat()->addInfoMessage("/save                 -> Simpan Posisi Karakter");
 		pUI->chat()->addInfoMessage("/rcon                 -> Login Admin RCON Console");
 		pUI->chat()->addInfoMessage(" ");
@@ -291,6 +294,19 @@ void cmdMusic(const std::string& params)
 	SAMPCEF::CallJavaShowBrowser("cef/bbmusic.html", "{}");
 }
 
+void cmdYouTube(const std::string& params)
+{
+	if (pUI) {
+		pUI->chat()->addInfoMessage("-> Membuka YouTube di dalam game...");
+	}
+	SAMPCEF::CallJavaShowBrowser("cef/youtube.html", "{}");
+}
+
+void cmdScreenshot(const std::string& params)
+{
+	Screenshot::request();
+}
+
 extern void ToggleGpsRoute();
 extern bool IsGpsRouteEnabled();
 
@@ -332,11 +348,14 @@ void ClientCmds::initialize()
 		pUI->chat()->addClientCommand("gps", cmdGps);
 		pUI->chat()->addClientCommand("gpsroute", cmdGps);
 
+		pUI->chat()->addClientCommand("screenshot", cmdScreenshot);
+		pUI->chat()->addClientCommand("ss", cmdScreenshot);
+
 		// BBMusic & In-Game YouTube Music Player
 		pUI->chat()->addClientCommand("bbmusic", cmdMusic);
 		pUI->chat()->addClientCommand("music", cmdMusic);
 		pUI->chat()->addClientCommand("yt", cmdMusic);
-		pUI->chat()->addClientCommand("youtube", cmdMusic);
+		pUI->chat()->addClientCommand("youtube", cmdYouTube);
 		pUI->chat()->addClientCommand("lagu", cmdMusic);
 		pUI->chat()->addClientCommand("musik", cmdMusic);
 

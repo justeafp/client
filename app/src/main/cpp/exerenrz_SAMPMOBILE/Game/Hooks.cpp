@@ -13,6 +13,7 @@
 #include "ThreadOptimizer.h"
 #include "../Java/Java.h"
 #include "Pickups.h"
+#include "Screenshot.h"
 #include "AdjustableHUDHook.h"
 #include "../Perf.h"
 #include "../UI/Loc.h"
@@ -787,6 +788,10 @@ DECL_HOOK(uint32_t, Idle, void *param, bool firstFrame)
 	if (pUI)
 	{
 		pUI->render();
+		if (Screenshot::captureIfRequested() && pUI->chat())
+		{
+			pUI->chat()->addInfoMessage("-> Screenshot disimpan ke SAMP/screens");
+		}
 	}
 
 	RwCameraEndUpdate(sa::Scene->m_pRwCamera);
