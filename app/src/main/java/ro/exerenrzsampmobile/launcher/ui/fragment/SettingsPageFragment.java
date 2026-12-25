@@ -39,7 +39,7 @@ import ro.exerenrzsampmobile.launcher.utils.Utils;
 public class SettingsPageFragment extends Fragment {
     private MaterialAutoCompleteTextView samp_version, game_version, language_select;
     private Switch voice, timestamp, fullscreen, displayfps, systemkeyboard, cleo, aml, monet, modloader, modify_files;
-    private Switch reduce_motion, crash_report, gyro_aim;
+    private Switch reduce_motion, crash_report, gyro_aim, discord_rpc;
     private MaterialButton data_full, data_lite, restore_button;
     private MaterialButton chat_minus, chat_strings, chat_plus;
     private TextInputEditText chatposx, chatposy, chatsizex, chatsizey, fontsize;
@@ -139,6 +139,7 @@ public class SettingsPageFragment extends Fragment {
         reduce_motion = view.findViewById(R.id.reduce_motion_switch);
         crash_report = view.findViewById(R.id.crash_report_switch);
         gyro_aim = view.findViewById(R.id.gyro_aim_switch);
+        discord_rpc = view.findViewById(R.id.discord_rpc_switch);
         mods_layout = view.findViewById(R.id.mods_layout);
         cleo = view.findViewById(R.id.cleo_switch);
         aml = view.findViewById(R.id.aml_switch);
@@ -228,6 +229,33 @@ public class SettingsPageFragment extends Fragment {
         }
 
         setupSwitchWithWarning(modify_files);
+        setupSwitchWithConsent(discord_rpc, "discord_rpc", "Discord Rich Presence",
+                "Aktifkan hanya bila Anda setuju nama server dan status bermain ditampilkan di profil Discord Anda. Tidak ada data lain yang dikirim. Nonaktif secara default.");
+    }
+
+    private void setupSwitchWithConsent(CompoundButton switchButton, String key, String title, String message) {
+        switchButton.setOnCheckedChangeListener(null);
+        switchButton.setChecked(settings_prefs.getBoolean(key, false));
+        switchButton.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked && buttonView.isPressed()) {
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(title)
+                        .setMessage(message)
+                        .setPositiveButton("Setuju", (dialog, which) -> savePreference(key, true))
+                        .setNegativeButton("Batal", (dialog, which) -> {
+                            buttonView.setChecked(false);
+                            savePreference(key, false);
+                            dialog.dismiss();
+                        })
+                        .setOnCancelListener(dialog -> {
+                            buttonView.setChecked(false);
+                            savePreference(key, false);
+                        })
+                        .show();
+            } else {
+                savePreference(key, isChecked);
+            }
+        });
     }
 
     private void setupSwitch(CompoundButton switchButton, String key) {
@@ -363,6 +391,7 @@ public class SettingsPageFragment extends Fragment {
         switchMap.put(monet, "monet_scripts");
         switchMap.put(modloader, "modloader");
         switchMap.put(modify_files, "modify_files");
+        switchMap.put(discord_rpc, "discord_rpc");
 
         if (settings_prefs.getInt("game_version", 0) == 0) {
             mods_layout.setVisibility(View.GONE);

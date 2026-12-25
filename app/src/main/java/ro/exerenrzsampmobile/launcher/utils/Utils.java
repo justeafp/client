@@ -658,6 +658,8 @@ public class Utils {
         edit.putBoolean("monet_scripts", false);
         edit.putBoolean("modloader", false);
         edit.putBoolean("modify_files", false);
+        edit.putBoolean("crash_report", false);
+        edit.putBoolean("discord_rpc", false);
         edit.putInt("fps_limit", 60);
         edit.putInt("chat_strings", 5);
         edit.putFloat("font_size", 28.0f);
