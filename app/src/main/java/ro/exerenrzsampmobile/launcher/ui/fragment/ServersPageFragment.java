@@ -247,7 +247,7 @@ public class ServersPageFragment extends Fragment {
             tabIndonesia.setTextColor(getResources().getColor(
                     indonesia ? R.color.srv_text_primary : R.color.srv_text_tertiary));
         }
-        if (isAdded()) loadServers();
+        if (isAdded() && listAdapter != null) loadServers();
     }
 
     private void setupList(View v) {
@@ -287,6 +287,7 @@ public class ServersPageFragment extends Fragment {
 
     /** Muat daftar server dari ServerManager (multi-IP). */
     private void loadServers() {
+        if (listAdapter == null) return;
         ServerManager.ensureSeeded(requireContext());
         ensureStatusEntries();
         servers.clear();
@@ -295,8 +296,8 @@ public class ServersPageFragment extends Fragment {
             servers.add(e);
         }
         listAdapter.setItems(servers);
-        serverCount.setText(servers.size() + " server");
-        emptyList.setVisibility(servers.isEmpty() ? View.VISIBLE : View.GONE);
+        if (serverCount != null) serverCount.setText(servers.size() + " server");
+        if (emptyList != null) emptyList.setVisibility(servers.isEmpty() ? View.VISIBLE : View.GONE);
 
         // Pulihkan pilihan berdasarkan ID (bukan indeks) setelah rotasi
         if (selectedId != null && selected == null) {
