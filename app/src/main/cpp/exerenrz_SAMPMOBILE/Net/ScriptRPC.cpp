@@ -131,7 +131,8 @@ void ScrSetSpawnInfo(RPCParameters* rpcParams)
 			bsData.Read((char*)ammos, sizeof(ammos));
 		if (!ok || bsData.GetNumberOfUnreadBits() >= 8) { return; }
 		int32_t safeSkin = dl::resolveSkinModel((int32_t)model, (int32_t)customModel, dl::g_customModels);
-		if (safeSkin < 0 || safeSkin > 311) safeSkin = 0;
+		if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customModel) &&
+			(safeSkin < 0 || safeSkin > 311)) safeSkin = 0;
 		spawnInfo.byteTeam = team;
 		spawnInfo.iSkin = safeSkin;
 		spawnInfo.unk = unknown;
@@ -238,7 +239,7 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	bsData.Read(iModel);
 	if (Settings::protocolDl()) {
 		/* ID negatif di luar placeholder = model custom -> M1: placeholder. */
-		iModel = dl::resolveObjectModel(iModel);
+		iModel = dl::resolveObjectModel(iModel, dl::g_customModels);
 	}
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
@@ -503,7 +504,8 @@ void ScrSetPlayerSkin(RPCParameters* rpcParams)
 		}
 		iPlayerID = playerId16;
 		iModel = dl::resolveSkinModel((int32_t)skin, (int32_t)customSkin, dl::g_customModels);
-		if (iModel < 0 || iModel > 311) iModel = 0;
+		if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customSkin) &&
+			(iModel < 0 || iModel > 311)) iModel = 0;
 	}
 	else {
 	bsData.Read(iPlayerID);

@@ -48,6 +48,7 @@ struct ModelEntry {
 	uint32_t txdSize;
 	uint8_t timeOn;
 	uint8_t timeOff;
+	bool liveRegistered = false;
 };
 
 class CustomModelRegistry {
@@ -146,6 +147,40 @@ public:
 		return 0;
 	}
 
+	/* Salinan semua entri untuk registrar M3. */
+	std::vector<ModelEntry> snapshot() const
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		return m_entries;
+	}
+
+	bool markLiveRegistered(uint8_t type, int32_t newId)
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		for (auto& e : m_entries) {
+			if (e.type == type && e.newId == newId) {
+				e.liveRegistered = true;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	void clearLiveRegistered()
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		for (auto& e : m_entries) e.liveRegistered = false;
+	}
+
+	bool isLiveRegistered(uint8_t type, int32_t newId) const
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		for (const auto& e : m_entries) {
+			if (e.type == type && e.newId == newId) return e.liveRegistered;
+		}
+		return false;
+	}
+
 private:
 	mutable std::mutex m_mutex;
 	std::vector<ModelEntry> m_entries;
@@ -162,15 +197,22 @@ inline int32_t resolveSkinModel(int32_t modelId, int32_t customModelId, const Cu
 {
 	if (customModelId == 0) return modelId;
 	if (customModelId >= MIN_CUSTOM_SKIN_ID && customModelId <= MAX_CUSTOM_SKIN_ID) {
+		/* M3: model custom sudah terdaftar di engine -> pakai newId apa adanya. */
+		if (registry.isLiveRegistered(MODEL_TYPE_SKIN, customModelId)) return customModelId;
 		if (modelId >= 0 && modelId <= 311) return modelId;
 		return registry.skinBaseId(customModelId);
 	}
 	return modelId;
 }
 
-/* Substitusi objek: ID negatif (custom) di luar placeholder -> 18631 (M1). */
-inline int32_t resolveObjectModel(int32_t modelId)
+/* Substitusi objek: ID negatif (custom) di luar placeholder -> 18631 (M1),
+ * kecuali sudah liveRegistered (M3) -> pakai newId apa adanya. */
+inline int32_t resolveObjectModel(int32_t modelId, const CustomModelRegistry& registry)
 {
+	if (modelId >= MIN_CUSTOM_OBJECT_ID && modelId <= MAX_CUSTOM_OBJECT_ID) {
+		if (registry.isLiveRegistered(MODEL_TYPE_OBJECT, modelId)) return modelId;
+		return QUESTION_MARK_MODEL_ID;
+	}
 	if (modelId < 0 && modelId != QUESTION_MARK_MODEL_ID) return QUESTION_MARK_MODEL_ID;
 	return modelId;
 }

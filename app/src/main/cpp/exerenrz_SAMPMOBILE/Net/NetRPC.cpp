@@ -433,7 +433,8 @@ void RequestClass(RPCParameters* rpcParams)
 		if (!ok || bsData.GetNumberOfUnreadBits() >= 8) { dlLogOnce("RequestClass DL: malformed / trailing bits"); return; }
 		if (byteRequestOutcome) {
 			int32_t safeSkin = dl::resolveSkinModel((int32_t)model, (int32_t)customModel, dl::g_customModels);
-			if (safeSkin < 0 || safeSkin > 311) safeSkin = 0;
+			if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customModel) &&
+				(safeSkin < 0 || safeSkin > 311)) safeSkin = 0;
 			SpawnInfo.byteTeam = team;
 			SpawnInfo.iSkin = safeSkin;
 			SpawnInfo.unk = unknown;
@@ -697,7 +698,11 @@ void WorldPlayerAdd(RPCParameters* rpcParams)
 			return;
 		}
 		int32_t safe = dl::resolveSkinModel(iSkin, (int32_t)customSkin, dl::g_customModels);
-		iSkin = (safe >= 0 && safe <= 311) ? safe : 0;
+		if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customSkin)) {
+			iSkin = (safe >= 0 && safe <= 311) ? safe : 0;
+		} else {
+			iSkin = safe;
+		}
 	}
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
@@ -1418,7 +1423,11 @@ void ShowActor(RPCParameters* rpcParams)
 			return;
 		}
 		int32_t safeSkin = dl::resolveSkinModel(newActor.iSkin, (int32_t)customSkin, dl::g_customModels);
-		newActor.iSkin = (safeSkin >= 0 && safeSkin <= 311) ? safeSkin : 0;
+		if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customSkin)) {
+			newActor.iSkin = (safeSkin >= 0 && safeSkin <= 311) ? safeSkin : 0;
+		} else {
+			newActor.iSkin = safeSkin;
+		}
 		pActorPool->New(&newActor);
 		return;
 	}

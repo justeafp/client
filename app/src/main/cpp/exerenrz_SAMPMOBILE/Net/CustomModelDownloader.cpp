@@ -1,5 +1,6 @@
 /* @exrn:id-exeren-core */
 #include "CustomModelDownloader.h"
+#include "DlModelRegistrar.h"
 #include "../Game/Game.h"
 #include "NetGame.h"
 #include "../Settings.h"
@@ -250,6 +251,8 @@ void processDownloads()
 	if (!pNetGame || !pNetGame->GetRakClient()) return;
 
 	bool sendFinish = false;
+	std::string finishHost;
+	int finishPort = 0;
 	int total = 0;
 	int failed = 0;
 	{
@@ -282,10 +285,13 @@ void processDownloads()
 		if (g_session.listComplete && !g_session.finishSent && allTerminal) {
 			g_session.finishSent = true;
 			sendFinish = true;
+			finishHost = g_session.host;
+			finishPort = g_session.port;
 		}
 	}
 
 	if (sendFinish) {
+		registerCustomModels(finishHost.c_str(), finishPort);
 		int* rpcId = &g_rpcFinishDownloadId;
 		RakNet::BitStream bsEmpty;
 		pNetGame->GetRakClient()->RPC(rpcId, &bsEmpty, HIGH_PRIORITY, RELIABLE, 0, false, UNASSIGNED_NETWORK_ID, nullptr);

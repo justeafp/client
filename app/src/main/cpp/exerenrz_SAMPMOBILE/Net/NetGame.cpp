@@ -112,6 +112,7 @@ NetGame::~NetGame()
 {
 	/* Data model berlaku per koneksi server. */
 	dl::endSession();
+	dl::g_customModels.clearLiveRegistered();
 	dl::g_customModels.clear();
 	m_rakClient->Disconnect(0);
 	UnregisterRPCs(m_rakClient);
@@ -557,6 +558,7 @@ void NetGame::Packet_ConnectionSucceeded(Packet* pkt)
 		pUI->chat()->addDebugMessage(Loc::Get("net.connected"));
 	}
 
+	dl::g_customModels.clearLiveRegistered();
 	dl::g_customModels.clear();
 	dl::beginSession(m_host, m_port);
 	SetGameState(GAMESTATE_AWAIT_JOIN);
