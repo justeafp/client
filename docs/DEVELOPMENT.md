@@ -96,12 +96,39 @@ RPC pembawa model/skin: `CreateObject` 44, `SetSpawnInfo` 68, `PlayerRequestClas
 - M1: parser/registry + substitusi ID pada RPC 44/68/128/32/153/171. Registry upsert per `(type,newId)`, batas keselamatan 65536 entri; kosong saat disconnect. Substitusi skin: `CustomModelID==0`→pakai ModelID; `20001..30000`→ModelID bila `0..311` else `baseId` registry else `0`.
 - M2: `Net/CustomModelDownloader` kirim 181/182, teruskan 183 → `CustomModelDownloader.java`, kirim `FinishDownload` (184) otomatis setelah semua selesai/gagal/timeout. Overlay `DownloadOverlay`. Cache `<host>_<port>/<crc-hex>.dff|txd`, nama folder disanitasi. UA wajib `"SAMP/0.3"`.
 
-### M3/M5 — NO-GO
+### M3 — Batch pack + register (`Net/DlModelRegistrar`, kompilasi)
+
+- Dipanggil `CustomModelDownloader::processDownloads()` tepat sebelum RPC 184
+  (`registerCustomModels(host, port)`). Untuk tiap entri registry dengan
+  dff+txd ada & CRC valid: `DlImgPacker` validasi+konversi TXD ke native,
+  lalu pack SEMUA model dalam batch ke SATU IMG
+  `SAMP/cache/<host>_<port>/dl.img` + `.sig` (nama entri `0x%08x.dff/.txd`).
+- State proses (bukan per-koneksi): set path IMG pernah di-`AddImageToList`
+  dan map `<host:port>` → `.sig` terakhir terdaftar. Path sudah terdaftar dan
+  `.sig` sama → skip; `.sig` berubah → log
+  `0.3.DL M3: .sig berubah untuk <host:port>, overwrite dl.img -- re-register belum terverifikasi di perangkat`,
+  overwrite IMG, dan tetap re-register.
+- `CStreaming::AddImageToList(relPath, false)` + verifikasi
+  `ms_files[idx].m_name`; per model cek `GetModelInfo(newId)`, bila kosong
+  `AddPedModel`/`AddAtomicModel`, set nama = basename dff (hash CRC32
+  uppercase), `SetTexDictionary(txdBase, "custom_dl")`, lalu
+  `liveRegistered=true`. Gagal satu model → log + skip model itu saja.
+- `CustomModelRegistry` menyimpan `liveRegistered` per entri; helper
+  `snapshot`/`markLiveRegistered`/`clearLiveRegistered`/`isLiveRegistered`.
+  `resolveSkinModel`/`resolveObjectModel` memakai `newId` langsung bila live
+  (RPC 44/32/68/128/153/171); clamp 0..311 dilewari untuk model live; flag
+  dibersihkan pada disconnect (`NetGame.cpp`).
+- **Blocker:** ID custom DL (skin `20001..30000`, objek `-30000..-1000`)
+  berada di luar `ms_modelInfoPtrs[20000]`; guard rentang membuat alokasi
+  model custom real dilewati sampai array diperluas/di-remap.
+
+### M3/M5 — Belum GO (buffer langsung)
 
 - `ConvertBufferToObject` (`streaming.cpp:931-1075`) butuh `CStreamingInfo`/slot model sah (`index < 20000`, ukuran dari `GetCdSize()`); tidak bisa load buffer langsung.
-- TXD PC D3D9 pakai `rwID_TEXTURE`; loader Android baca `rwID_TEXTURENATIVE` (`TxdLoad.cpp:69-152`). Belum ada konverter PC→native terverifikasi.
+- TXD PC D3D9 (`rwID_TEXTURE`) dikonversi ke native (`rwID_TEXTURENATIVE` sesuai `TxdLoad.cpp:69-152`) oleh `Net/DlImgPacker::convertTxdToNative`; konversi **belum terverifikasi di perangkat**.
+- `AddImageToList` saat runtime tidak memanggil `LoadCdDirectory` (hanya saat init), jadi pembacaan entri IMG dinamis oleh streaming **BELUM TERVERIFIKASI**.
 
-Syarat GO: konverter TXD PC→native terverifikasi atau sumber TXD native, lalu implementasi 1 objek DFF/TXD + uji disconnect/reconnect.
+Syarat GO: verifikasi konverter TXD + IMG dinamis di perangkat, dan selesaikan blocker rentang ID di atas.
 
 Log: tag `0.3.DL` (`Net/NetRPC.cpp`), `SA-MP version:` (`Client.cpp`).
 

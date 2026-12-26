@@ -14,10 +14,10 @@ Detail teknis fitur: `docs/DEVELOPMENT.md` (CEF, DL, Discord, importer, jaringan
 - **Build:** `compileSdk 35`, `minSdk 24`, `targetSdk 35`, JDK 17, NDK `25.1.8937393`, CMake `3.22.1`, Gradle `8.10.2`, C++20
 - **Build cmd:** `.\gradlew.bat :app:assembleDebug --max-workers=2 --build-cache --console=plain`
 - **APK debug:** `app/build/outputs/apk/debug/exsamp.apk` (~73 MB)
-- **Versi:** `versionCode=7`, `versionName=1.0.7-pre`
+- **Versi:** `versionCode=9`, `versionName=1.0.9-pre`
 - **CI:** GitHub Actions `build.yml` — ✅ HIJAU (run 51846260547, 7m14s)
 - **Unit test:** 57 test lulus
-- **Pre-release:** https://github.com/justeafp/client/releases/tag/v1.0.7-pre
+- **Pre-release:** https://github.com/justeafp/client/releases/tag/v1.0.9-pre
 - **Protokol CEF:** kustom ExSAMP (0xFA over RakNet, tidak kompatibel `nova-cef` asli)
 
 ## 2. Status Fitur
@@ -42,7 +42,7 @@ Detail teknis fitur: `docs/DEVELOPMENT.md` (CEF, DL, Discord, importer, jaringan
 | N1 Scoreboard | SELESAI | Dua tap, animasi, latar redup, sort, ping berwarna |
 | N2 overlay per-server | SELESAI | `Net/OverlayIndex.h/.cpp` snapshot atomik |
 | N3 DL M2 downloader | SELESAI | `Net/CustomModelDownloader` + JNI + overlay + RPC 184 |
-| N4 DL M3-M6 | DITUNDA | NO-GO (lihat `DEVELOPMENT.md` bagian DL) |
+| N4 DL M3-M6 | SELESAI (kompilasi) + blocker ID | `Net/DlImgPacker`, `Net/DlModelRegistrar`, substitusi `liveRegistered` (lihat `DEVELOPMENT.md`) |
 | N5 Screenshot F8 | SELESAI | `Game/Screenshot.h/.cpp`, `/screenshot`/`/ss` |
 | N6 Gyro + sensitivitas | SELESAI | `Settings.h/.cpp`, `Pad.cpp`, `SAMP.java` |
 
@@ -71,7 +71,7 @@ Detail teknis fitur: `docs/DEVELOPMENT.md` (CEF, DL, Discord, importer, jaringan
 
 - **Uji runtime di perangkat fisik** — semua item. `adb devices` kosong; Sprint 1 MENUNGGU PERANGKAT.
 - **Transport penuh `nova-cef`** (KCP/UDP, handshake, manifest, `cef_port`).
-- **M3/M5 0.3.DL** — konverter TXD PC→native + validasi slot di perangkat.
+- **M3/M5 0.3.DL** — uji `DlImgPacker` + `DlModelRegistrar` di perangkat, dan blocker ID custom di luar `ms_modelInfoPtrs[20000]` (butuh ekspansi array/di-remap).
 - **Binary Discord Social SDK** (fase 2) — butuh akun developer + Application ID.
 - **Lint** `:app:lintDebug` belum selesai dalam batas shell.
 - **Build release bertanda tangan** — butuh keystore.

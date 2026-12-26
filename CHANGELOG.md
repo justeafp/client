@@ -6,6 +6,36 @@ Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning
 (`MAJOR.MINOR.PATCH`, dengan sufiks `-pre` untuk pra-rilis). `versionCode`
 adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 
+## [1.0.9-pre] - 2026-12-26
+
+### Ditambahkan
+- `Net/DlModelRegistrar.{h,cpp}`: saat `CustomModelDownloader` menandai selesai
+  semua file (sebelum RPC 184), batch model valid (dff+txd ada, CRC valid,
+  RW valid, TXD D3D9 konvert ke native) dipack ke SATU IMG
+  `SAMP/cache/<host>_<port>/dl.img` + signature `.sig`; daftarkan IMG ke
+  `CStreaming::AddImageToList` (verifikasi `ms_files[idx].m_name`); per model
+  cek `GetModelInfo(newId)`, alokasi via `AddPedModel` (skin) /
+  `AddAtomicModel` (objek), set nama dari basename dff, `SetTexDictionary`
+  (txdBase, db `custom_dl`), dan tandai `liveRegistered=true`. State proses:
+  path IMG terdaftar + `.sig` terakhir per `host:port`; skip `AddImageToList`
+  bila path sudah terdaftar & `.sig` tidak berubah; bila `.sig` berubah log
+  peringatan eksplisit dan re-register tetap dilakukan.
+- Registry model custom: field `liveRegistered` + helper `snapshot()`,
+  `markLiveRegistered()`, `clearLiveRegistered()`, `isLiveRegistered()`.
+
+### Diubah
+- `resolveSkinModel`/`resolveObjectModel` memakai `newId` langsung bila model
+  sudah `liveRegistered` (substitusi RPC 44/32/68/128/153/171), clamp 0..311
+  dilewari untuk model live.
+- `CustomModelDownloader` memanggil `registerCustomModels()` sebelum
+  mengirim FinishDownload (184).
+- Default versi: `versionCode=9`, `versionName=1.0.9-pre`.
+
+### Diketahui (blocker)
+- ID custom DL (skin `20001..30000`, objek `-30000..-1000`) berada di luar
+  `ms_modelInfoPtrs[20000]`; alokasi model custom real tidak dapat dilakukan
+  tanpa ekspansi array/di-remap. Build hijau untuk arm64-v8a + armeabi-v7a.
+
 ## [1.0.7-pre] - Belum dirilis
 
 ### Ditambahkan

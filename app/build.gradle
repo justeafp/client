@@ -27,8 +27,8 @@ def releaseStoreFile = releaseCfg("EXSAMP_KEYSTORE_PATH", "exsamp.storeFile", nu
 def releaseStorePassword = releaseCfg("EXSAMP_KEYSTORE_PASSWORD", "exsamp.storePassword", null)
 def releaseKeyAlias = releaseCfg("EXSAMP_KEY_ALIAS", "exsamp.keyAlias", null)
 def releaseKeyPassword = releaseCfg("EXSAMP_KEY_PASSWORD", "exsamp.keyPassword", null)
-def appVersionCode = Integer.parseInt((project.findProperty("VERSION_CODE") ?: "7").toString())
-def appVersionName = (project.findProperty("VERSION_NAME") ?: "1.0.7-pre").toString()
+def appVersionCode = Integer.parseInt((project.findProperty("VERSION_CODE") ?: "9").toString())
+def appVersionName = (project.findProperty("VERSION_NAME") ?: "1.0.9-pre").toString()
 
 android {
     namespace "ro.exerenrzsampmobile.launcher"

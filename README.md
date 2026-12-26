@@ -5,7 +5,7 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 
 - Package: `ren.exsamp.id`
 - ABI: `armeabi-v7a`, `arm64-v8a`
-- Versi kerja: `1.0.7-pre` (release debug terakhir: `v1.0.6-pre`)
+- Versi kerja: `1.0.9-pre` (release debug terakhir: `v1.0.8-pre`)
 - Asal-usul dan lisensi upstream belum terverifikasi; lihat `docs/PROJECT.md`.
   Lisensi proyek menunggu keputusan pemilik.
 
@@ -21,7 +21,7 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 | In-game | Scoreboard dua tap, chat, dialog, keyboard, voice, button panel, tombol DEFF |
 | Server overlay | Aset custom per server ditimpa di atas data dasar â€” hanya aktif di mode 0.3.DL |
 | Downloader model DL | Aktif (kompilasi): jembatan JNI, overlay progres, RPC 184 otomatis |
-| Muat model custom ke game | **Tidak tersedia** (M3/M5 masih NO-GO, lihat `docs/DEVELOPMENT.md`) |
+| Muat model custom ke game | **Sebagian (kompilasi)**: `DlModelRegistrar` (batch IMG `dl.img` per server + `AddImageToList` + alokasi model info/nama/TXD), tapi ID custom di luar `ms_modelInfoPtrs[20000]` sehingga `liveRegistered` belum aktif |
 | Screenshot `/screenshot` | Tersedia (kompilasi): `/screenshot` & `/ss` -> `SAMP/screens/sa-mp-NNN.png` |
 | CEF kustom ExSAMP | `/cefurl <url>`, `/cefhide`, `/youtube`; multi-browser + fokus sentuh; protokol CEF kustom ExSAMP (0xFA over RakNet), **tidak kompatibel** dengan plugin `nova-cef` asli (lihat `docs/DEVELOPMENT.md`) |
 | Discord Rich Presence | **Tidak tersedia** (Android butuh Discord Activity + Application ID) |
@@ -49,7 +49,7 @@ flowchart LR
     subgraph Native["Client native (C++)"]
         CL[Client.cpp]
         NET[Net/NetGame + NetRPC + ScriptRPC]
-        DL[CustomModelRegistry + OverlayIndex]
+        DL[CustomModelRegistry + DlImgPacker + DlModelRegistrar + OverlayIndex]
         UIW[UI/ ImGui widgets]
         HK[Game/Hooks]
         VCE[Voice]
@@ -218,7 +218,7 @@ python tools\check_jni_symbols.py
 | Masalah | Dampak | Status |
 |---|---|---|
 | DL M2 (unduh + cache model) | Downloader belum tersambung ke native; model tidak diunduh | Dalam pengembangan |
-| DL M3/M5 (muat model custom ke game) | Model custom tetap placeholder / baseId | Tidak tersedia (NO-GO) |
+| DL M3/M5 (muat model custom ke game) | IMG `dl.img` + `AddImageToList` + alokasi model info ada; model custom real tetap NO-GO (ID di luar `ms_modelInfoPtrs[20000]`) | Belum tersedia (blocker ID) |
 | Discord Rich Presence | Tidak tersedia di Android tanpa Discord Activity + Application ID | Belum tersedia |
 | CEF browser | Method Java sudah mendelegasikan ke `CEFBrowser`; jalur WebView belum diuji di HP | BELUM DIUJI |
 | Mode "Hemat" pada importer | Belum terbukti berjalan | BELUM DIUJI |

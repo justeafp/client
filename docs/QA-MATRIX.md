@@ -41,7 +41,7 @@ Status konservatif: "TERVERIFIKASI KOMPILASI" = lolos build/test, belum diuji pe
 | E2 | Kamera | Sensitivitas hip/scope + gyro | Tersimpan, aim berubah | MENUNGGU PERANGKAT |
 | E3 | HUD kustom | Geser/pinch/tap-2x | Tersimpan `custom_buttons.ini` | MENUNGGU PERANGKAT |
 | E4 | DL M2 | Server 0.3.DL kirim model | Unduh, overlay, RPC 184 | MENUNGGU PERANGKAT |
-| E5 | DL M3/M5 | Muat model/skin custom | NO-GO (konverter TXD) | DITUNDA |
+| E5 | DL M3/M5 | Muat model/skin custom | Batch IMG `dl.img` + `AddImageToList` + alokasi model info; blocker ID di luar `ms_modelInfoPtrs[20000]` | SELESAI (kompilasi) + BLOCKER ID |
 | F1 | CI | GitHub Actions | Audit, test, build, artefak | ✅ HIJAU |
 | F2 | Release | APK bertanda tangan | Crash-free | MENUNGGU PERANGKAT |
 

@@ -109,7 +109,7 @@ Fungsi M3 (akses GetSymbol):
 
 `CModelInfo::SetModelInfo` = inline, tulis `ms_modelInfoPtrs[index]` (`Addr.h:8`).
 
-Detail 0.3.DL (M3/M5 NO-GO) ada di `docs/DEVELOPMENT.md` bagian protokol DL.
+Modul 0.3.DL M3: `Net/DlImgPacker.{h,cpp}` (validasi RW, konversi TXD, IMG VER2, `.sig`) dan `Net/DlModelRegistrar.{h,cpp}` (batch IMG + `AddImageToList` + alokasi model info/`liveRegistered`). Detail & blocker (ID custom di luar `ms_modelInfoPtrs[20000]`) ada di `docs/DEVELOPMENT.md` bagian protokol DL.
 
 ## 5. Perf (varian `perf`/`perf_log`)
 
