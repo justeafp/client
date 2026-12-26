@@ -8,6 +8,8 @@ public:
 	static constexpr uintptr_t CModelInfo_ms_modelInfoPtrs = !VER_x32 ? 0xB666E0 : 0x91DCB8;
 	static constexpr uintptr_t ms_atomicModelStore = !VER_x32 ? 0xA06668 : 0x820738;
 	static constexpr uintptr_t ms_pedModelStore = !VER_x32 ? 0xB5CB80 : 0x915FC8;
+	static constexpr uintptr_t CStreaming_ms_files = !VER_x32 ? 0x972BEC : 0x792D80;
+	static constexpr uintptr_t CStreaming_AddImageToList = !VER_x32 ? 0x39155C : 0x2CF7D1;
 	static constexpr uintptr_t CPed_ProcessControl = !VER_x32 ? 0x598730 : 0x4A2540;
 	static constexpr uintptr_t CPed_UpdatePosition_BranchBL1 = !VER_x32 ? CPed_ProcessControl + 0x5EC : CPed_ProcessControl + 0x552;
 	static constexpr uintptr_t CWidget_setEnabled = !VER_x32 ? 0x3730B0 : 0x2B3CAC;

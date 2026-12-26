@@ -77,8 +77,12 @@ Simbol penting:
 | `CModelInfo::AddPedModel` | `0x45cc18` | `0x386115` (Thumb) | GLOBAL |
 | `ms_atomicModelStore` | `0xa06668` | `0x820738` | LOCAL (alamat tetap) |
 | `ms_pedModelStore` | `0xb5cb80` | `0x915fc8` | LOCAL |
+| `CStreaming::ms_files` | `0x972bec` | `0x792d80` | GLOBAL |
+| `CStreaming::AddImageToList` | `0x39155c` | `0x2cf7d1` (Thumb) | GLOBAL |
 
-`Addr.h:8-10` **COCOK** untuk kedua ABI.
+`Addr.h:8-12` **COCOK** untuk kedua ABI.
+
+`CStreaming::ms_files` = `CStreamingFile[8]`, `sizeof(CStreamingFile)=48` (`char m_name[40]; bool m_bRegister; int32 m_lsn;`), total 384 bytes — sesuai ukuran simbol. `m_name[40]` = batas nama arsip IMG (termasuk NUL; nama modul DL harus <40 karakter). `AddImageToList(const char*, bool)` = mangled `_ZN10CStreaming14AddImageToListEPKcb`.
 
 Validasi struct (x32/x64 vs decompile): `CBaseModelInfo` 0x38/0x48, `CClumpModelInfo` 0x3C/0x50, `CPedModelInfo` 0x5C/0x78, `CStreamingInfo` 0x14 — semua **COCOK**.
 
