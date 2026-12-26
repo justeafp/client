@@ -270,15 +270,19 @@ public class SampQuery {
             buff.order(ByteOrder.LITTLE_ENDIAN);
             buff.position(11);
             int count = buff.getShort() & 0xFFFF;
-            if (count < 0 || count > 200) return null;
+            if (count > 200) return null;
             String[][] rules = new String[count][2];
             for (int i = 0; i < count; i++) {
+                if (buff.remaining() < 1) return null;
                 int kLen = buff.get() & 0xFF;
+                if (buff.remaining() < kLen) return null;
                 byte[] k = new byte[kLen];
-                for (int j = 0; j < kLen; j++) k[j] = buff.get();
+                buff.get(k);
+                if (buff.remaining() < 1) return null;
                 int vLen = buff.get() & 0xFF;
+                if (buff.remaining() < vLen) return null;
                 byte[] v = new byte[vLen];
-                for (int j = 0; j < vLen; j++) v[j] = buff.get();
+                buff.get(v);
                 rules[i][0] = new String(k, charset);
                 rules[i][1] = new String(v, charset);
             }

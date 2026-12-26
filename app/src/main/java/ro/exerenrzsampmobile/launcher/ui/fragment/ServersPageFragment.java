@@ -46,6 +46,7 @@ import ro.exerenrzsampmobile.launcher.ui.adapter.ServerListAdapter;
 import ro.exerenrzsampmobile.launcher.ui.view.PingGraphView;
 import ro.exerenrzsampmobile.launcher.utils.SampQuery;
 import ro.exerenrzsampmobile.launcher.utils.ServerManager;
+import ro.exerenrzsampmobile.launcher.utils.ServerProtocolResolver;
 import ro.exerenrzsampmobile.launcher.utils.Utils;
 
 /**
@@ -79,6 +80,7 @@ public class ServersPageFragment extends Fragment {
     private final Map<String, String> versionByAddress = new HashMap<>();
     private final Map<String, String[]> infoByAddress = new HashMap<>();
     private final Map<String, String[][]> playersByAddress = new HashMap<>();
+    private final Map<String, java.util.Map<String, String>> rulesByAddress = new HashMap<>();
     private final Semaphore querySlots = new Semaphore(MAX_PARALLEL_QUERIES);
     private boolean fragmentResumed;
     private boolean pendingLaunchAfterPassword;
@@ -464,11 +466,13 @@ public class ServersPageFragment extends Fragment {
         String version = null;
         String[][] playersData = null;
         Integer ping = null;
+        String[][] rulesData = null;
         SampQuery q = new SampQuery(host, port);
         try {
             info = q.getInfo();
             version = q.getVersion();
             playersData = q.getPlayers();
+            rulesData = q.getRules();
             long rtt = q.e();
             if (rtt >= 0) ping = (int) rtt;
         } catch (Exception e) {
@@ -480,6 +484,7 @@ public class ServersPageFragment extends Fragment {
         final String versionResult = version;
         final String[][] playersResult = playersData;
         final Integer pingResult = ping;
+        final String[][] rulesResult = rulesData;
         mainHandler.post(() -> {
             inFlight.remove(address);
             querySlots.release();
@@ -503,6 +508,15 @@ public class ServersPageFragment extends Fragment {
             }
             if (versionResult != null) versionByAddress.put(address, versionResult);
             if (playersResult != null) playersByAddress.put(address, playersResult);
+            if (rulesResult != null) {
+                java.util.Map<String, String> rules = rulesFromArray(rulesResult);
+                if (rules != null) {
+                    rulesByAddress.put(address, rules);
+                    ServerProtocolResolver.Protocol proto = ServerProtocolResolver.classify(rules);
+                    ServerManager.ServerEntry entry = findServerByAddress(address);
+                    if (entry != null) entry.detectedProtocol = proto;
+                }
+            }
             publishStatus(address, status);
 
             if (selected != null && selected.address.equals(address)) {
@@ -514,6 +528,24 @@ public class ServersPageFragment extends Fragment {
                         ? joinPlayers(address) : "--");
             }
         });
+    }
+
+    private ServerManager.ServerEntry findServerByAddress(String address) {
+        for (ServerManager.ServerEntry e : servers) {
+            if (e.address.equals(address)) return e;
+        }
+        return null;
+    }
+
+    private static java.util.Map<String, String> rulesFromArray(String[][] arr) {
+        if (arr == null) return null;
+        java.util.Map<String, String> map = new java.util.LinkedHashMap<>();
+        for (String[] pair : arr) {
+            if (pair != null && pair.length >= 2 && pair[0] != null) {
+                map.put(pair[0], pair[1] == null ? "" : pair[1]);
+            }
+        }
+        return map;
     }
 
     private void updateDetailFromStatus(ServerListAdapter.ServerStatus status, String[] info, Integer ping) {
@@ -635,9 +667,15 @@ public class ServersPageFragment extends Fragment {
         edit.putString("host", selected.host());
         edit.putString("port", String.valueOf(selected.port()));
         edit.putString("password", sessionPassword);
-        edit.putBoolean("protocol_dl", selected.protocolDl);
-        edit.putInt("client_version", ro.exerenrzsampmobile.launcher.utils.ClientVersion.effective(
-                selected.clientVersion, selected.protocolDl));
+
+        ServerProtocolResolver.Protocol proto = selected.detectedProtocol;
+        if (proto == null) {
+            proto = rulesByAddress.containsKey(selected.address)
+                    ? ServerProtocolResolver.classify(rulesByAddress.get(selected.address))
+                    : ServerProtocolResolver.Protocol.UNKNOWN;
+        }
+        boolean isDl = proto == ServerProtocolResolver.Protocol.DL;
+        edit.putBoolean("protocol_dl", isDl);
         edit.apply();
         Utils.saveSettings(requireContext());
 

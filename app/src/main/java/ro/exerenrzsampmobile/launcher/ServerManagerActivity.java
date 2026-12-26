@@ -131,14 +131,6 @@ public class ServerManagerActivity extends AppCompatActivity {
     private void showEditorDialog(ServerManager.ServerEntry existing) {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_server_editor, null);
         EditText etAddress = dialogView.findViewById(R.id.et_address);
-        Switch swProtocolDl = dialogView.findViewById(R.id.sw_protocol_dl);
-        android.widget.Spinner spClientVersion = dialogView.findViewById(R.id.sp_client_version);
-        if (spClientVersion != null) {
-            android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
-                    this, android.R.layout.simple_spinner_item, ro.exerenrzsampmobile.launcher.utils.ClientVersion.LABELS);
-            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            spClientVersion.setAdapter(adapter);
-        }
         dialogView.findViewById(R.id.btn_clear_server_cache).setOnClickListener(x -> {
             ServerAddress.Result addr = ServerAddress.parse(etAddress.getText().toString());
             if (!addr.isValid()) {
@@ -163,14 +155,9 @@ public class ServerManagerActivity extends AppCompatActivity {
         if (existing != null) {
             title = "Edit Server";
             etAddress.setText(existing.address);
-            if (swProtocolDl != null) swProtocolDl.setChecked(existing.protocolDl);
-            if (spClientVersion != null) spClientVersion.setSelection(
-                    ro.exerenrzsampmobile.launcher.utils.ClientVersion.clamp(existing.clientVersion));
             if (swDebugFinish != null) swDebugFinish.setChecked(existing.dlDebugFinish);
         } else {
             title = "Tambah Server Baru";
-            if (swProtocolDl != null) swProtocolDl.setChecked(false);
-            if (spClientVersion != null) spClientVersion.setSelection(ro.exerenrzsampmobile.launcher.utils.ClientVersion.R5);
             if (swDebugFinish != null) swDebugFinish.setChecked(false);
         }
 
@@ -179,11 +166,6 @@ public class ServerManagerActivity extends AppCompatActivity {
                 .setView(dialogView)
                 .setPositiveButton("Simpan", (dialog, which) -> {
                     ServerAddress.Result parsed = ServerAddress.parse(etAddress.getText().toString());
-                    boolean protocolDl = swProtocolDl != null && swProtocolDl.isChecked();
-                    int clientVersion = spClientVersion != null
-                            ? spClientVersion.getSelectedItemPosition()
-                            : ro.exerenrzsampmobile.launcher.utils.ClientVersion.R5;
-                    clientVersion = ro.exerenrzsampmobile.launcher.utils.ClientVersion.clamp(clientVersion);
                     boolean dlDebugFinish = swDebugFinish != null && swDebugFinish.isChecked();
 
                     if (!parsed.isValid()) {
@@ -203,15 +185,12 @@ public class ServerManagerActivity extends AppCompatActivity {
                     if (existing != null) {
                         existing.address = normalizedAddress;
                         existing.hostname = "";
-                        existing.protocolDl = protocolDl;
-                        existing.clientVersion = clientVersion;
                         existing.dlDebugFinish = dlDebugFinish;
                         ServerManager.update(this, existing);
                         Toast.makeText(this, "Server diperbarui", Toast.LENGTH_SHORT).show();
                     } else {
                         ServerManager.ServerEntry entry = new ServerManager.ServerEntry(
-                                String.valueOf(System.nanoTime()), normalizedAddress, false, protocolDl);
-                        entry.clientVersion = clientVersion;
+                                String.valueOf(System.nanoTime()), normalizedAddress, false);
                         entry.dlDebugFinish = dlDebugFinish;
                         ServerManager.add(this, entry);
                         Toast.makeText(this, "Server ditambahkan", Toast.LENGTH_SHORT).show();

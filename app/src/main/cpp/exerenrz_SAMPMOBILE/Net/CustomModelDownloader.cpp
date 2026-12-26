@@ -4,6 +4,7 @@
 #include "../Game/Game.h"
 #include "NetGame.h"
 #include "../Settings.h"
+#include "../ProtocolSession.h"
 #include "../Java/Java.h"
 #include <RakNet/BitStream.h>
 #include <spdlog/spdlog.h>
@@ -126,7 +127,7 @@ void endSession()
 
 void onModelEntry(const ModelEntry& entry)
 {
-	if (!Settings::protocolDl()) return;
+	if (!ProtocolSession::isDl()) return;
 
 	struct PendingRequest {
 		uint8_t fileType;

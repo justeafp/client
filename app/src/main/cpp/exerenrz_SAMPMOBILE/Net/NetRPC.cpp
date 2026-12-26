@@ -1,6 +1,7 @@
 /* @exrn:id-exeren-core */
 #include "../Game/Game.h"
 #include "NetGame.h"
+#include "../ProtocolSession.h"
 #include "CustomModelRegistry.h"
 #include "CustomModelDownloader.h"
 #include "../Settings.h"
@@ -419,7 +420,7 @@ void RequestClass(RPCParameters* rpcParams)
 	uint8_t byteRequestOutcome = 0;
 	PLAYER_SPAWN_INFO SpawnInfo;
 	CLocalPlayer* pLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		if (!bsData.Read(byteRequestOutcome)) { dlLogOnce("RequestClass: read outcome gagal"); return; }
 		uint8_t team = 0, unknown = 0;
 		uint32_t model = 0, customModel = 0;
@@ -691,7 +692,7 @@ void WorldPlayerAdd(RPCParameters* rpcParams)
 	bsData.Read(playerId);
 	bsData.Read(byteTeam);
 	bsData.Read(iSkin);
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		uint32_t customSkin = 0;
 		if (!bsData.Read(customSkin)) {
 			dlLogOnce("WorldPlayerAdd: read custom skin gagal, paket dibuang");
@@ -1413,7 +1414,7 @@ void ShowActor(RPCParameters* rpcParams)
 
 	NEW_ACTOR newActor;
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		uint32_t customSkin = 0;
 		bool ok = bsData.Read(newActor.ActorID) && bsData.Read(newActor.iSkin) && bsData.Read(customSkin) &&
 			bsData.Read(newActor.vecPos.x) && bsData.Read(newActor.vecPos.y) && bsData.Read(newActor.vecPos.z) &&
@@ -1596,7 +1597,7 @@ void RegisterRPCs(RakClientInterface* pRakClient)
 
 	/* Handler DL hanya didaftarkan bila server aktif memakai mode 0.3.DL.
 	 * Mode 0.3.7 tidak mendaftarkan apa pun di sini (nol regresi). */
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		static int s_rpcModelRequestId = dl::RPC_ID_MODEL_REQUEST;
 		static int s_rpcRequestDffId = dl::RPC_ID_REQUEST_DFF;
 		static int s_rpcRequestTxdId = dl::RPC_ID_REQUEST_TXD;

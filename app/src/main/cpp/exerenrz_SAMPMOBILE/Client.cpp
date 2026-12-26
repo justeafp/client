@@ -3,6 +3,7 @@
 #include "BackTrace.h"
 #include "Perf.h"
 #include "Settings.h"
+#include "ProtocolSession.h"
 #include "ClientCmds.h"
 #include "Game/Patches.h"
 #include "Game/Hooks.h"
@@ -120,6 +121,7 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 	spdlog::info("Offline mode: {}", offline_mode);
 
 	Settings::initialize();
+	ProtocolSession::initialize();
 	/* Setelan aksesibilitas "kurangi animasi" dibaca dari settings.json. */
 	UITheme::setReduceMotion(Settings::reduceMotion());
 
@@ -134,13 +136,13 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 	if (Settings::sampversion() == 0) {
 		samp_version = "0.3.7";
 	}
-	else {
+	else if (Settings::sampversion() == 1) {
 		samp_version = "0.3.7-R4";
 	}
 
-	/* Mode 0.3.DL: hanya untuk server yang dikonfigurasi DL. Nilai string ini
+	/* Mode 0.3.DL: latched oleh ProtocolSession (sumber tunggal). Nilai string ini
 	 * BELUM TERVERIFIKASI terhadap klien resmi; lihat docs/DEVELOPMENT.md. */
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		samp_version = "0.3.DL-R1";
 	}
 

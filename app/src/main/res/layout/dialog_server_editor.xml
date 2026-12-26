@@ -35,56 +35,6 @@
         android:textColorHint="#666677"
         android:textSize="@dimen/_9ssp" />
 
-    <!-- Mode protokol: default 0.3.7, aktifkan untuk server 0.3.DL (model custom) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="@font/montserrat"
-            android:text="Mode 0.3.DL (model custom)"
-            android:textColor="#A0A0B0"
-            android:textSize="@dimen/_7ssp"
-            android:textStyle="bold" />
-
-        <Switch
-            android:id="@+id/sw_protocol_dl"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="false" />
-    </LinearLayout>
-
-    <!-- Versi klien (R5/0.3.7, R4, 0.3.DL). Mode DL di atas mengalahkan pilihan ini. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="@font/montserrat"
-            android:text="Versi klien"
-            android:textColor="#A0A0B0"
-            android:textSize="@dimen/_7ssp"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/sp_client_version"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/_32sdp" />
-    </LinearLayout>
-
     <!-- DEBUG ONLY: kirim RPC 184 sekali setelah daftar model diterima (uji M1) -->
 
     <LinearLayout

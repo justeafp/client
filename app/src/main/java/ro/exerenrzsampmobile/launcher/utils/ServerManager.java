@@ -25,10 +25,8 @@ public class ServerManager {
         public transient String password;
         public transient String hostname;
         public boolean favorite;
-        /* Protocol mode per server; legacy records default to 0.3.7. */
-        public boolean protocolDl;
-        /* Versi klien server: ClientVersion.R5/R4/DL. */
-        public int clientVersion = ClientVersion.R5;
+        /* Runtime only: hasil klasifikasi query 'r' (ServerProtocolResolver). null = belum tahu. */
+        public transient ServerProtocolResolver.Protocol detectedProtocol;
         /* Debug-only opt-in to send FinishDownload once; never enabled in release. */
         public boolean dlDebugFinish;
 
@@ -39,29 +37,26 @@ public class ServerManager {
             this.password = "";
             this.hostname = "";
             this.favorite = false;
-            this.protocolDl = false;
             this.dlDebugFinish = false;
         }
 
-        public ServerEntry(String id, String address, boolean favorite, boolean protocolDl) {
+        public ServerEntry(String id, String address, boolean favorite) {
             this.id = id;
             this.address = address;
             this.name = "";
             this.password = "";
             this.hostname = "";
             this.favorite = favorite;
-            this.protocolDl = protocolDl;
             this.dlDebugFinish = false;
         }
 
-        public ServerEntry(String id, String name, String host, int port, String password, boolean favorite, boolean protocolDl) {
+        public ServerEntry(String id, String name, String host, int port, String password, boolean favorite) {
             this.id = id;
             this.name = "";
             this.address = ServerAddress.parse(host + ":" + port).normalized();
             this.password = "";
             this.hostname = "";
             this.favorite = favorite;
-            this.protocolDl = protocolDl;
             this.dlDebugFinish = false;
         }
 
@@ -89,8 +84,6 @@ public class ServerManager {
                 o.put("id", id);
                 o.put("address", address);
                 o.put("favorite", favorite);
-                o.put("protocol_dl", protocolDl);
-                o.put("client_version", clientVersion);
                 o.put("dl_debug_finish", dlDebugFinish);
                 return o;
             } catch (Exception e) {
@@ -116,8 +109,6 @@ public class ServerManager {
                 e.name = "";
                 e.password = "";
                 e.favorite = o.optBoolean("favorite", false);
-                e.protocolDl = o.optBoolean("protocol_dl", false);
-                e.clientVersion = ClientVersion.clamp(o.optInt("client_version", ClientVersion.R5));
                 e.dlDebugFinish = o.optBoolean("dl_debug_finish", false);
             } catch (Exception ignored) {}
             return e;
@@ -264,8 +255,7 @@ public class ServerManager {
         ServerEntry def = new ServerEntry(
                 "default_public",
                 Utils.PUBLIC_SERVER_HOST + ":" + Utils.PUBLIC_SERVER_PORT,
-                true,
-                false
+                true
         );
         list.add(def);
         save(ctx);

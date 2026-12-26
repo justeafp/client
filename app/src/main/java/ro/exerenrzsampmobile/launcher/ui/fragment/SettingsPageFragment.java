@@ -39,7 +39,7 @@ import ro.exerenrzsampmobile.launcher.utils.Utils;
 
 @Obfuscate
 public class SettingsPageFragment extends Fragment {
-    private MaterialAutoCompleteTextView samp_version, game_version, language_select;
+    private MaterialAutoCompleteTextView game_version, language_select;
     private Switch voice, timestamp, fullscreen, displayfps, systemkeyboard, cleo, aml, monet, modloader, modify_files;
     private Switch reduce_motion, crash_report, gyro_aim, discord_rpc;
     private MaterialButton data_full, data_lite, restore_button;
@@ -75,9 +75,6 @@ public class SettingsPageFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        view.findViewById(R.id.sampIcon).setOnClickListener(v ->
-                showOptionInfo("SA-MP Version", "Select whichever SA-MP version you prefer from the dropdown."));
 
         view.findViewById(R.id.gameIcon).setOnClickListener(v ->
                 showOptionInfo("Game Version", "Choose whether to use the old version of the Game or thew Newest, old version supports x32 bit devices Only, and the newest supports x32 and x64 bit devices."));
@@ -133,7 +130,6 @@ public class SettingsPageFragment extends Fragment {
 
 
     private void initViews(View view) {
-        samp_version = view.findViewById(R.id.samp_version);
         game_version = view.findViewById(R.id.game_version);
         language_select = view.findViewById(R.id.language_select);
         game_version_layout = view.findViewById(R.id.game_version_layout);
@@ -178,14 +174,8 @@ public class SettingsPageFragment extends Fragment {
     }
 
     private void setupListeners() {
-        /* indeks 0/1 = perilaku lama; indeks 2 = 0.3.DL (model custom). */
-        String[] items = {"0.3.7", "0.3.7-R4", "0.3.DL"};
-        ArrayAdapter<String> selectCoreAdapter = new ArrayAdapter<>(requireContext(), R.layout.layout_setting_version, items);
-        samp_version.setAdapter(selectCoreAdapter);
-        int versionIdx = settings_prefs.getInt("samp_version", 0);
-        if (versionIdx < 0 || versionIdx >= items.length) versionIdx = 0;
-        samp_version.setText(items[versionIdx], false);
-        samp_version.setOnItemClickListener((adapterView, v, i, l) -> savePreference("samp_version", i));
+        /* Versi protokol kini auto-detect; simpan default 0 (0.3.7) untuk compat lama. */
+        savePreference("samp_version", 0);
 
         /* Pilihan bahasa UI: Otomatis (ikut locale device) / Indonesia / English. */
         String[] languageKeys = {"auto", "id", "en"};

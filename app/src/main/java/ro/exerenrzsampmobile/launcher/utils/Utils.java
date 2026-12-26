@@ -576,11 +576,10 @@ public class Utils {
             jSONObject.getJSONObject("client").getJSONObject("server").put("host", chosenHost);
             jSONObject.getJSONObject("client").getJSONObject("server").put("port", chosenPort);
             jSONObject.getJSONObject("client").getJSONObject("server").put("password", server_prefs.getString("password", ""));
-            /* Mode protokol: DL hanya bila flag server ATAU opsi "0.3.DL" (samp_version=2)
-             * dipilih di Settings. Selain itu perilaku 0.3.7 tidak berubah. */
-            boolean dlRequested = server_prefs.getBoolean("protocol_dl", false)
-                    || settings_prefs.getInt("samp_version", 0) == 2;
-            int serverClientVersion = server_prefs.getInt("client_version", settings_prefs.getInt("samp_version", 0));
+            /* Mode protokol: dari auto-detect (ServerProtocolResolver) yang ditulis
+             * oleh ServersPageFragment.launchGameWithPassword ke samp_server:protocol_dl.
+             * Default false (0.3.7) bila belum ada. */
+            boolean dlRequested = server_prefs.getBoolean("protocol_dl", false);
             if (dlRequested) {
                 jSONObject.getJSONObject("client").getJSONObject("server").put("protocol_dl", true);
                 if (BuildConfig.DEBUG && server_prefs.getBoolean("dl_debug_finish", false)) {
@@ -591,14 +590,16 @@ public class Utils {
                 }
             }
             else {
-                /* Kembali ke 0.3.7: buang sisa flag DL agar tidak terbawa. */
                 jSONObject.getJSONObject("client").getJSONObject("server").remove("protocol_dl");
                 jSONObject.getJSONObject("client").getJSONObject("server").remove("dl_debug_finish");
             }
 
             jSONObject.getJSONObject("client").put("settings", new JSONObject());
             jSONObject.getJSONObject("client").getJSONObject("settings").put("nick_name", settings_prefs.getString("nick_name", "samp_player"));
-            jSONObject.getJSONObject("client").getJSONObject("settings").put("samp_version", serverClientVersion);
+            /* samp_version: dari auto-detect (protocol_dl). Native membaca int:
+             * 0 = 0.3.7, 2 = 0.3.DL -> Client.cpp memilih string 0.3.7 / 0.3.DL-R1. */
+            int sampVersionIdx = dlRequested ? ClientVersion.DL : ClientVersion.R5;
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("samp_version", sampVersionIdx);
             jSONObject.getJSONObject("client").getJSONObject("settings").put("game_version", settings_prefs.getInt("game_version", 0));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("new_interface", settings_prefs.getBoolean("new_interface", false));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("system_keyboard", settings_prefs.getBoolean("system_keyboard", false));

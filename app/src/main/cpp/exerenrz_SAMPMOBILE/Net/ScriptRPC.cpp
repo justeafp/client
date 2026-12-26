@@ -3,6 +3,7 @@
 #include "../Game/Game.h"
 #include "../Game/AudioStream.h"
 #include "../CEF/cef.h"
+#include "../ProtocolSession.h"
 #include "NetGame.h"
 #include "CustomModelRegistry.h"
 
@@ -119,7 +120,7 @@ void ScrSetSpawnInfo(RPCParameters* rpcParams)
 
 	PLAYER_SPAWN_INFO spawnInfo;
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		uint8_t team = 0, unknown = 0;
 		uint32_t model = 0, customModel = 0;
 		sa::CVector pos = {};
@@ -237,7 +238,7 @@ void ScrCreateObject(RPCParameters* rpcParams)
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
 	bsData.Read(ObjectID);
 	bsData.Read(iModel);
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		/* ID negatif di luar placeholder = model custom -> M1: placeholder. */
 		iModel = dl::resolveObjectModel(iModel, dl::g_customModels);
 	}
@@ -493,7 +494,7 @@ void ScrSetPlayerSkin(RPCParameters* rpcParams)
 	int iPlayerID;
 	int iModel;
 	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
-	if (Settings::protocolDl()) {
+	if (ProtocolSession::isDl()) {
 		uint16_t playerId16 = 0;
 		uint32_t skin = 0, customSkin = 0;
 		if (!bsData.Read(playerId16) || !bsData.Read(skin) || !bsData.Read(customSkin) ||

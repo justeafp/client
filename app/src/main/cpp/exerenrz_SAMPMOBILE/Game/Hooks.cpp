@@ -10,6 +10,7 @@
 #include "../Net/OverlayIndex.h"
 #include "../Client.h"
 #include "../Settings.h"
+#include "../ProtocolSession.h"
 #include "ThreadOptimizer.h"
 #include "../Java/Java.h"
 #include "Pickups.h"
@@ -404,7 +405,7 @@ DECL_HOOK(int, OS_FileOpen, int a1, uintptr_t handle, char *name, int a2)
 	/* Overlay aset per server: hanya mode DL. Lookup memori pada snapshot indeks,
 	 * bukan stat/fopen per file. Mode 0.3.7 tidak menjalankan kode ini. */
 	static char overlayPath[0xff];
-	if (Settings::protocolDl() && name != nullptr) {
+	if (ProtocolSession::isDl() && name != nullptr) {
 		dl::OverlaySnapshot index = dl::globalOverlayIndex().snapshot();
 		if (index && !index->empty()) {
 			std::string key = name;

@@ -2,6 +2,7 @@
 #include "../Client.h"
 #include "../Game/Game.h"
 #include "../UI/Loc.h"
+#include "../ProtocolSession.h"
 #include "NetGame.h"
 #include "CustomModelRegistry.h"
 #include "CustomModelDownloader.h"
@@ -542,8 +543,8 @@ void NetGame::Packet_ConnectionSucceeded(Packet* pkt)
 	RakNet::BitStream bsSuccAuth(pkt->data, pkt->length, true);
 	PLAYERID MyPlayerID;
 	unsigned int uiChallenge;
-	/* 0xFD9 = 4057 (0.3.7), 0xFDE = 4062 (0.3.DL). Hanya berubah dalam mode DL. */
-	int iVersion = Settings::protocolDl() ? 0xFDE : 0xFD9;
+	/* 0xFD9 = 4057 (0.3.7), 0xFDE = 4062 (0.3.DL). Sumber: ProtocolSession latch. */
+	int iVersion = ProtocolSession::isDl() ? 0xFDE : 0xFD9;
 	uint8_t byteMod = 1;
 
 	bsSuccAuth.IgnoreBits(8);    // packetId

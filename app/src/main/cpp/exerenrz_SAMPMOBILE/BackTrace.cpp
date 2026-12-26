@@ -2,6 +2,7 @@
 #include "BackTrace.h"
 #include "Crashlytics.h"
 #include "Settings.h"
+#include "ProtocolSession.h"
 #include "Net/CustomModelRegistry.h"
 
 #include <spdlog/spdlog.h>
@@ -54,7 +55,7 @@ void logLastInfo()
 	crash_log("Last Script Command: %s", g_lastScriptCommand.c_str());
 	crash_log("Last Rendered Object Model: %d", g_lastObjectModel);
 	crash_log("0.3.DL mode: %s | registry entries: %d",
-			Settings::protocolDl() ? "ON" : "OFF", (int) dl::g_customModels.size());
+			ProtocolSession::isDl() ? "ON" : "OFF", (int) dl::g_customModels.size());
 	crash_log(" ");
 }
 
