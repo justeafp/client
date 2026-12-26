@@ -1,3 +1,4 @@
+#pragma once
 /* @exrn:id-exeren-core */
 #include <cstdint>
 #include <type_traits>
@@ -10,6 +11,15 @@ public:
 	static constexpr uintptr_t ms_pedModelStore = !VER_x32 ? 0xB5CB80 : 0x915FC8;
 	static constexpr uintptr_t CStreaming_ms_files = !VER_x32 ? 0x972BEC : 0x792D80;
 	static constexpr uintptr_t CStreaming_AddImageToList = !VER_x32 ? 0x39155C : 0x2CF7D1;
+	/* Kapasitas CStore (ref/gtasa-android/src/Code/ModelInfo/ModelInfo.h:37,43).
+	 * Diskonfirmasi lewat ukuran simbol .so: arm64 atomic 0xF6188=72*14000+8,
+	 * ped 0x8258=120*278+8; arm32 atomic 0xBF684=56*14000+4, ped 0x63EC=92*278+4.
+	 * m_nextItem berada di offset 0 (int32) pada tiap store; GetNextItem tidak
+	 * memeriksa batas, jadi kita wajib pre-check sebelum Add*Model. */
+	static constexpr int CStore_pedCapacity = 278;
+	static constexpr int CStore_atomicCapacity = 14000;
+	/* Offset m_nextItem di dalam struct CStore<T,SIZE> (int32 paling depan). */
+	static constexpr uintptr_t CStore_nextItemOffset = 0;
 	static constexpr uintptr_t CPed_ProcessControl = !VER_x32 ? 0x598730 : 0x4A2540;
 	static constexpr uintptr_t CPed_UpdatePosition_BranchBL1 = !VER_x32 ? CPed_ProcessControl + 0x5EC : CPed_ProcessControl + 0x552;
 	static constexpr uintptr_t CWidget_setEnabled = !VER_x32 ? 0x3730B0 : 0x2B3CAC;

@@ -37,6 +37,11 @@ static const uint8_t MODEL_TYPE_OBJECT = 2;
 	 * server-side (storage adalah std::vector<ModelInfo*>). */
 	static const size_t MAX_REGISTRY_ENTRIES = 65536;
 
+/* Rentang slot ms_modelInfoPtrs yang dipakai untuk menampung model DL.
+ * Bagian atas (<18631, kueri tanda tanya) tidak aman; pindai dari 18630 turun. */
+static const int INTERNAL_SLOT_SCAN_HIGH = 18630;
+static const int INTERNAL_SLOT_SCAN_LOW = 15000;
+
 struct ModelEntry {
 	uint8_t type;
 	int32_t newId;
@@ -49,6 +54,17 @@ struct ModelEntry {
 	uint8_t timeOn;
 	uint8_t timeOff;
 	bool liveRegistered = false;
+	/* Slot ms_modelInfoPtrs < 20000 tempat model DL benar-benar terpasang.
+	 * -1 = belum dialokasikan. Saat liveRegistered, resolve* mengembalikan ini. */
+	int32_t internalSlot = -1;
+	/* Kunci kepemilikan slot: (type, dffCrc, txdCrc, baseId). Slot hanya boleh
+	 * dipakai ulang bila kuncinya identik; bila berbeda, slot dianggap milik
+	 * model lain dan tidak disentuh. */
+	bool slotKeyValid = false;
+	uint8_t slotKey_type = 0;
+	uint32_t slotKey_dff = 0;
+	uint32_t slotKey_txd = 0;
+	int32_t slotKey_base = 0;
 };
 
 class CustomModelRegistry {
@@ -166,10 +182,67 @@ public:
 		return false;
 	}
 
+	/* Tetapkan slot internal + kunci kepemilikan untuk sebuah entri. */
+	bool assignSlot(uint8_t type, int32_t newId, int32_t internalSlot)
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		for (auto& e : m_entries) {
+			if (e.type == type && e.newId == newId) {
+				e.internalSlot = internalSlot;
+				e.slotKeyValid = true;
+				e.slotKey_type = e.type;
+				e.slotKey_dff = e.dffChecksum;
+				e.slotKey_txd = e.txdChecksum;
+				e.slotKey_base = e.baseId;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/* true bila slot internal sudah dipegang entri lain dengan kunci berbeda. */
+	bool slotConflict(int32_t internalSlot, uint8_t type, uint32_t dffCrc, uint32_t txdCrc, int32_t baseId) const
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		for (const auto& e : m_entries) {
+			if (e.internalSlot != internalSlot || !e.slotKeyValid) continue;
+			if (e.slotKey_type == type && e.slotKey_dff == dffCrc &&
+					e.slotKey_txd == txdCrc && e.slotKey_base == baseId) {
+				return false;
+			}
+			return true;
+		}
+		return false;
+	}
+
+	/* Slot internal untuk entri (>=0 bila sudah dipetakan). */
+	int32_t internalSlot(uint8_t type, int32_t newId) const
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		for (const auto& e : m_entries) {
+			if (e.type == type && e.newId == newId) return e.internalSlot;
+		}
+		return -1;
+	}
+
+	/* true bila slot internal tidak dipegang entri mana pun. */
+	bool isSlotFree(int32_t internalSlot) const
+	{
+		std::lock_guard<std::mutex> lock(m_mutex);
+		for (const auto& e : m_entries) {
+			if (e.internalSlot == internalSlot) return false;
+		}
+		return true;
+	}
+
 	void clearLiveRegistered()
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
-		for (auto& e : m_entries) e.liveRegistered = false;
+		for (auto& e : m_entries) {
+			e.liveRegistered = false;
+			e.internalSlot = -1;
+			e.slotKeyValid = false;
+		}
 	}
 
 	bool isLiveRegistered(uint8_t type, int32_t newId) const
@@ -189,28 +262,37 @@ private:
 	bool m_debugFinishSent = false;
 };
 
-/* Substitusi skin sesuai aturan M1:
+/* Substitusi skin sesuai aturan M3:
  * - CustomModelID == 0          -> ModelID paket apa adanya (skin 0 valid)
- * - CustomModelID 20001..30000  -> ModelID bila 0..311; else baseId registry; else 0
+ * - CustomModelID 20001..30000  -> bila live & punya slot internal -> slot
+ *                                  (index ms_modelInfoPtrs yang valid);
+ *                                  else ModelID bila 0..311; else baseId; else 0
  * Mengembalikan nilai yang aman diteruskan ke game. */
 inline int32_t resolveSkinModel(int32_t modelId, int32_t customModelId, const CustomModelRegistry& registry)
 {
 	if (customModelId == 0) return modelId;
 	if (customModelId >= MIN_CUSTOM_SKIN_ID && customModelId <= MAX_CUSTOM_SKIN_ID) {
-		/* M3: model custom sudah terdaftar di engine -> pakai newId apa adanya. */
-		if (registry.isLiveRegistered(MODEL_TYPE_SKIN, customModelId)) return customModelId;
+		if (registry.isLiveRegistered(MODEL_TYPE_SKIN, customModelId)) {
+			int32_t slot = registry.internalSlot(MODEL_TYPE_SKIN, customModelId);
+			if (slot >= 0) return slot;
+			return customModelId;
+		}
 		if (modelId >= 0 && modelId <= 311) return modelId;
 		return registry.skinBaseId(customModelId);
 	}
 	return modelId;
 }
 
-/* Substitusi objek: ID negatif (custom) di luar placeholder -> 18631 (M1),
- * kecuali sudah liveRegistered (M3) -> pakai newId apa adanya. */
+/* Substitusi objek: ID negatif (custom) di luar placeholder -> slot internal
+ * bila sudah live (M3); else 18631 placeholder. */
 inline int32_t resolveObjectModel(int32_t modelId, const CustomModelRegistry& registry)
 {
 	if (modelId >= MIN_CUSTOM_OBJECT_ID && modelId <= MAX_CUSTOM_OBJECT_ID) {
-		if (registry.isLiveRegistered(MODEL_TYPE_OBJECT, modelId)) return modelId;
+		if (registry.isLiveRegistered(MODEL_TYPE_OBJECT, modelId)) {
+			int32_t slot = registry.internalSlot(MODEL_TYPE_OBJECT, modelId);
+			if (slot >= 0) return slot;
+			return modelId;
+		}
 		return QUESTION_MARK_MODEL_ID;
 	}
 	if (modelId < 0 && modelId != QUESTION_MARK_MODEL_ID) return QUESTION_MARK_MODEL_ID;

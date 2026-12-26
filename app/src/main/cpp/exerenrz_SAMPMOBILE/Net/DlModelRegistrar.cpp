@@ -6,6 +6,9 @@
 #include "../Game/Game.h"
 #include "../GameSA/include/TxdStore.h"
 #include "../GameSA/include/Model/BaseModelInfo.h"
+#include "../GameSA/include/StreamingInfo.h"
+#include "../Memory/include/Memory.h"
+#include "../Addr.h"
 #include <spdlog/spdlog.h>
 #include <zlib.h>
 #include <algorithm>
@@ -73,6 +76,33 @@ std::string cacheFileName(uint32_t crc, const char* ext)
 	char buf[24];
 	std::snprintf(buf, sizeof(buf), "%08x.%s", crc, ext);
 	return std::string(buf);
+}
+
+/* Nama model/entri IMG berdasarkan slot internal: "dl<slot>" (<= 8 char). */
+std::string slotModelName(int32_t internalSlot)
+{
+	char buf[16];
+	std::snprintf(buf, sizeof(buf), "dl%d", internalSlot);
+	return std::string(buf);
+}
+
+/* Baca m_nextItem dari CStore (offset 0, int32) untuk pre-check kapasitas.
+ * Store bersifat static (tidak di dynamic symtab), jadi pakai Addr.h. */
+int32_t storeItemsUsed(uintptr_t storeAddr)
+{
+	if (!storeAddr) return -1;
+	uintptr_t lib = g_saSym->GetLibAddr();
+	if (!lib) return -1;
+	return *reinterpret_cast<int32_t*>(lib + storeAddr);
+}
+
+bool storeHasCapacity(bool isSkin)
+{
+	uintptr_t storeAddr = isSkin ? addr::ms_pedModelStore : addr::ms_atomicModelStore;
+	int capacity = isSkin ? addr::CStore_pedCapacity : addr::CStore_atomicCapacity;
+	int32_t used = storeItemsUsed(storeAddr);
+	if (used < 0) return false;
+	return used < capacity;
 }
 
 bool readFileBytes(const std::string& absPath, std::vector<uint8_t>& out, std::string& err)
@@ -167,6 +197,7 @@ struct ModelFiles {
 	std::vector<uint8_t> txd;
 	std::string dffBase;
 	std::string txdBase;
+	int32_t slot = -1;
 };
 
 bool loadModelFiles(const std::string& host, int port, const ModelEntry& entry, ModelFiles& out, std::string& err)
@@ -176,8 +207,6 @@ bool loadModelFiles(const std::string& host, int port, const ModelEntry& entry, 
 		return false;
 	}
 	out.entry = entry;
-	out.dffBase = crcBaseName(entry.dffChecksum);
-	out.txdBase = crcBaseName(entry.txdChecksum);
 
 	std::string rel, abs, perr;
 	if (!buildCacheRelPath(host, port, cacheFileName(entry.dffChecksum, "dff"), rel, perr)) {
@@ -222,10 +251,17 @@ void registerCustomModelsImpl(const char* host, int port)
 	const std::string key = serverKey(host, port);
 	const std::vector<ModelEntry> entries = g_customModels.snapshot();
 
+	/* Fase 1: muat file & tentukan slot internal tiap model.
+	 * Nama model/entri bergantung pada slot, jadi alokasi slot harus lebih dulu. */
+	auto modelInfoPtrs = g_saSym->GetSymbol<sa::CBaseModelInfo**>("_ZN10CModelInfo16ms_modelInfoPtrsE");
+	if (!modelInfoPtrs) {
+		spdlog::error("0.3.DL M3: simbol ms_modelInfoPtrs tidak ditemukan");
+		return;
+	}
 	std::vector<ModelFiles> models;
-	std::vector<ImgFileEntry> imgEntries;
-	std::set<std::string> seenNames;
 	int skippedFiles = 0;
+	int32_t nextSlot = INTERNAL_SLOT_SCAN_HIGH;
+	int slotExhausted = 0;
 
 	for (const ModelEntry& entry : entries) {
 		ModelFiles files;
@@ -236,8 +272,49 @@ void registerCustomModelsImpl(const char* host, int port)
 				entry.type == MODEL_TYPE_SKIN ? "skin" : "objek", entry.newId, err);
 			continue;
 		}
-		const std::string dffName = files.dffBase + ".dff";
-		const std::string txdName = files.txdBase + ".txd";
+		files.dffBase = crcBaseName(entry.dffChecksum);
+		files.txdBase = crcBaseName(entry.txdChecksum);
+
+		int32_t slot = entry.internalSlot;
+		if (slot < 0) {
+			/* Pindai turun dari 18630 ke 15000 untuk slot kosong.
+			 * Slot dianggap bebas bila: tidak dipegang entri registry lain,
+			 * tidak konflik kunci kepemilikan, dan modelInfoPtrs[slot]==nullptr
+			 * (slot engine benar-benar belum dipakai). */
+			while (nextSlot >= INTERNAL_SLOT_SCAN_LOW) {
+				int32_t s = nextSlot--;
+				if (modelInfoPtrs[s] != nullptr) continue;
+				if (!g_customModels.isSlotFree(s)) continue;
+				if (g_customModels.slotConflict(s, entry.type, entry.dffChecksum,
+						entry.txdChecksum, entry.baseId)) continue;
+				slot = s;
+				break;
+			}
+		}
+		if (slot < 0) {
+			++slotExhausted;
+			spdlog::warn("0.3.DL M3: slot internal habis untuk {} newId={} (rentang {}-{}) -- model dilewati",
+				entry.type == MODEL_TYPE_SKIN ? "skin" : "objek", entry.newId,
+				INTERNAL_SLOT_SCAN_LOW, INTERNAL_SLOT_SCAN_HIGH);
+			continue;
+		}
+		files.slot = slot;
+		models.push_back(std::move(files));
+	}
+
+	if (models.empty()) {
+		spdlog::info("0.3.DL M3: tidak ada model valid di batch {} (entri={}, dilewati={}, slot habis={}) -- IMG tidak dijalankan",
+			key, entries.size(), skippedFiles, slotExhausted);
+		return;
+	}
+
+	/* Fase 2: bangun entri IMG dengan nama dl<slot>.dff / dl<slot>.txd. */
+	std::vector<ImgFileEntry> imgEntries;
+	std::set<std::string> seenNames;
+	for (const ModelFiles& files : models) {
+		const std::string base = slotModelName(files.slot);
+		const std::string dffName = base + ".dff";
+		const std::string txdName = base + ".txd";
 		if (seenNames.insert(dffName).second) {
 			ImgFileEntry imgEntry;
 			imgEntry.name = dffName;
@@ -250,38 +327,27 @@ void registerCustomModelsImpl(const char* host, int port)
 			imgEntry.data = files.txd;
 			imgEntries.push_back(std::move(imgEntry));
 		}
-		models.push_back(std::move(files));
 	}
 
-	if (models.empty()) {
-		spdlog::info("0.3.DL M3: tidak ada model valid di batch {} (entri={}, dilewati={}) -- IMG tidak dijalankan",
-			key, entries.size(), skippedFiles);
-		return;
-	}
-
+	/* Nama IMG dari hash batch ter-sort agar unik per batch: dl_<hash8>.img. */
 	const std::string signature = computeImgSignatureHex(imgEntries);
+	const std::string imgName = "dl_" + signature.substr(0, 8) + ".img";
+
 	std::string imgRel, imgErr;
-	if (!buildCacheRelPath(hostStr, port, "dl.img", imgRel, imgErr)) {
-		spdlog::error("0.3.DL M3: gagal menyusun path dl.img: {}", imgErr);
+	if (!buildCacheRelPath(hostStr, port, imgName, imgRel, imgErr)) {
+		spdlog::error("0.3.DL M3: gagal menyusun path {}: {}", imgName, imgErr);
 		return;
 	}
 	const std::string imgAbs = absPathForRel(imgRel);
 
-	bool alreadyRegistered = false;
-	bool sigChangedOnRegisteredPath = false;
 	{
 		std::lock_guard<std::mutex> lock(processState().mutex);
-		alreadyRegistered = processState().registeredPaths.count(imgRel) > 0;
 		auto it = processState().lastSigByServer.find(key);
 		bool sameSig = (it != processState().lastSigByServer.end() && it->second == signature);
-		if (alreadyRegistered && sameSig) {
-			spdlog::info("0.3.DL M3: dl.img {} sudah terdaftar dan .sig tidak berubah untuk {} -- skip", imgRel, key);
+		if (sameSig && processState().registeredPaths.count(imgRel) > 0) {
+			spdlog::info("0.3.DL M3: {} sudah terdaftar dan sig tidak berubah untuk {} -- skip", imgRel, key);
 			return;
 		}
-		if (alreadyRegistered && !sameSig) sigChangedOnRegisteredPath = true;
-	}
-	if (sigChangedOnRegisteredPath) {
-		spdlog::warn("0.3.DL M3: .sig berubah untuk {}, overwrite dl.img -- re-register belum terverifikasi di perangkat", key);
 	}
 
 	std::error_code ec;
@@ -299,16 +365,18 @@ void registerCustomModelsImpl(const char* host, int port)
 		verifyImgSignature(imgAbs, imgEntries, sigErr);
 	if (!reuseImg) {
 		if (!writeImgVer2(imgAbs, imgEntries, imgErr)) {
-			spdlog::error("0.3.DL M3: gagal menulis dl.img: {}", imgErr);
+			spdlog::error("0.3.DL M3: gagal menulis {}: {}", imgName, imgErr);
 			return;
 		}
 		if (!writeImgSignature(imgAbs, imgEntries, sigErr)) {
-			spdlog::error("0.3.DL M3: gagal menulis dl.img.sig: {}", sigErr);
+			spdlog::error("0.3.DL M3: gagal menulis {}.sig: {}", imgName, sigErr);
 			return;
 		}
-		spdlog::info("0.3.DL M3: dl.img ditulis ({} entri, sig={})", imgEntries.size(), signature);
+		spdlog::info("0.3.DL M3: {} ditulis ({} entri, sig={})", imgName, imgEntries.size(), signature);
 	}
 
+	/* Daftarkan IMG. bRegisterFiles=false: AddImageToList tidak memanggil
+	 * LoadCdDirectory, jadi direktori dimuat manual di langkah berikut. */
 	const int32_t imgIndex = Memory::callFunction<int32_t>("_ZN10CStreaming14AddImageToListEPKcb", imgRel.c_str(), false);
 	if (imgIndex < 0 || imgIndex >= kMaxImageLists) {
 		spdlog::error("0.3.DL M3: AddImageToList({}) gagal (index={})", imgRel, imgIndex);
@@ -325,49 +393,55 @@ void registerCustomModelsImpl(const char* host, int port)
 		return;
 	}
 
-	{
-		std::lock_guard<std::mutex> lock(processState().mutex);
-		processState().registeredPaths.insert(imgRel);
-		processState().lastSigByServer[key] = signature;
-	}
-	spdlog::info("0.3.DL M3: dl.img terdaftar di ms_files[{}] path={}", imgIndex, imgRel);
-
-	auto modelInfoPtrs = g_saSym->GetSymbol<sa::CBaseModelInfo**>("_ZN10CModelInfo16ms_modelInfoPtrsE");
-	if (!modelInfoPtrs) {
-		spdlog::error("0.3.DL M3: simbol ms_modelInfoPtrs tidak ditemukan");
-		return;
-	}
-
+	/* Pasang model info + nama + txd SEBELUM LoadCdDirectory, karena
+	 * LoadCdDirectory memetakan .dff ke slot lewat nama (GetUppercaseKey). */
 	int registered = 0;
 	int failed = 0;
 	for (const ModelFiles& files : models) {
 		const ModelEntry& entry = files.entry;
 		const bool isSkin = entry.type == MODEL_TYPE_SKIN;
 		const char* kind = isSkin ? "skin" : "objek";
+		const int32_t slot = files.slot;
+		const std::string base = slotModelName(slot);
 
-		if (entry.newId < 0 || entry.newId >= kModelInfoCount) {
-			spdlog::warn("0.3.DL M3: alokasi {} newId={} gagal: di luar jangkauan ms_modelInfoPtrs[{}] -- model dilewati",
-				kind, entry.newId, kModelInfoCount);
+		if (slot < 0 || slot >= kModelInfoCount) {
+			spdlog::warn("0.3.DL M3: slot {} di luar jangkauan ms_modelInfoPtrs[{}] -- model dilewati",
+				slot, kModelInfoCount);
 			++failed;
 			continue;
 		}
 
-		sa::CBaseModelInfo* model = modelInfoPtrs[entry.newId];
+		/* Pre-check kapasitas store: GetNextItem tidak memeriksa batas, jadi
+		 * Add*Model pada store penuh akan menulis melewati array (korupsi heap). */
+		bool modelExisted = modelInfoPtrs[slot] != nullptr;
+		if (!modelExisted && !storeHasCapacity(isSkin)) {
+			spdlog::warn("0.3.DL M3: store {} penuh, slot {} tidak bisa dialokasikan -- model dilewati",
+				kind, slot);
+			++failed;
+			continue;
+		}
+
+		sa::CBaseModelInfo* model = modelInfoPtrs[slot];
 		if (!model) {
 			const char* addSymbol = isSkin ? "_ZN10CModelInfo11AddPedModelEi" : "_ZN10CModelInfo14AddAtomicModelEi";
-			model = Memory::callFunction<sa::CBaseModelInfo*>(addSymbol, entry.newId);
+			model = Memory::callFunction<sa::CBaseModelInfo*>(addSymbol, slot);
 		}
 		if (!model) {
-			spdlog::warn("0.3.DL M3: alokasi {} newId={} gagal (store penuh / Add*Model null) -- model dilewati",
-				kind, entry.newId);
+			spdlog::warn("0.3.DL M3: alokasi {} slot={} gagal (Add*Model null) -- model dilewati", kind, slot);
 			++failed;
 			continue;
 		}
 
-		applyModelName(model, files.dffBase);
+		applyModelName(model, base);
 		std::string txdErr;
-		if (!applyTexDictionary(model, files.txdBase, txdErr)) {
-			spdlog::warn("0.3.DL M3: SetTexDictionary newId={} gagal: {} -- model dilewati", entry.newId, txdErr);
+		if (!applyTexDictionary(model, base, txdErr)) {
+			spdlog::warn("0.3.DL M3: SetTexDictionary slot={} gagal: {} -- model dilewati", slot, txdErr);
+			++failed;
+			continue;
+		}
+
+		if (!g_customModels.assignSlot(entry.type, entry.newId, slot)) {
+			spdlog::warn("0.3.DL M3: assignSlot newId={} gagal (entri hilang)", entry.newId);
 			++failed;
 			continue;
 		}
@@ -378,11 +452,42 @@ void registerCustomModelsImpl(const char* host, int port)
 		}
 
 		++registered;
-		spdlog::info("0.3.DL M3: {} newId={} terdaftar (dff={}, txd={})", kind, entry.newId, files.dffBase, files.txdBase);
+		spdlog::info("0.3.DL M3: {} newId={} -> slot={} terdaftar (model={})", kind, entry.newId, slot, base);
 	}
 
-	spdlog::info("0.3.DL M3: batch selesai {}: {} model terdaftar, {} gagal, {} dilewati (entri registry={})",
-		key, registered, failed, skippedFiles, entries.size());
+	/* Muat direktori IMG sekarang: memetakan dl<slot>.dff/.txd ke CdPosn/CdSize
+	 * pada ms_aInfoForModel[slot] dan ms_aInfoForModel[RESOURCE_ID_TXD+tid]. */
+	Memory::callFunction("_ZN10CStreaming15LoadCdDirectoryEPKci", imgRel.c_str(), (int32_t) imgIndex);
+
+	/* Verifikasi: setiap slot terdaftar harus punya CdSize>0 dan imgId==imgIndex. */
+	auto infoForModel = g_saSym->GetSymbol<sa::CStreamingInfo*>("_ZN10CStreaming16ms_aInfoForModelE");
+	int verified = 0;
+	if (infoForModel) {
+		for (const ModelFiles& files : models) {
+			const ModelEntry& entry = files.entry;
+			if (!g_customModels.isLiveRegistered(entry.type, entry.newId)) continue;
+			int32_t slot = g_customModels.internalSlot(entry.type, entry.newId);
+			if (slot < 0 || slot >= kModelInfoCount) continue;
+			const sa::CStreamingInfo& info = infoForModel[slot];
+			if (info.m_nCdSize > 0 && info.m_nImage == (uint8_t) imgIndex) {
+				++verified;
+			} else {
+				spdlog::warn("0.3.DL M3: verifikasi CdSize/imgId gagal untuk slot={} (size={}, img={}, harus img={})",
+					slot, info.m_nCdSize, (int) info.m_nImage, imgIndex);
+			}
+		}
+	} else {
+		spdlog::warn("0.3.DL M3: simbol ms_aInfoForModel tidak ditemukan -- verifikasi CdSize dilewati");
+	}
+
+	{
+		std::lock_guard<std::mutex> lock(processState().mutex);
+		processState().registeredPaths.insert(imgRel);
+		processState().lastSigByServer[key] = signature;
+	}
+
+	spdlog::info("0.3.DL M3: batch selesai {}: {} terdaftar, {} terverifikasi, {} gagal, {} dilewati, {} slot habis (ms_files[{}], entri registry={})",
+		key, registered, verified, failed, skippedFiles, slotExhausted, imgIndex, entries.size());
 }
 
 } // namespace

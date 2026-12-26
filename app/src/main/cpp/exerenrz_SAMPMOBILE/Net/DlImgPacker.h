@@ -14,8 +14,9 @@
  *       +8  nama[24] (NUL-terminated, maks 23 karakter)
  *   - Satu sektor = 2048 byte; data tiap file dipadatkan ke kelipatan sektor.
  *
- * Nama entri yang disarankan: "0x%08x.dff" / "0x%08x.txd" (CRC32 isi file),
- * selaras dengan nama file unduhan di cache Java.
+ * Nama entri: "dl<slot>.dff" / "dl<slot>.txd" (slot = index internal
+ * ms_modelInfoPtrs), selaras dengan SetModelName/SetTexDictionary sehingga
+ * LoadCdDirectory memetakan entri ke slot via GetUppercaseKey(nama).
  */
 
 #include <cstddef>
