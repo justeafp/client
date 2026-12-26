@@ -232,9 +232,11 @@ DECL_HOOK(void, CPed_ProcessControl, sa::CPed* _this)
 		Memory::restoreNop(g_saSym->Abs<uintptr_t>(addr::pedRots));
 
 		// Block Punch: update state SEBELUM orig CPed_ProcessControl membaca pad keys.
-		// Ini single point yang mengelola KEY_HANDBRAKE + KEY_JUMP per frame.
-		EXRN_PERF_SCOPE("Pad::BlockPunch.Update");
-		g_blockPunch.Update();
+		// Hanya untuk ped lokal; pakai pointer dari hook, jangan konstruksi CPlayerPed.
+		if (_this && _this == GamePool_FindPlayerPed()) {
+			EXRN_PERF_SCOPE("Pad::BlockPunch.Update");
+			g_blockPunch.Update(_this);
+		}
 
 		// call orig
 		CPed_ProcessControl(_this);

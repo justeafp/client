@@ -16,6 +16,13 @@ static const int BLOCK_ENGAGE_DELAY = 2;   /* HANDBRAKE dulu 2 frame sebelum JUM
 static const int BLOCK_REARM_DELAY  = 5;   /* jeda setelah lepas sebelum bisa engage lagi -> anti double-jump */
 static const int BLOCK_GRACE_FRAMES = 15;  /* toleransi flicker ~250ms sebelum block dipaksa lepas */
 
+static uint8_t GetPedWeaponType(const sa::CPed* pPed)
+{
+	if (!pPed || pPed->m_nActiveWeaponSlot >= sa::NUM_WEAPON_SLOTS)
+		return 0;
+	return static_cast<uint8_t>(pPed->m_aWeapons[pPed->m_nActiveWeaponSlot].dwType);
+}
+
 BlockPunchController g_blockPunch;
 
 BlockPunchController::BlockPunchController()
@@ -79,6 +86,11 @@ void BlockPunchController::ClearKeys()
 
 bool BlockPunchController::CanBlock() const
 {
+	return CanBlock(GamePool_FindPlayerPed());
+}
+
+bool BlockPunchController::CanBlock(const sa::CPed* pPed) const
+{
 	if (!pNetGame || !pGame)
 		return false;
 
@@ -94,18 +106,22 @@ bool BlockPunchController::CanBlock() const
 	if (!pGame->IsGameInputEnabled())
 		return false;
 
-	CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
-	if (!pPlayerPed || pPlayerPed->IsDead() || pPlayerPed->IsInVehicle() || pPlayerPed->IsAPassenger())
+	if (!pPed || pPed->m_fHealth <= 0.0f || pPed->IsInVehicle() || pPed->IsAPassenger())
 		return false;
 
 	/* Hanya izinkan block saat memegang senjata melee / tangan kosong (weapon 0..15) */
-	if (pPlayerPed->GetCurrentWeapon() > 15)
+	if (GetPedWeaponType(pPed) > 15)
 		return false;
 
 	return true;
 }
 
 bool BlockPunchController::IsBlockForbidden() const
+{
+	return IsBlockForbidden(GamePool_FindPlayerPed());
+}
+
+bool BlockPunchController::IsBlockForbidden(const sa::CPed* pPed) const
 {
 	/* Kondisi "hard fail": block harus langsung berhenti, tanpa grace window.
 	 * Daftar ini sengaja TIDAK termasuk perubahan senjata (soft fail) supaya
@@ -125,8 +141,7 @@ bool BlockPunchController::IsBlockForbidden() const
 	if (!pGame->IsGameInputEnabled())
 		return true;
 
-	CPlayerPed* pPlayerPed = pGame->FindPlayerPed();
-	if (!pPlayerPed || pPlayerPed->IsDead() || pPlayerPed->IsInVehicle() || pPlayerPed->IsAPassenger())
+	if (!pPed || pPed->m_fHealth <= 0.0f || pPed->IsInVehicle() || pPed->IsAPassenger())
 		return true;
 
 	return false;
@@ -161,32 +176,32 @@ void BlockPunchController::OnAppPause()
 	ResetAll("app-pause");
 }
 
-void BlockPunchController::Update()
+void BlockPunchController::Update(sa::CPed* pPed)
 {
 	CheckInvariant();
-	bool possible = CanBlock();
+	bool possible = CanBlock(pPed);
 
 	/* Reset penuh saat konteks berubah: masuk/keluar kendaraan, mati, ganti senjata
 	 * ke non-melee, atau input dimatikan. Sebelumnya hanya IsBlockForbidden yang dicek,
 	 * sehingga state klaim/key bisa tertinggal. */
-	CPlayerPed* ped = pGame ? pGame->FindPlayerPed() : nullptr;
-	bool vehicleChanged = (ped != nullptr) && (ped->IsInVehicle() || ped->IsAPassenger()) != m_bWasInVehicle;
-	bool deadNow = (ped == nullptr) || ped->IsDead();
-	bool weaponNow = ped != nullptr && ped->GetCurrentWeapon() > 15;
+	bool inVehicleNow = pPed != nullptr && (pPed->IsInVehicle() || pPed->IsAPassenger());
+	bool vehicleChanged = (pPed != nullptr) && (inVehicleNow != m_bWasInVehicle);
+	bool deadNow = (pPed == nullptr) || pPed->m_fHealth <= 0.0f;
+	bool weaponNow = pPed != nullptr && GetPedWeaponType(pPed) > 15;
 	if (vehicleChanged || (deadNow && !m_bWasDead) || (weaponNow && !m_bWasNonMelee)) {
 		ResetAll(vehicleChanged ? "vehicle" : (deadNow ? "dead" : "weapon"));
 	}
-	if (ped != nullptr) {
-		m_bWasInVehicle = ped->IsInVehicle() || ped->IsAPassenger();
+	if (pPed != nullptr) {
+		m_bWasInVehicle = inVehicleNow;
 	}
 	m_bWasDead = deadNow;
 	m_bWasNonMelee = weaponNow;
 
 	/* Kondisi hard-fail (mati / masuk mobil / UI terbuka / input off / tombol mati)
 	 * langsung lepas tanpa grace window. */
-	if (IsBlockForbidden())
+	if (IsBlockForbidden(pPed))
 	{
-		if (m_bEngaged || m_bHeld)
+		if (m_bEngaged || m_bHeld || m_bSuppressJump)
 			ForceRelease();
 		m_bWasPossible = false;
 		return;

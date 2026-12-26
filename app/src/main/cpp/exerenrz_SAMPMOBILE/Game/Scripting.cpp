@@ -30,6 +30,9 @@ std::string g_lastScriptCommand;
 
 int ScriptCommand(const SCRIPT_COMMAND* pScriptCommand, ...)
 {
+	if (!pScriptCommand || !gst)
+		return 0;
+
 //	spdlog::info("ScriptCommand: 0x{}", dec2hex(pScriptCommand->OpCode));
 
 	g_lastScriptCommand = "0x" + dec2hex(pScriptCommand->OpCode);

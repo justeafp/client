@@ -15,11 +15,13 @@ CPlayerPed::CPlayerPed()
 {
 	m_gtaId = 1;
 	m_ped = GamePool_FindPlayerPed();
-	m_entity = GamePool_FindPlayerPed();
+	m_entity = m_ped;
 	m_bytePlayerNumber = 0;
 	SetPlayerPedPtrRecord(m_bytePlayerNumber, m_ped);
-	ScriptCommand(&set_actor_weapon_droppable, m_gtaId, 1);
-	ScriptCommand(&set_actor_can_be_decapitated, m_gtaId, 0);
+	if (m_ped && GamePool_Ped_GetAt(m_gtaId)) {
+		ScriptCommand(&set_actor_weapon_droppable, m_gtaId, 1);
+		ScriptCommand(&set_actor_can_be_decapitated, m_gtaId, 0);
+	}
 
 	m_bCuffedState = false;
 	m_bCarryState = false;

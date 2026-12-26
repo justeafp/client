@@ -1,6 +1,8 @@
 #pragma once
 /* @exrn:id-exeren-core */
 
+namespace sa { struct CPed; }
+
 /* BlockPunchController
  *
  * Single source of truth untuk tombol "Block Punch" (tombol DEFF / nahan pukulan).
@@ -35,8 +37,8 @@ public:
 	/* Reset penuh saat aplikasi pause / kehilangan fokus (onPause / onWindowFocusChanged). */
 	void OnAppPause();
 
-	/* Dipanggil setiap frame. Mengelola state key & hysteresis. */
-	void Update();
+	/* Dipanggil setiap frame dengan ped lokal dari hook. Mengelola state key & hysteresis. */
+	void Update(sa::CPed* pPed);
 
 	/* Apakah block sedang aktif (key sudah/akan dipasang). */
 	bool IsEngaged() const { return m_bEngaged; }
@@ -51,6 +53,8 @@ public:
 	static bool IsEnabled() { return m_bEnabled; }
 
 private:
+	bool CanBlock(const sa::CPed* pPed) const;
+	bool IsBlockForbidden(const sa::CPed* pPed) const;
 	void ApplyKeys(bool jump);
 	void ClearKeys();
 	/* Self-healing: lepas semua override/klaim bila tombol tidak aktif terlalu lama. */
