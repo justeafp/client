@@ -10,6 +10,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -17,6 +19,9 @@ import android.widget.FrameLayout;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayInputStream;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -149,13 +154,24 @@ public class CEFBrowser {
 
     public interface Listener {
         void onCEFEvent(String eventName, String eventData);
+
+        default void onOmpCefEmit(String browserId, String eventName, String argsJson) {
+        }
+
+        default void onOmpCefBrowserCreateResult(String browserId, boolean success, int code, String reason) {
+        }
     }
 
     private final Listener listener;
+    private volatile OmpCefResourceCache ompCefResources;
 
     public CEFBrowser(SAMP samp, Listener listener) {
         this.samp = samp;
         this.listener = listener;
+    }
+
+    public void setOmpCefResources(OmpCefResourceCache resources) {
+        this.ompCefResources = resources;
     }
 
     private static boolean optFlexibleBool(JSONObject obj, String key, boolean fallback) {
@@ -225,10 +241,13 @@ public class CEFBrowser {
 
     private void configureSecurity(CEFWebView webView, boolean remote) {
         WebSettings ws = webView.getSettings();
-        ws.setAllowFileAccess(!remote);
+        ws.setAllowFileAccess(false);
         ws.setAllowContentAccess(false);
-        ws.setAllowFileAccessFromFileURLs(!remote);
-        ws.setAllowUniversalAccessFromFileURLs(!remote);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setAllowUniversalAccessFromFileURLs(false);
+        if (remote) {
+            ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -285,6 +304,22 @@ public class CEFBrowser {
                     }
                     return true;
                 }
+
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                    try {
+                        if (request != null && request.getUrl() != null) {
+                            String url = request.getUrl().toString();
+                            if (url.startsWith("http://cef/") || url.startsWith("cef://")) {
+                                WebResourceResponse res = serveCefResource(url);
+                                if (res != null) return res;
+                            }
+                        }
+                    } catch (Throwable e) {
+                        Log.w(TAG, "shouldInterceptRequest error: " + e.getMessage());
+                    }
+                    return super.shouldInterceptRequest(view, request);
+                }
             });
 
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -310,6 +345,43 @@ public class CEFBrowser {
             Log.e(TAG, "Error in ensureBrowser: " + e.getMessage());
             return null;
         }
+    }
+
+    private WebResourceResponse serveCefResource(String url) {
+        String pathPart = url.startsWith("cef://") ? url.substring(6) : url.substring(11);
+        int cut = pathPart.indexOf('?');
+        if (cut >= 0) pathPart = pathPart.substring(0, cut);
+        cut = pathPart.indexOf('#');
+        if (cut >= 0) pathPart = pathPart.substring(0, cut);
+        int slash = pathPart.indexOf('/');
+        if (slash <= 0 || slash + 1 >= pathPart.length()) return null;
+        String resource = pathPart.substring(0, slash);
+        String internal = pathPart.substring(slash + 1);
+
+        String decoded;
+        try {
+            decoded = URLDecoder.decode(internal.replace("+", "%2B"), "UTF-8");
+        } catch (Exception e) {
+            decoded = internal;
+        }
+        decoded = decoded.replace('\\', '/');
+        if (decoded.contains("..") || decoded.contains("~")) {
+            return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", null,
+                    new ByteArrayInputStream(new byte[0]));
+        }
+        String mime = OmpCefResourceCache.mimeType(decoded);
+        if (mime == null) {
+            return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", null,
+                    new ByteArrayInputStream(new byte[0]));
+        }
+        OmpCefResourceCache cache = ompCefResources;
+        byte[] data = cache == null ? null : cache.getFile(resource, decoded);
+        if (data == null) {
+            Log.d(TAG, "Resource omp-cef tidak ditemukan: " + resource + "/" + decoded);
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", null,
+                    new ByteArrayInputStream(new byte[0]));
+        }
+        return new WebResourceResponse(mime, "UTF-8", 200, "OK", null, new ByteArrayInputStream(data));
     }
 
     private void applyRect(BrowserInstance instance, BrowserOptions options) {
@@ -377,30 +449,51 @@ public class CEFBrowser {
         showBrowser(assetPath, jsonData, CefOwner.FA);
     }
 
+    private void notifyOmpCefCreateResult(CefOwner owner, String jsonData, boolean success, int code, String reason) {
+        if (owner != CefOwner.OMPCEF || listener == null) return;
+        String requested = "";
+        if (jsonData != null) {
+            try {
+                requested = new JSONObject(jsonData).optString("browser_id", "");
+            } catch (Exception ignored) {
+            }
+        }
+        String id = CefUrlPolicy.isSafeRemoteBrowserId(requested) ? owner.namespace(requested) : "omp." + requested;
+        listener.onOmpCefBrowserCreateResult(id, success, code, reason);
+    }
+
+    private void listenerCreateResult(String id, boolean success, int code, String reason) {
+        if (listener == null || id == null || !id.startsWith("omp.")) return;
+        listener.onOmpCefBrowserCreateResult(id, success, code, reason);
+    }
+
     public void showBrowser(final String assetPath, final String jsonData, final CefOwner owner) {
         samp.runOnUiThread(() -> {
             try {
                 if (assetPath == null || assetPath.isEmpty()) return;
                 if (CefUrlPolicy.isBlockedScheme(assetPath)) {
                     Log.e(TAG, "showBrowser: blocked scheme");
+                    notifyOmpCefCreateResult(owner, jsonData, false, 1, "blocked_url");
                     return;
                 }
                 boolean remote = CefUrlPolicy.isRemoteUrl(assetPath);
                 BrowserOptions options = parseOptions(jsonData, assetPath, owner);
+                if (remote && assetPath.length() > CefUrlPolicy.MAX_URL_LENGTH) {
+                    Log.e(TAG, "showBrowser: URL terlalu panjang");
+                    listenerCreateResult(options.id, false, 2, "url_too_long");
+                    return;
+                }
                 BrowserInstance instance = ensureBrowser(options.id, owner, remote);
                 if (instance == null) return;
 
                 String resolvedUrl;
                 if (remote) {
-                    if (assetPath.length() > CefUrlPolicy.MAX_URL_LENGTH) {
-                        Log.e(TAG, "showBrowser: URL terlalu panjang");
-                        return;
-                    }
                     resolvedUrl = assetPath;
                 } else {
                     resolvedUrl = resolveAssetPath(assetPath);
                     if (resolvedUrl == null) {
                         Log.e(TAG, "showBrowser: path resource ditolak");
+                        listenerCreateResult(options.id, false, 3, "resource_not_found");
                         return;
                     }
                 }
@@ -414,6 +507,7 @@ public class CEFBrowser {
                     instance.webView.bringToFront();
                 }
                 activeId = options.id;
+                listenerCreateResult(options.id, true, 0, "");
                 Log.i(TAG, "CEF showBrowser id=" + options.id
                         + " owner=" + owner
                         + " remote=" + remote
@@ -665,6 +759,16 @@ public class CEFBrowser {
         @JavascriptInterface
         public void triggerEvent(String eventName, String eventData) {
             if (isStale()) return;
+            BrowserInstance inst = browsers.get(browserId);
+            if (inst != null && inst.owner == CefOwner.OMPCEF) {
+                if (listener != null) {
+                    samp.runOnUiThread(() -> {
+                        if (isStale()) return;
+                        listener.onOmpCefEmit(browserId, eventName, eventData);
+                    });
+                }
+                return;
+            }
             Log.i(TAG, "CEF triggerEvent: " + eventName
                     + " (" + (eventData == null ? 0 : eventData.length()) + " bytes)");
             if (listener != null) {

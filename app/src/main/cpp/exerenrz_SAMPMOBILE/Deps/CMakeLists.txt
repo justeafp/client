@@ -8,6 +8,9 @@ add_subdirectory(Encoding)
 add_subdirectory(Opus)
 add_subdirectory(Obfuscator)
 add_subdirectory(Bass)
+add_subdirectory(libsodium)
+add_subdirectory(kcp)
+add_subdirectory(tiny-aes)
 
 add_subdirectory(opencv)
 

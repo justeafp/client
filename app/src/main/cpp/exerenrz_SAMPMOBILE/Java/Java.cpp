@@ -10,6 +10,7 @@
 #include "../../Net/NetGame.h"
 #include "../../Net/CustomModelDownloader.h"
 #include "../../CEF/cef.h"
+#include "../../CEF/OmpCefManager.h"
 
 extern UI* pUI;
 extern NetGame* pNetGame;
@@ -327,6 +328,7 @@ extern "C" JNIEXPORT void JNICALL Java_ro_exerenrzsampmobile_game_SAMP_initializ
 
 	// Inisialisasi sistem CEF – teruskan referensi JVM + objek UI Java
 	SAMPCEF::Initialize(env, uiObj);
+	OmpCef::Manager::Initialize(env, uiObj);
 	spdlog::info("SAMPCEF system initialized.");
 }
 

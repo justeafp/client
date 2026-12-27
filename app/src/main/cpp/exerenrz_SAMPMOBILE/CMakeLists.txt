@@ -57,6 +57,9 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
         obfuscator
         bass
         opencv
+        sodium
+        kcp
+        tiny_aes
         z
         spdlog::spdlog)
 

@@ -14,9 +14,12 @@ import android.view.MotionEvent;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.joom.paranoid.Obfuscate;
 
+import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 import java.util.Objects;
+
+import org.json.JSONArray;
 
 import ro.exerenrzsampmobile.game.SAMP;
 import ro.exerenrzsampmobile.game.ui.widgets.ButtonPanel;
@@ -29,6 +32,7 @@ import ro.exerenrzsampmobile.game.ui.widgets.EditObject;
 import ro.exerenrzsampmobile.game.ui.widgets.HeightProvider;
 import ro.exerenrzsampmobile.game.ui.widgets.Keyboard;
 import ro.exerenrzsampmobile.game.ui.widgets.LoadingScreen;
+import ro.exerenrzsampmobile.game.ui.widgets.OmpCefResourceCache;
 import ro.exerenrzsampmobile.game.ui.widgets.Scoreboard;
 import ro.exerenrzsampmobile.game.ui.widgets.Voice;
 import ro.exerenrzsampmobile.game.ui.widgets.WantedLevel;
@@ -113,13 +117,107 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     private volatile boolean launcherOpening = false;
 
     private CEFBrowser cefBrowser;
+    private OmpCefResourceCache ompCefResources;
 
     private final CEFBrowser.Listener cefListener = new CEFBrowser.Listener() {
         @Override
         public void onCEFEvent(String eventName, String eventData) {
             cefSendEvent(eventName, eventData);
         }
+
+        @Override
+        public void onOmpCefEmit(String browserId, String eventName, String argsJson) {
+            int id = parseOmpBrowserId(browserId);
+            if (id < 0) return;
+            ompCefSendClientEvent(id, eventName, (argsJson == null || argsJson.isEmpty()) ? "[]" : argsJson);
+        }
+
+        @Override
+        public void onOmpCefBrowserCreateResult(String browserId, boolean success, int code, String reason) {
+            int id = parseOmpBrowserId(browserId);
+            if (id < 0) return;
+            JSONArray args = new JSONArray();
+            args.put(success);
+            args.put(code);
+            args.put(reason == null ? "" : reason);
+            ompCefSendClientEvent(id, "BrowserCreateResult", args.toString());
+        }
     };
+
+    private static int parseOmpBrowserId(String browserId) {
+        if (browserId == null) return -1;
+        String raw = browserId.startsWith("omp.") ? browserId.substring(4) : browserId;
+        try {
+            return Integer.parseInt(raw);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private OmpCefResourceCache ompCefCache() {
+        if (ompCefResources == null) {
+            File filesDir = samp.getFilesDir();
+            ompCefResources = new OmpCefResourceCache(filesDir, new OmpCefResourceCache.Native() {
+                @Override
+                public void requestFiles(String[] resources, String[] paths) {
+                    ompCefRequestFiles(resources, paths);
+                }
+
+                @Override
+                public void sendDownloadComplete() {
+                    ompCefSendDownloadComplete();
+                }
+            });
+        }
+        return ompCefResources;
+    }
+
+    public void ompCefOnSessionStarted(final String host, final int port, final String manifestJson) {
+        samp.runOnUiThread(() -> {
+            try {
+                ompCefCache().resetForSession(host, port, manifestJson);
+            } catch (Exception e) {
+                Log.e(TAG, "ompCefOnSessionStarted: " + e.getMessage());
+            }
+        });
+    }
+
+    public void ompCefOnServerConfig(final byte[] masterKey) {
+        samp.runOnUiThread(() -> {
+            try {
+                ompCefCache().onServerConfig(masterKey);
+            } catch (Exception e) {
+                Log.e(TAG, "ompCefOnServerConfig: " + e.getMessage());
+            }
+        });
+    }
+
+    public void ompCefOnFileData(final String resourceName, final String relativePath, final String fileHash,
+                                 final int chunkIndex, final int totalChunks, final byte[] data) {
+        samp.runOnUiThread(() -> {
+            try {
+                ompCefCache().onFileData(resourceName, relativePath, fileHash, chunkIndex, totalChunks, data);
+            } catch (Exception e) {
+                Log.e(TAG, "ompCefOnFileData: " + e.getMessage());
+            }
+        });
+    }
+
+    public void ompCefOnSessionEnded() {
+        samp.runOnUiThread(() -> {
+            try {
+                if (ompCefResources != null) ompCefResources.onSessionEnded();
+            } catch (Exception e) {
+                Log.e(TAG, "ompCefOnSessionEnded: " + e.getMessage());
+            }
+        });
+    }
+
+    public void cefDispatchEvent(final String browserId, final String eventName, final String argsJson) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefDispatchEvent(browserId, eventName, argsJson)); return; }
+        try { if (cefBrowser != null) cefBrowser.dispatchEvent(browserId, eventName, argsJson); }
+        catch (Exception e) { Log.e(TAG, "cefDispatchEvent: " + e.getMessage()); }
+    }
 
     public void openLauncher() {
         if (launcherOpening) {
@@ -378,10 +476,14 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     }
 
     private native void cefSendEvent(String eventName, String eventData);
+    private native void ompCefRequestFiles(String[] resources, String[] paths);
+    private native void ompCefSendDownloadComplete();
+    private native void ompCefSendClientEvent(int browserId, String name, String argsJson);
 
     private CEFBrowser cef() {
         if (cefBrowser == null) {
             cefBrowser = new CEFBrowser(samp, cefListener);
+            cefBrowser.setOmpCefResources(ompCefCache());
         }
         return cefBrowser;
     }

@@ -12,6 +12,7 @@
 #include "../Voice/SpeakerList.h"
 #include "../Voice/Network.h"
 #include "../CEF/cef.h"
+#include "../CEF/OmpCefManager.h"
 
 #define AUTH_BS OBFUSCATE("1031CA8429843C9B8C178B65F3C73602578440D17F8")
 // 39FB2DEEDB49ACFB8D4EECE6953D2507988CCCF4410 arz
@@ -111,6 +112,7 @@ NetGame::NetGame(const char* host, int port, const char* playerName, const char*
 
 NetGame::~NetGame()
 {
+	OmpCef::Manager::Shutdown();
 	/* Data model berlaku per koneksi server. */
 	dl::endSession();
 	dl::g_customModels.clearLiveRegistered();
@@ -229,6 +231,18 @@ void NetGame::Process()
 
 	if (GetGameState() == GAMESTATE_WAIT_CONNECT) {
 		ProcessConnecting();
+	}
+
+	bool ompConnected = GetGameState() == GAMESTATE_CONNECTED;
+	int ompPlayerId = -1;
+	if (ompConnected && GetPlayerPool()) {
+		PLAYERID localId = GetPlayerPool()->GetLocalPlayerID();
+		if (localId != 0xFFFF) ompPlayerId = static_cast<int>(localId);
+	}
+	if (ompConnected && ompPlayerId >= 0 && m_port > 0 && m_host[0] != '\0') {
+		OmpCef::Manager::Tick(std::string(m_host), static_cast<uint16_t>(m_port), ompPlayerId, true);
+	} else {
+		OmpCef::Manager::Tick(std::string(), 0, -1, false);
 	}
 }
 
