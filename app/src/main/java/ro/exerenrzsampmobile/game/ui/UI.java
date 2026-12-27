@@ -23,6 +23,7 @@ import ro.exerenrzsampmobile.game.ui.widgets.ButtonPanel;
 import ro.exerenrzsampmobile.game.ui.widgets.Chat;
 import ro.exerenrzsampmobile.game.ui.widgets.Copyright;
 import ro.exerenrzsampmobile.game.ui.widgets.CEFBrowser;
+import ro.exerenrzsampmobile.game.ui.widgets.CefOwner;
 import ro.exerenrzsampmobile.game.ui.widgets.Dialog;
 import ro.exerenrzsampmobile.game.ui.widgets.EditObject;
 import ro.exerenrzsampmobile.game.ui.widgets.HeightProvider;
@@ -385,10 +386,37 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
         return cefBrowser;
     }
 
+    private static CefOwner parseOwner(String ownerName) {
+        if (ownerName == null) return CefOwner.FA;
+        try {
+            return CefOwner.valueOf(ownerName.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (Exception e) {
+            return CefOwner.FA;
+        }
+    }
+
+    public void cefDestroyByOwner(final String ownerName) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefDestroyByOwner(ownerName)); return; }
+        try { if (cefBrowser != null) cefBrowser.destroyByOwner(parseOwner(ownerName)); }
+        catch (Exception e) { Log.e(TAG, "cefDestroyByOwner: " + e.getMessage()); }
+    }
+
     public void cefShowBrowser(final String path, final String data) {
         if (!isOnUiThread()) { samp.runOnUiThread(() -> cefShowBrowser(path, data)); return; }
         try { cef().showBrowser(path, data); }
         catch (Exception e) { Log.e(TAG, "cefShowBrowser: " + e.getMessage()); }
+    }
+
+    public void cefShowBrowserOwner(final String path, final String data, final String ownerName) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefShowBrowserOwner(path, data, ownerName)); return; }
+        try { cef().showBrowser(path, data, parseOwner(ownerName)); }
+        catch (Exception e) { Log.e(TAG, "cefShowBrowserOwner: " + e.getMessage()); }
+    }
+
+    public void cefShowBrowserHTMLOwner(final String html, final String data, final String ownerName) {
+        if (!isOnUiThread()) { samp.runOnUiThread(() -> cefShowBrowserHTMLOwner(html, data, ownerName)); return; }
+        try { cef().showBrowserHTML(html, data, parseOwner(ownerName)); }
+        catch (Exception e) { Log.e(TAG, "cefShowBrowserHTMLOwner: " + e.getMessage()); }
     }
 
     public void cefShowBrowserHTML(final String html, final String data) {

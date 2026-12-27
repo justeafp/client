@@ -32,10 +32,16 @@ public class CEFBrowser {
 
     private static final String CEF_SHIM_JS =
             "(function(){if(window.cef&&window.cef.__exsamp)return;var h={};" +
-            "function emit(n){var a=Array.prototype.slice.call(arguments,1);" +
+            "function toArgs(a){var o=[];for(var i=0;i<a.length;i++){o.push(a[i]);}return o;}" +
+            "function emit(n){var a=toArgs(Array.prototype.slice.call(arguments,1));" +
             "if(window.SampCEF&&SampCEF.triggerEvent)SampCEF.triggerEvent(String(n),JSON.stringify(a));}" +
-            "window.cef={__exsamp:true,on:function(n,f){(h[n]=h[n]||[]).push(f);}," +
-            "emit:emit,call:emit,send:emit};" +
+            "window.cef={__exsamp:true,on:function(n,f){if(typeof f==='function'){(h[n]=h[n]||[]).push(f);}}," +
+            "off:function(n,f){var l=h[n];if(!l)return;for(var i=l.length-1;i>=0;i--){if(l[i]===f)l.splice(i,1);}}," +
+            "emit:emit,call:emit,send:emit," +
+            "set_focus:function(f){if(window.SampCEF&&SampCEF.setInteractive)SampCEF.setInteractive(!!f);}," +
+            "hide:function(){if(window.SampCEF&&SampCEF.close)SampCEF.close();}};" +
+            "window.ompCef={emit:emit,on:window.cef.on,off:window.cef.off," +
+            "set_focus:window.cef.set_focus,hide:window.cef.hide};" +
             "window.cefSendEvent=function(n,d){if(window.SampCEF&&SampCEF.triggerEvent){" +
             "SampCEF.triggerEvent(String(n),typeof d==='string'?d:JSON.stringify(d===undefined?[]:[d]));}};" +
             "window.__cefDispatch=function(n,j){var a=[];try{a=JSON.parse(j)||[];}catch(e){}" +
@@ -109,6 +115,7 @@ public class CEFBrowser {
 
     private static class BrowserOptions {
         String id = DEFAULT_ID;
+        CefOwner owner = CefOwner.FA;
         boolean interactive = false;
         boolean hidden = false;
         boolean badgeTouch = false;
@@ -121,13 +128,16 @@ public class CEFBrowser {
 
     private static class BrowserInstance {
         final String id;
+        final CefOwner owner;
         final CEFWebView webView;
         boolean visible = false;
         boolean interactive = false;
+        volatile int generation = 0;
         volatile String lastData = "{}";
 
-        BrowserInstance(String id, CEFWebView webView) {
+        BrowserInstance(String id, CefOwner owner, CEFWebView webView) {
             this.id = id;
+            this.owner = owner;
             this.webView = webView;
         }
     }
@@ -135,6 +145,7 @@ public class CEFBrowser {
     private final SAMP samp;
     private final Map<String, BrowserInstance> browsers = new ConcurrentHashMap<>();
     private volatile String activeId = null;
+    private volatile int sessionGeneration = 0;
 
     public interface Listener {
         void onCEFEvent(String eventName, String eventData);
@@ -159,15 +170,16 @@ public class CEFBrowser {
         return fallback;
     }
 
-    private BrowserOptions parseOptions(String jsonData, String sourceHint) {
+    private BrowserOptions parseOptions(String jsonData, String sourceHint, CefOwner owner) {
         BrowserOptions options = new BrowserOptions();
+        options.owner = owner;
         boolean hasInteractive = false;
         if (jsonData != null && jsonData.trim().startsWith("{")) {
             try {
                 JSONObject obj = new JSONObject(jsonData);
                 String requestedId = obj.optString("browser_id", "");
-                if (CefUrlPolicy.isSafeBrowserId(requestedId)) {
-                    options.id = requestedId;
+                if (CefUrlPolicy.isSafeRemoteBrowserId(requestedId)) {
+                    options.id = owner.namespace(requestedId);
                 }
                 if (obj.has("focused")) {
                     options.interactive = optFlexibleBool(obj, "focused", false);
@@ -220,7 +232,7 @@ public class CEFBrowser {
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private BrowserInstance ensureBrowser(String id, boolean remote) {
+    private BrowserInstance ensureBrowser(String id, CefOwner owner, boolean remote) {
         BrowserInstance existing = browsers.get(id);
         if (existing != null) {
             configureSecurity(existing.webView, remote);
@@ -263,6 +275,7 @@ public class CEFBrowser {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, String url) {
                     if (url == null) return true;
+                    if (CefUrlPolicy.isBlockedScheme(url)) return true;
                     if (url.startsWith("http://") || url.startsWith("https://")) {
                         view.loadUrl(url);
                         return true;
@@ -288,9 +301,10 @@ public class CEFBrowser {
             webView.setVisibility(View.GONE);
             rootView.addView(webView);
 
-            BrowserInstance created = new BrowserInstance(id, webView);
+            BrowserInstance created = new BrowserInstance(id, owner, webView);
+            created.generation = sessionGeneration;
             browsers.put(id, created);
-            Log.i(TAG, "CEF browser created id=" + id + " remote=" + remote);
+            Log.i(TAG, "CEF browser created id=" + id + " owner=" + owner + " remote=" + remote);
             return created;
         } catch (Throwable e) {
             Log.e(TAG, "Error in ensureBrowser: " + e.getMessage());
@@ -360,12 +374,20 @@ public class CEFBrowser {
     }
 
     public void showBrowser(final String assetPath, final String jsonData) {
+        showBrowser(assetPath, jsonData, CefOwner.FA);
+    }
+
+    public void showBrowser(final String assetPath, final String jsonData, final CefOwner owner) {
         samp.runOnUiThread(() -> {
             try {
                 if (assetPath == null || assetPath.isEmpty()) return;
+                if (CefUrlPolicy.isBlockedScheme(assetPath)) {
+                    Log.e(TAG, "showBrowser: blocked scheme");
+                    return;
+                }
                 boolean remote = CefUrlPolicy.isRemoteUrl(assetPath);
-                BrowserOptions options = parseOptions(jsonData, assetPath);
-                BrowserInstance instance = ensureBrowser(options.id, remote);
+                BrowserOptions options = parseOptions(jsonData, assetPath, owner);
+                BrowserInstance instance = ensureBrowser(options.id, owner, remote);
                 if (instance == null) return;
 
                 String resolvedUrl;
@@ -393,6 +415,7 @@ public class CEFBrowser {
                 }
                 activeId = options.id;
                 Log.i(TAG, "CEF showBrowser id=" + options.id
+                        + " owner=" + owner
                         + " remote=" + remote
                         + " interactive=" + options.interactive
                         + " hidden=" + options.hidden
@@ -404,10 +427,14 @@ public class CEFBrowser {
     }
 
     public void showBrowserHTML(final String html, final String jsonData) {
+        showBrowserHTML(html, jsonData, CefOwner.FA);
+    }
+
+    public void showBrowserHTML(final String html, final String jsonData, final CefOwner owner) {
         samp.runOnUiThread(() -> {
             try {
-                BrowserOptions options = parseOptions(jsonData, null);
-                BrowserInstance instance = ensureBrowser(options.id, true);
+                BrowserOptions options = parseOptions(jsonData, null, owner);
+                BrowserInstance instance = ensureBrowser(options.id, owner, true);
                 if (instance == null) return;
 
                 String safeData = (jsonData == null || jsonData.isEmpty()) ? "{}" : jsonData;
@@ -428,6 +455,7 @@ public class CEFBrowser {
                 }
                 activeId = options.id;
                 Log.i(TAG, "CEF showBrowserHTML id=" + options.id
+                        + " owner=" + owner
                         + " interactive=" + options.interactive
                         + " hidden=" + options.hidden);
             } catch (Throwable e) {
@@ -511,7 +539,31 @@ public class CEFBrowser {
                 destroyBrowserNow(id);
             }
             activeId = null;
-            Log.i(TAG, "CEF destroyed all");
+            sessionGeneration++;
+            Log.i(TAG, "CEF destroyed all (generation=" + sessionGeneration + ")");
+        });
+    }
+
+    public void destroyByOwner(final CefOwner owner) {
+        if (owner == null) return;
+        samp.runOnUiThread(() -> {
+            List<String> toRemove = new ArrayList<>();
+            for (BrowserInstance instance : browsers.values()) {
+                if (instance.owner == owner) {
+                    toRemove.add(instance.id);
+                }
+            }
+            for (String id : toRemove) {
+                destroyBrowserNow(id);
+            }
+            Log.i(TAG, "CEF destroyed by owner=" + owner + " count=" + toRemove.size());
+        });
+    }
+
+    public void newSession() {
+        samp.runOnUiThread(() -> {
+            sessionGeneration++;
+            Log.i(TAG, "CEF session generation=" + sessionGeneration);
         });
     }
 
@@ -560,12 +612,16 @@ public class CEFBrowser {
     }
 
     public void dispatchEvent(final String name, final String argsJson) {
+        dispatchEvent(null, name, argsJson);
+    }
+
+    public void dispatchEvent(final String browserId, final String name, final String argsJson) {
         if (name == null || !name.matches("[A-Za-z0-9_:.\\-]{1,64}")) return;
         String json = (argsJson == null || argsJson.isEmpty()) ? "[]" : argsJson;
         String code = "if(window.__cefDispatch)window.__cefDispatch("
                 + JSONObject.quote(name) + "," + JSONObject.quote(json) + ");";
         samp.runOnUiThread(() -> {
-            BrowserInstance target = activeBrowser();
+            BrowserInstance target = browserId == null ? activeBrowser() : browsers.get(browserId);
             if (target != null) {
                 try {
                     target.webView.evaluateJavascript(code, null);
@@ -594,27 +650,40 @@ public class CEFBrowser {
 
     private class SampCEFInterface {
         private final String browserId;
+        private final int createdGeneration;
 
         SampCEFInterface(String browserId) {
             this.browserId = browserId;
+            this.createdGeneration = sessionGeneration;
+        }
+
+        private boolean isStale() {
+            return createdGeneration != sessionGeneration
+                    || browsers.get(browserId) == null;
         }
 
         @JavascriptInterface
         public void triggerEvent(String eventName, String eventData) {
+            if (isStale()) return;
             Log.i(TAG, "CEF triggerEvent: " + eventName
                     + " (" + (eventData == null ? 0 : eventData.length()) + " bytes)");
             if (listener != null) {
-                samp.runOnUiThread(() -> listener.onCEFEvent(eventName, eventData));
+                samp.runOnUiThread(() -> {
+                    if (isStale()) return;
+                    listener.onCEFEvent(eventName, eventData);
+                });
             }
         }
 
         @JavascriptInterface
         public void setInteractive(boolean interactive) {
+            if (isStale()) return;
             CEFBrowser.this.setInteractive(browserId, interactive);
         }
 
         @JavascriptInterface
         public void close() {
+            if (isStale()) return;
             CEFBrowser.this.hideBrowser(browserId);
         }
 

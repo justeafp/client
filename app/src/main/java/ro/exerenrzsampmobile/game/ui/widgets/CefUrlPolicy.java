@@ -24,6 +24,34 @@ public final class CefUrlPolicy {
         return id != null && id.matches("[A-Za-z0-9_.-]{1,32}");
     }
 
+    /**
+     * ID bersumber jaringan (server) wajib lebih ketat: hanya [A-Za-z0-9_.-],
+     * maksimal 40 karakter, tidak boleh diawali/trailing titik-titik aneh, dan
+     * tidak boleh mengandung ".." (cegah traversal). Dipakai sebelum namespace.
+     */
+    public static boolean isSafeRemoteBrowserId(String id) {
+        if (id == null) return false;
+        if (id.length() < 1 || id.length() > 40) return false;
+        if (!id.matches("[A-Za-z0-9_.-]+")) return false;
+        if (id.contains("..")) return false;
+        if (id.startsWith(".") || id.endsWith(".")) return false;
+        return true;
+    }
+
+    /**
+     * Skema URL yang selalu diblokir, baik untuk navigasi maupun resource.
+     * Mencegah akses file lokal, content provider Android, dan eksekusi JS URI.
+     */
+    public static boolean isBlockedScheme(String url) {
+        if (url == null) return true;
+        String lower = url.trim().toLowerCase(java.util.Locale.ROOT);
+        return lower.startsWith("file:")
+                || lower.startsWith("content:")
+                || lower.startsWith("javascript:")
+                || lower.startsWith("data:")
+                || lower.startsWith("blob:");
+    }
+
     public static boolean isSafeCefPath(String p) {
         return p != null && p.matches("[A-Za-z0-9_\\-./]{1,256}") && !p.contains("..") && !p.startsWith("/");
     }

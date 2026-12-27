@@ -20,6 +20,14 @@ extern RakClientInterface* g_rakClient;
 
 namespace SAMPCEF {
 
+    static const char* ownerToString(CefOwner owner) {
+        switch (owner) {
+            case CefOwner::OMPCEF: return "OMPCEF";
+            case CefOwner::LOCAL:  return "LOCAL";
+            default:               return "FA";
+        }
+    }
+
     // Referensi global ke JVM dan Java UI object
     static JavaVM*  s_javaVM  = nullptr;
     static jobject  s_javaUI  = nullptr;  // instance of ro.exerenrzsampmobile.game.ui.UI
@@ -28,9 +36,12 @@ namespace SAMPCEF {
     // Method IDs (cached supaya tidak lookup berulang)
     static jmethodID s_midShowBrowser    = nullptr;
     static jmethodID s_midShowBrowserHTML= nullptr;
+    static jmethodID s_midShowBrowserOwner    = nullptr;
+    static jmethodID s_midShowBrowserHTMLOwner= nullptr;
     static jmethodID s_midHideBrowser   = nullptr;
     static jmethodID s_midHideBrowserId = nullptr;
     static jmethodID s_midDestroyBrowser= nullptr;
+    static jmethodID s_midDestroyByOwner= nullptr;
     static jmethodID s_midSetInteractive= nullptr;
     static jmethodID s_midSetInteractiveId = nullptr;
     static jmethodID s_midExecuteJS     = nullptr;
@@ -86,6 +97,14 @@ namespace SAMPCEF {
                                                 "(Ljava/lang/String;Ljava/lang/String;)V");
         if (env->ExceptionCheck()) env->ExceptionClear();
 
+        s_midShowBrowserOwner = env->GetMethodID(s_uiClass, "cefShowBrowserOwner",
+                                                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+
+        s_midShowBrowserHTMLOwner = env->GetMethodID(s_uiClass, "cefShowBrowserHTMLOwner",
+                                                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+
         s_midHideBrowser     = env->GetMethodID(s_uiClass, "cefHideBrowser", "()V");
         if (env->ExceptionCheck()) env->ExceptionClear();
 
@@ -94,6 +113,10 @@ namespace SAMPCEF {
         if (env->ExceptionCheck()) env->ExceptionClear();
 
         s_midDestroyBrowser  = env->GetMethodID(s_uiClass, "cefDestroyBrowser",
+                                                "(Ljava/lang/String;)V");
+        if (env->ExceptionCheck()) env->ExceptionClear();
+
+        s_midDestroyByOwner  = env->GetMethodID(s_uiClass, "cefDestroyByOwner",
                                                 "(Ljava/lang/String;)V");
         if (env->ExceptionCheck()) env->ExceptionClear();
 
@@ -293,6 +316,19 @@ namespace SAMPCEF {
         env->DeleteLocalRef(jData);
     }
 
+    void CallJavaShowBrowserOwner(const std::string& assetPath, const std::string& jsonData, CefOwner owner) {
+        JNIEnv* env = GetEnv();
+        if (!env || !s_javaUI || !s_midShowBrowserOwner) return;
+        jstring jPath = ToJString(env, assetPath);
+        jstring jData = ToJString(env, jsonData);
+        jstring jOwner = ToJString(env, ownerToString(owner));
+        env->CallVoidMethod(s_javaUI, s_midShowBrowserOwner, jPath, jData, jOwner);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(jPath);
+        env->DeleteLocalRef(jData);
+        env->DeleteLocalRef(jOwner);
+    }
+
     void CallJavaShowHTML(const std::string& html, const std::string& jsonData) {
         JNIEnv* env = GetEnv();
         if (!env || !s_javaUI || !s_midShowBrowserHTML) return;
@@ -302,6 +338,19 @@ namespace SAMPCEF {
         if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteLocalRef(jHtml);
         env->DeleteLocalRef(jData);
+    }
+
+    void CallJavaShowHTMLOwner(const std::string& html, const std::string& jsonData, CefOwner owner) {
+        JNIEnv* env = GetEnv();
+        if (!env || !s_javaUI || !s_midShowBrowserHTMLOwner) return;
+        jstring jHtml = ToJString(env, html);
+        jstring jData = ToJString(env, jsonData);
+        jstring jOwner = ToJString(env, ownerToString(owner));
+        env->CallVoidMethod(s_javaUI, s_midShowBrowserHTMLOwner, jHtml, jData, jOwner);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(jHtml);
+        env->DeleteLocalRef(jData);
+        env->DeleteLocalRef(jOwner);
     }
 
     void CallJavaHideBrowser() {
@@ -327,6 +376,15 @@ namespace SAMPCEF {
         env->CallVoidMethod(s_javaUI, s_midDestroyBrowser, jId);
         if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteLocalRef(jId);
+    }
+
+    void CallJavaDestroyByOwner(CefOwner owner) {
+        JNIEnv* env = GetEnv();
+        if (!env || !s_javaUI || !s_midDestroyByOwner) return;
+        jstring jOwner = ToJString(env, ownerToString(owner));
+        env->CallVoidMethod(s_javaUI, s_midDestroyByOwner, jOwner);
+        if (env->ExceptionCheck()) env->ExceptionClear();
+        env->DeleteLocalRef(jOwner);
     }
 
     void CallJavaSetInteractive(bool interactive) {
