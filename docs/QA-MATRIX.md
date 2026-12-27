@@ -4,9 +4,9 @@ Gabungan: `QA-MATRIX.md`, `TEST-CHECKLIST.md`.
 
 Status konservatif: "TERVERIFIKASI KOMPILASI" = lolos build/test, belum diuji perangkat. Isi kolom bukti saat uji nyata.
 
-> **Status Sprint 1 (25 Des 2026):** `adb devices` kosong → semua item perangkat **MENUNGGU PERANGKAT**.
+> **Status perangkat:** `adb devices` kosong → semua item perangkat **MENUNGGU PERANGKAT**. Status fitur hanya TERKOMPILASI + UNIT TEST (86 test).
 
-> **Protokol CEF:** D1-D6 memakai **CEF kustom ExSAMP (0xFA over RakNet, tidak kompatibel `nova-cef` asli)**. Detail: `docs/DEVELOPMENT.md` bagian CEF.
+> **Protokol CEF:** dua jalur — **CEF kustom ExSAMP (0xFA over RakNet)** untuk D1-D6 dan **omp-cef lintas platform (UDP+KCP+libsodium + `.pak` OCEF2)** untuk D7-D12. Detail: `docs/DEVELOPMENT.md` bagian CEF.
 
 ## Lingkungan Acuan
 
@@ -37,13 +37,21 @@ Status konservatif: "TERVERIFIKASI KOMPILASI" = lolos build/test, belum diuji pe
 | D4 | CEF | Navigasi `file://`/`content://` | Diblokir | MENUNGGU PERANGKAT |
 | D5 | YouTube | `/youtube` | Buka `https://m.youtube.com` | MENUNGGU PERANGKAT |
 | D6 | CEF event | JS `cef.emit`/`cefSendEvent` | Server terima 0x06 | MENUNGGU PERANGKAT |
+| D7 | omp-cef non-CEF | Connect ke server tanpa plugin omp-cef | Setelah ±5×2 dtk berhenti senyap; game jalan normal | MENUNGGU PERANGKAT |
+| D8 | omp-cef handshake | Connect ke server plugin omp-cef | JoinResponse diterima; log sesi aktif | MENUNGGU PERANGKAT |
+| D9 | omp-cef resource | Server kirim manifest + `.pak` | File terverifikasi SHA-256, cache di `files/SAMP/cef_cache/<host>_<port>/` | MENUNGGU PERANGKAT |
+| D10 | omp-cef browser | `CreateBrowser http://cef/<resource>/index.html` | Halaman VFS tampil; `cef.emit` sampai server sebagai `ClientEmitEvent` | MENUNGGU PERANGKAT |
+| D11 | omp-cef hardening | Path `../`, karakter ilegal, ekstensi non-`.pak` di manifest/URL | Ditolak, tidak ada file di luar folder cache | MENUNGGU PERANGKAT |
+| D12 | CEF owner | Browser `OMPCEF` vs `FA`/`LOCAL` | `DestroyBrowser` satu owner tidak mematikan owner lain; result `BrowserCreateResult` diterima | MENUNGGU PERANGKAT |
 | E1 | Screenshot | `/ss`/`/screenshot` | PNG valid di `SAMP/screens/` | MENUNGGU PERANGKAT |
 | E2 | Kamera | Sensitivitas hip/scope + gyro | Tersimpan, aim berubah | MENUNGGU PERANGKAT |
 | E3 | HUD kustom | Geser/pinch/tap-2x | Tersimpan `custom_buttons.ini` | MENUNGGU PERANGKAT |
 | E4 | DL M2 | Server 0.3.DL kirim model | Unduh, overlay, RPC 184 | MENUNGGU PERANGKAT |
-| E5 | DL M3/M5 | Muat model/skin custom | Batch IMG `dl.img` + `AddImageToList` + alokasi model info; blocker ID di luar `ms_modelInfoPtrs[20000]` | SELESAI (kompilasi) + BLOCKER ID |
-| F1 | CI | GitHub Actions | Audit, test, build, artefak | ✅ HIJAU |
+| E5 | DL M3/M5 | Muat model/skin custom | Slot internal 15000..18630, IMG `dl_<hash8>.img`, `AddImageToList`, `LoadCdDirectory`, verifikasi `ms_aInfoForModel` | TERKOMPILASI + UNIT TEST |
+| F1 | CI | GitHub Actions | Audit, test, build, artefak | cek tab Actions |
 | F2 | Release | APK bertanda tangan | Crash-free | MENUNGGU PERANGKAT |
+| G0 | Auto-detect | Tambah server 0.3.7 vs open.mp DL | Tanpa spinner versi; rules dibaca; handshake 0xFD9/0xFDE sesuai hasil | MENUNGGU PERANGKAT |
+| G1 | Startup | Buka game, peds spawn, DEFF | Tidak crash sebelum `gst` siap | MENUNGGU PERANGKAT |
 
 ## Perintah
 
@@ -57,11 +65,11 @@ python tools\check_strings.py
 adb devices
 adb install -r app\build\outputs\apk\debug\exsamp.apk
 adb logcat -c
-adb logcat -s exerenrz_SAMPMOBILE CEFBrowser SAMPCEF
+adb logcat -s exerenrz_SAMPMOBILE CEFBrowser SAMPCEF OMPCEF OmpCefResource
 ```
 
 ```powershell
-adb logcat -s exerenrz_SAMPMOBILE | Select-String -Pattern '0\.3\.DL|DataImport|ServersUI'
+adb logcat -s exerenrz_SAMPMOBILE | Select-String -Pattern '0\.3\.DL|DataImport|ServersUI|ProtocolSession|omp-cef'
 adb logcat -d -v threadtime | Select-String -Pattern 'FATAL EXCEPTION|AndroidRuntime: java\.'
 ```
 
@@ -86,10 +94,11 @@ Urutan: server 0.3.7 biasa → open.mp DL → importer → UI. Catat: OK / GAGAL
 | # | Aksi | Diharapkan | Laporkan |
 |---|---|---|---|
 | B0 | `/launcher` (atau `/menu`) | Launcher terbuka, game tertutup | Log |
-| B1 | Editor: aktifkan "Mode 0.3.DL" | Tersimpan setelah tutup app | Screenshot |
-| B2 | Sambung DL | Log handshake DL; ringkasan ModelRequest | `0.3.DL ModelRequest summary` |
-| B3 | Objek custom | Placeholder; tidak crash | Screenshot |
-| B4 | Skin custom | Fallback baseid | Screenshot |
+| B1 | Tambah server DL (tanpa pilihan versi) | Rules dibaca; status DL terdeteksi otomatis | Screenshot |
+| B2 | Sambung DL | Handshake `0xFDE`; ringkasan ModelRequest | `SA-MP version: 0.3.DL-R1`, `0.3.DL ModelRequest summary` |
+| B3 | Objek custom | Model/skin dari IMG `dl_<hash8>.img` tampil (slot internal) | Screenshot + `LoadCdDirectory` di log |
+| B4 | Skin custom | Slot internal dipakai; tidak fallback baseId | Screenshot |
+| B5 | Cache `.sig` sama | Reconnect tidak re-pack IMG | Log |
 
 ### C. Importer data
 
@@ -168,22 +177,49 @@ Urutan: server 0.3.7 biasa → open.mp DL → importer → UI. Catat: OK / GAGAL
 | I9 | HUD `focused=false`+popup `focused=true` beda `browser_id` | HUD lolos sentuh; popup tangkap; DESTROY popup tak matikan HUD | Video/log |
 | I10 | Navigasi `file://`/`content://` | Diblokir | logcat |
 
+### J. Auto-detect protokol server (Fase 2)
+
+| # | Aksi | Diharapkan | Laporkan |
+|---|---|---|---|
+| J1 | Tambah server 0.3.7 | Rules `artwork` tidak ada/`no`; `protocol_dl=false`; handshake `0xFD9` | Pref `samp_server:protocol_dl` |
+| J2 | Tambah server open.mp DL | Rules `artwork=yes`/`allowed_clients` DL; `protocol_dl=true`; handshake `0xFDE` | Pref + log |
+| J3 | Server rules kosong/tak terbaca | Diperlakukan 0.3.7, tidak crash | Log |
+| J4 | Editor server | Tidak ada Spinner versi; entry lama tetap tampil | Screenshot |
+| J5 | Reconnect setelah ganti server | `ProtocolSession` memakai hasil terbaru | Log |
+
+### K. CEF lintas platform omp-cef (Fase 4)
+
+| # | Aksi | Diharapkan | Laporkan |
+|---|---|---|---|
+| K1 | Connect ke server tanpa plugin omp-cef | Tanpa crash; setelah ±10 dtk berhenti mencoba (log non-cef) | `adb logcat` tag OMPCEF |
+| K2 | Connect ke server omp-cef | Handshake selesai; sesi aktif dengan manifest | Log `OmpCef` |
+| K3 | Server kirim file `.pak` | Unduhan lengkap, SHA-256 cocok, cache di `files/SAMP/cef_cache/<host>_<port>/` | `adb shell ls` |
+| K4 | `CreateBrowser http://cef/<resource>/...` | Overlay tampil; aset dari VFS; MIME benar | Screenshot |
+| K5 | JS `window.cef.emit` | Server terima `ClientEmitEvent` dengan argumen benar | Log server |
+| K6 | `EmitBrowserEvent` server | `window.__cefDispatch` terpanggil di browser `omp.<id>` | Screenshot/log |
+| K7 | Manifest/URL traversal `../`, reserved DOS, non-`.pak` | Ditolak; tidak ada file keluar cache | Log |
+| K8 | Cache sudah ada & SHA-256 cocok | Tidak unduh ulang; langsung pakai | Log |
+| K9 | `DestroyBrowser` owner `OMPCEF` | Hanya browser OMPCEF hilang; browser `FA`/`LOCAL` tetap | Video |
+| K10 | Putus koneksi/server keluar | Sesi berakhir; browser OMPCEF dihancurkan; tidak crash | Log |
+
 ### Urutan uji final
 
 1. A0 start app: tidak ada `FATAL`/`JNI DETECTED`.
 2. Server 0.3.7: masuk, scoreboard, chat, ping.
-3. Daftar server & editor: tambah/duplikat/edit/hapus cache DL.
-4. Scoreboard: tap pilih/kirim, sort, reduce motion.
-5. Importer: marker/validasi, impor ulang.
-6. Server DL: handshake, daftar model, status.
-7. `/launcher`: buka, game tutup.
-8. Screenshot: `/screenshot`,`/ss`.
-9. HUD: drag/pinch/tap-2x, save/reload INI, restore.
-10. Sensitivitas/gyro.
-11. CEF: `/youtube`, `/cefurl`, `/cefhide`, blokir skema, multi `browser_id`.
+3. Auto-detect: J1–J5 (server 0.3.7 dan open.mp DL).
+4. Daftar server & editor: tambah/duplikat/edit/hapus cache DL.
+5. Scoreboard: tap pilih/kirim, sort, reduce motion.
+6. Importer: marker/validasi, impor ulang.
+7. Server DL: handshake, daftar model, `LoadCdDirectory`, model/skin custom.
+8. `/launcher`: buka, game tutup.
+9. Screenshot: `/screenshot`,`/ss`.
+10. HUD: drag/pinch/tap-2x, save/reload INI, restore.
+11. Sensitivitas/gyro.
+12. CEF 0xFA: `/youtube`, `/cefurl`, `/cefhide`, blokir skema, multi `browser_id`, owner.
+13. CEF omp-cef: K1–K10.
 
 ### Yang harus dilaporkan
 
-- Baris log `DataImport`, `0.3.DL`, `ServersUI`, `CEFBrowser`.
+- Baris log `DataImport`, `0.3.DL`, `ServersUI`, `CEFBrowser`, `OMPCEF`, `ProtocolSession`.
 - Stack trace `FATAL EXCEPTION`.
 - Model HP, versi Android, mode GPU (DXT/ETC/PVR).

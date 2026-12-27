@@ -3,7 +3,8 @@
 Dokumen ini mencatat hasil audit repo referensi pihak ketiga
 (`Kallzxa/SA-MP-Mobile-Launcher`, di bawah ini **"XYvern"**) terhadap kodebase ExSAMP.
 Tujuannya menjawab empat pertanyaan teknis dan menilai apa yang layak/tidak layak
-diadopsi. **Tidak ada kode proyek yang diubah.**
+diadopsi. **Dokumen ini awalnya audit baca-saja; status tindak lanjutnya diperbarui
+di bagian "Status implementasi" di bawah.**
 
 Referensi adalah repo publik berisi klien SA-MP mobile buatan komunitas; lisensi
 komponen yang dibaca ditandai MIT di header file. Audit hanya membaca, tidak menyalin
@@ -19,6 +20,22 @@ kode ke tree ExSAMP.
 | Q2 | Bug/kelemahan di jalur DL XYvern? | Beberapa celah hardening | Sebagian sebagai checklist |
 | Q3 | Transport CEF XYvern? | UDP + KCP + libsodium secretbox (nova-cef/omp), port `gamePort+2` | **Tidak** — protokol berbeda dari 0xFA kita |
 | Q4 | Nilai tambah lain? | Validasi RenderWare pre-register, cache signature IMG, marshalling chat | **Ya** — beberapa ide ringan |
+
+## Status implementasi (diperbarui 27 Des 2026)
+
+| Rekomendasi | Status | Bukti |
+|---|---|---|
+| Q1 Pola IMG VER2 + `AddImageToList` + `Add*Model` | **DIADOPSI** | Fase 3, commit `35648e9`: `Net/DlImgPacker.{h,cpp}`, `Net/DlModelRegistrar.{h,cpp}`, `Addr.h` (store capacity), slot internal + `LoadCdDirectory`; `TERKOMPILASI` + `UNIT TEST`, belum uji perangkat |
+| Q2 Hardening validasi RenderWare pre-register | Sudah ada di `DlImgPacker` (validasi RW sebelum pack) | `Net/DlImgPacker.{h,cpp}` |
+| Q2 Cache `.sig` berbasis set ter-sort | Sudah ada (nama IMG `dl_<hash8>.img`, `.sig` per batch) | `Net/DlModelRegistrar.cpp` |
+| Q3 Tidak mengadopsi transport CEF XYvern | **DIREVISI** setelah keputusan pengguna: transport omp-cef (UDP+KCP+libsodium, `.pak` OCEF2) diimplementasikan sebagai jalur kedua di samping 0xFA | Fase 4B+4C, commit `10ca16c`: `CEF/OmpCef*`, `OmpCefResourceCache.java`; wire format diambil dari clone `omp-cef` (bukan kode XYvern) |
+| Q4 Validasi header RenderWare + cache signature | Sudah tercakup di Q2 | — |
+| Q2 Drop-policy chat queue | Belum dikerjakan | — |
+
+Catatan: keputusan adopsi transport omp-cef diambil pengguna pada sesi Fase 4
+(referensi wire format dari upstream `omp-cef` versi plugin 1.4.2.0). Jalur CEF
+kustom `0xFA` tetap dipertahankan; keduanya berjalan berdampingan dengan owner
+browser terpisah (`FA` vs `OMPCEF`). Status keduanya belum TERVERIFIKASI PERANGKAT.
 
 ---
 
@@ -151,14 +168,15 @@ port `gamePort+2` hardcoded (kita pakai protokol sendiri).
 
 ---
 
-## Rekomendasi tindak lanjut (belum dieksekusi)
+## Rekomendasi tindak lanjut (status 27 Des 2026)
 
-1. **Spike M3/M5 via IMG VER2**: prototipe packer IMG + `AddImageToList` +
-   `AddAtomicModel/AddPedModel` di branch terpisah, uji di perangkat (saat `adb`
-   tersedia). Ini jalur paling menjanjikan untuk menutup NO-GO `ConvertBufferToObject`.
-2. **Hardening DL kita** (independen, aman): validasi header RenderWare sebelum
-   registrasi; drop-policy chat queue.
-3. **Tidak** mengadopsi transport CEF XYvern.
+1. ~~**Spike M3/M5 via IMG VER2**~~ — **SELESAI diimplementasi** (Fase 3, `35648e9`);
+   sisa: uji perangkat saat `adb` tersedia (model/skin tampil, TXD, objek negatif).
+2. **Hardening DL kita**: validasi header RenderWare sudah ada; drop-policy chat
+   queue **belum** dikerjakan.
+3. ~~**Tidak** mengadopsi transport CEF XYvern~~ — **DIREVISI**: transport omp-cef
+   diadopsi sebagai jalur CEF kedua (Fase 4B+4C, `10ca16c`) berdasarkan wire format
+   upstream `omp-cef`; uji perangkat belum dilakukan.
 
 ---
 

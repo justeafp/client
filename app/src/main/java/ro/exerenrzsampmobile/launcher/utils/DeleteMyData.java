@@ -39,6 +39,7 @@ public final class DeleteMyData {
         }
 
         files += deleteTree(new File(ctx.getCacheDir(), "cef"));
+        files += deleteTree(new File(ctx.getFilesDir(), "SAMP/cef_cache"));
 
         for (String name : new String[]{"samp_settings", "samp_server", "samp_server_list", "exsamp_tester"}) {
             prefs += clear(ctx.getSharedPreferences(name, Context.MODE_PRIVATE));

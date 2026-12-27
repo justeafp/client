@@ -6,6 +6,66 @@ Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning
 (`MAJOR.MINOR.PATCH`, dengan sufiks `-pre` untuk pra-rilis). `versionCode`
 adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 
+## [1.0.10-pre] - 2026-12-27
+
+### Ditambahkan
+- **Auto-detect protokol server**: `ServerProtocolResolver` membaca rules SAMP
+  (`artwork`/`allowed_clients`) dan menentukan 0.3.7 vs 0.3.DL; `ProtocolSession`
+  (native) melatch hasilnya sebelum handshake (`0xFD9`/`0xFDE`). Spinner versi
+  dihapus dari editor server dan pengaturan.
+- **0.3.DL M3/M5**: `DlModelRegistrar` memesan slot model internal di
+  `ms_modelInfoPtrs` (15000..18630), mem-pack IMG `dl_<hash8>.img` dengan nama
+  entri `dl<slot>.dff/.txd`, memanggil `CStreaming::AddImageToList` +
+  `CStreaming::LoadCdDirectory`, dan memverifikasi `ms_aInfoForModel`.
+  `CustomModelRegistry` mengembalikan slot internal untuk model live.
+- **CEF lintas platform omp-cef** (plugin 1.4.2.0): transport UDP + KCP +
+  libsodium (handshake `crypto_kx`, `crypto_secretbox_easy`, retry 5×2 dtk lalu
+  berhenti senyap untuk server non-CEF), event server `EmitEvent`/`EmitBrowserEvent`,
+  `ClientEmitEvent`, `RequestFiles`/`FileData`/`DownloadComplete`, JS bridge
+  `window.cef`/`window.__cefDispatch`/`window.ompCef`.
+- **Resource `.pak` OCEF2**: `OmpCefResourceCache` mengelola manifest JSON, cache
+  `files/SAMP/cef_cache/<host>_<port>/`, verifikasi SHA-256/ukuran, reassembly
+  chunk, dekripsi AES-CBC (OCEF2 flag / legacy), VFS, MIME whitelist, URL
+  `http://cef/<resource>/<path>` via `shouldInterceptRequest`.
+- **CEF owner per browser**: `CefOwner` (`FA`/`OMPCEF`/`LOCAL`), `CefUrlPolicy`,
+  ID `omp.<id>`, `browser_id` valid `[A-Za-z0-9_.-]{1,40}`, `BrowserCreateResult`,
+  generasi per sesi, `destroyByOwner`/`destroyCEFBrowser`.
+- Native vendored: `Deps/libsodium` (1.0.20), `Deps/kcp`, `Deps/tiny-aes`.
+- Unit test: `CefOwnerTest`, `OmpCefResourceCacheTest` (total 86 test).
+
+### Diubah
+- Default versi: `versionCode=10`, `versionName=1.0.10-pre`.
+- `ServerEntry`: hapus field versi manual (`protocolDl`/`clientVersion`);
+  tambah `detectedProtocol` transient. `samp_server:protocol_dl` dan
+  `samp_version` diturunkan dari hasil auto-detect.
+- CEF 0xFA: routing event per owner, sesi/generasi per browser, dukungan
+  `browser_id` 1..40, `BrowserCreateResult` untuk owner `OMPCEF`.
+- CI/smoke test: `tools/smoke_test.ps1` dan dokumentasi diperbarui untuk Fase 1–4.
+
+### Diperbaiki
+- Crash startup saat `BlockPunchController`/`CPed_ProcessControl` memicu
+  `FindPlayerPed()` sebelum `gst` siap: controller memakai ped dari hook,
+  `ScriptCommand` diberi guard `gst==nullptr`, `CPlayerPed` meng-guard
+  `ScriptCommand` sampai ped terdaftar.
+- `LoadCdDirectory` runtime dipanggil setelah registrasi IMG DL sehingga entri
+  IMG dinamis terbaca streaming engine.
+
+### Keamanan
+- Semua WebView CEF: `setAllowFileAccess(false)`, `setAllowContentAccess(false)`,
+  `setAllowFileAccessFromFileURLs(false)`, `setAllowUniversalAccessFromFileURLs(false)`;
+  skema `file:`/`content:`/`javascript:`/`data:`/`blob:` diblokir.
+- Resource omp-cef: tolak traversal `..`, path absolut, karakter ilegal, nama
+  reserved DOS, ekstensi non-`.pak`, path >200; verifikasi canonical path di
+  bawah folder cache; SHA-256 vs manifest; batas 512 MB.
+- Handshake omp-cef terenkripsi (`crypto_kx` + `crypto_secretbox_easy`); log
+  URL tidak mencetak query/fragment/userinfo.
+
+### Diketahui (blocked / belum terverifikasi)
+- **4D sub-paket `0xDC` (220): BLOCKED** — belum ada sumber definisi format.
+- Semua fitur baru berstatus `TERKOMPILASI` + `UNIT TEST`; uji perangkat belum.
+- Render CEF ke tekstur dunia, audio, attach-to-object, key capture belum didukung
+  di renderer WebView; cache resource diproses di UI thread.
+
 ## [1.0.9-pre] - 2026-12-26
 
 ### Ditambahkan

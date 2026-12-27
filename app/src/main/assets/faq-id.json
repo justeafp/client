@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "faqs": [
     {
       "category": "Umum",
@@ -20,12 +20,12 @@
     {
       "category": "Install",
       "question": "Bagaimana cara menambah server?",
-      "answer": "Buka tab Servers, ketuk ikon + di pojok kanan atas. Masukkan nama, alamat (IP:port), dan pilih versi klien (R5/R4/DL)."
+      "answer": "Buka tab Servers, ketuk ikon + di pojok kanan atas. Cukup masukkan nama dan alamat (IP:port). Versi klien (0.3.7 atau 0.3.DL) dideteksi otomatis dari aturan server saat terhubung."
     },
     {
       "category": "Server",
       "question": "Apa beda R5, R4, dan DL?",
-      "answer": "R5 = SA-MP 0.3.7 (default). R4 = SA-MP 0.3.7-R4 (server lawas). DL = 0.3.DL-R1 (download model custom). Pilih sesuai versi server tujuan."
+      "answer": "0.3.7 (R5/R4) = protokol standar. DL = 0.3.DL-R1 (download model custom). Anda tidak perlu memilih manual: ExSAMP membaca aturan server (artwork/allowed_clients) untuk menentukan mode DL. Server tanpa aturan tersebut dianggap 0.3.7."
     },
     {
       "category": "Server",
@@ -50,7 +50,17 @@
     {
       "category": "Model",
       "question": "Apa itu model custom (DL)?",
-      "answer": "Server 0.3.DL dapat mengirim model custom (pakaian, kendaraan, peta). ExSAMP mengunduhnya otomatis ke SAMP/cache. Aktifkan versi DL di editor server."
+      "answer": "Server 0.3.DL dapat mengirim model custom (pakaian, kendaraan, peta). ExSAMP mengunduhnya otomatis ke SAMP/cache, mem-pack-nya menjadi arsitektur IMG, lalu memuatnya ke engine saat akan bergabung. Versi DL terdeteksi otomatis dari aturan server."
+    },
+    {
+      "category": "Browser (CEF)",
+      "question": "Apa itu browser CEF di ExSAMP?",
+      "answer": "Beberapa server menyediakan UI in-game lewat browser. ExSAMP mendukung CEF kustom ExSAMP (paket 0xFA) dan server ber-plugin omp-cef (unduhan resource .pak terenkripsi). Browser hanya dapat membuka halaman http/https atau resource dari server; akses file://, content://, dan javascript: diblokir, dan file resource diverifikasi SHA-256 sebelum dipakai."
+    },
+    {
+      "category": "Browser (CEF)",
+      "question": "Di mana cache browser disimpan?",
+      "answer": "Resource browser dari server omp-cef disimpan di files/SAMP/cef_cache/<host>_<port>/ pada penyimpanan internal aplikasi dan ikut terhapus lewat Pengaturan, HAPUS DATA SAYA."
     }
   ]
 }

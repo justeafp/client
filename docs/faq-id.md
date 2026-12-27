@@ -1,7 +1,7 @@
 # FAQ (Frequently Asked Questions) — ExSAMP
 
 > Sumber: `assets/faq-id.json` — ditampilkan in-app di halaman Support/FAQ.
-> Diperbarui: 26 Des 2026
+> Diperbarui: 27 Des 2026
 
 ---
 
@@ -21,18 +21,17 @@ Tidak. ExSAMP adalah klien tidak resmi dan tidak berafiliasi dengan Rockstar Gam
 Pastikan data game (GTA: San Andreas) terpasang lengkap dan sah. Periksa ruang penyimpanan minimal 2 GB. Jika masalah berlanjut, aktifkan crash report di Pengaturan dan hubungi Discord.
 
 ### Bagaimana cara menambah server?
-Buka tab Servers, ketuk ikon + di pojok kanan atas. Masukkan nama, alamat (IP:port), dan pilih versi klien (R5/R4/DL).
+Buka tab Servers, ketuk ikon + di pojok kanan atas. Cukup masukkan nama dan alamat (IP:port). Versi klien (0.3.7 atau 0.3.DL) dideteksi otomatis dari aturan server saat terhubung.
 
 ---
 
 ## Server
 
 ### Apa beda R5, R4, dan DL?
-- **R5** = SA-MP 0.3.7 (default, paling umum)
-- **R4** = SA-MP 0.3.7-R4 (server lawas)
-- **DL** = 0.3.DL-R1 (download model custom)
+- **0.3.7 (R5/R4)** = protokol standar, paling umum
+- **0.3.DL** = 0.3.DL-R1 (download model custom)
 
-Pilih sesuai versi server tujuan.
+Anda tidak perlu memilih versi secara manual: ExSAMP membaca aturan server (`artwork`/`allowed_clients`) untuk menentukan apakah server memakai mode DL. Server tanpa aturan tersebut dianggap 0.3.7.
 
 ### Mengapa ping tinggi?
 Ping bergantung jarak server dan koneksi internet Anda. Gunakan tab Indonesia untuk server terdekat. Hindari WiFi publik.
@@ -59,4 +58,14 @@ Menampilkan status bermain ExSAMP di profil Discord Anda. Default MATI dan hanya
 ## Model
 
 ### Apa itu model custom (DL)?
-Server 0.3.DL dapat mengirim model custom (pakaian, kendaraan, peta). ExSAMP mengunduhnya otomatis ke `SAMP/cache`. Aktifkan versi DL di editor server.
+Server 0.3.DL dapat mengirim model custom (pakaian, kendaraan, peta). ExSAMP mengunduhnya otomatis ke `SAMP/cache`, mem-pack-nya menjadi arsitektur IMG, lalu memuatnya ke engine saat akan bergabung. Versi DL terdeteksi otomatis dari aturan server.
+
+---
+
+## Browser (CEF)
+
+### Apa itu browser CEF di ExSAMP?
+Beberapa server menyediakan UI in-game lewat browser. ExSAMP mendukung dua jenis: CEF kustom ExSAMP (paket 0xFA) dan server ber-plugin omp-cef (unduhan resource `.pak` terenkripsi). Browser hanya dapat membuka halaman `http`/`https` atau resource dari server; akses `file://`, `content://`, dan `javascript:` diblokir, dan file resource diverifikasi SHA-256 sebelum dipakai.
+
+### Di mana cache browser disimpan?
+Resource browser dari server omp-cef disimpan di `files/SAMP/cef_cache/<host>_<port>/` di penyimpanan internal aplikasi dan ikut terhapus lewat **Pengaturan → HAPUS DATA SAYA**.

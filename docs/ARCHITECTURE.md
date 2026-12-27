@@ -6,21 +6,22 @@ Referensi simbol: `libGTASA.so` Android 2.10 (`llvm-readelf` NDK 25.1.8937393). 
 
 ## 1. Versi Klien & Kompatibilitas open.mp
 
-| Indeks | Label UI | String protokol | Network version | Keterangan |
-|---|---|---|---|---|
-| 0 | 0.3.7 (R5) | `0.3.7` | 4057 (`0xFD9`) | Default |
-| 1 | 0.3.7-R4 | `0.3.7-R4` | 4057 (`0xFD9`) | Server lama |
-| 2 | 0.3.DL | `0.3.DL-R1` | 4062 (`0xFDE`) | Model custom |
+Pilihan versi manual sudah dihapus (Fase 2, commit `a246b26`). Protokol per server dideteksi otomatis dari rules SAMP (`ServerProtocolResolver` di Java; query opcode `'r'`):
 
-Sumber: `ref/open.mp/Server/Components/LegacyNetwork/legacy_network_impl.cpp:318-347`, `Server/Source/core_impl.hpp:126`.
+| Hasil | String protokol | Network version | Keterangan |
+|---|---|---|---|
+| `SAMP037` (default) | `0.3.7` | 4057 (`0xFD9`) | Server 0.3.7/R4 |
+| `DL` | `0.3.DL-R1` | 4062 (`0xFDE`) | Model custom |
+| `UNKNOWN` | diperlakukan `0.3.7` | `0xFD9` | Rules kosong/tak terbaca |
 
-Implementasi:
-- `Net/NetGame.cpp:545` → `int iVersion = Settings::protocolDl() ? 0xFDE : 0xFD9;`
-- `Client.cpp:134-145` → string versi dari `Settings::sampversion()`.
-- `Settings.cpp:84` → `samp_version` dari `settings.json`.
-- Editor server (`dialog_server_editor.xml`) punya Spinner versi; disimpan per-server di `ServerManager.ServerEntry.clientVersion`, ditulis ke `client_version` pref lalu `settings.json`. Mode DL mengalahkan Spinner (`ClientVersion.effective()`).
+- `ServerProtocolResolver.parseRules(byte[])`: header 11 byte, `u16 LE` jumlah rule, `u8 len` + key, `u8 len` + value; maks 200 rule.
+- `classify(Map)`: `DL` bila `artwork` ∈ {`yes`,`true`,`1`} ATAU `allowed_clients` memuat `0.3.DL` tanpa `0.3.7`; `version` tidak pernah menandai DL. Sumber: `ref/open.mp/.../legacy_network_impl.cpp:854,856`, `models.cpp:497`.
+- Hasil disimpan ke `ServerManager.ServerEntry.detectedProtocol` dan pref `samp_server:protocol_dl`; `Utils.saveSettings` menulis `protocol_dl` dan menurunkan `samp_version` (2=DL, 0=037).
+- Native: `ProtocolSession` melatch `isDl()` sebelum handshake (dari `Settings::protocolDl()`), diinisialisasi setelah `Settings::initialize()` di `Client.cpp`; semua konsumen runtime memakai `ProtocolSession::isDl()`. `NetGame.cpp` mengirim `iVersion = ProtocolSession::isDl() ? 0xFDE : 0xFD9`.
+- String versi (`Client.cpp`) dari `Settings::sampversion()`.
+- Spinner versi di `dialog_server_editor.xml`/`fragment_settings_page.xml` dan field `ServerEntry.clientVersion/protocolDl` sudah dihapus; entry lama tetap terbaca.
 
-Aturan server `allow_037_clients`: `true` → `0.3.7, 0.3.DL`; `false` → hanya `0.3.DL`.
+Aturan server `allow_037_clients`: `true` → `0.3.7, 0.3.DL`; `false` → hanya `0.3.DL`. Fallback bad-version (ConnectionRejected + reconnect otomatis) ditunda.
 
 ## 2. Block Punch (DEFF button)
 
@@ -42,6 +43,8 @@ Komponen pengaman:
 | `CheckInvariant()` | Paksa `ResetAll` bila key tertinggal > 10 frame |
 | Reset konteks | Kendaraan/mati/non-melee/input off |
 | Reset on pause | `nativeOnAppPause()` dari `SAMP.onPause()` & `onWindowFocusChanged(false)` |
+
+Perbaikan startup (Fase 1, `d23b789`): `BlockPunchController::Update(sa::CPed*)` tidak lagi memanggil `FindPlayerPed()` (yang bisa mengonstruksi `CPlayerPed` sebelum `gst` siap); hook `CPed_ProcessControl` meneruskan ped yang sama dengan `GamePool_FindPlayerPed()`; `ScriptCommand` diberi guard `gst == nullptr`; `CPlayerPed::CPlayerPed()` meng-guard `ScriptCommand` sampai ped terdaftar di pool.
 
 Belum terverifikasi di perangkat: spam DEFF, jump saat DEFF dilepas, targeting kamera, state setelah pause.
 
@@ -79,8 +82,12 @@ Simbol penting:
 | `ms_pedModelStore` | `0xb5cb80` | `0x915fc8` | LOCAL |
 | `CStreaming::ms_files` | `0x972bec` | `0x792d80` | GLOBAL |
 | `CStreaming::AddImageToList` | `0x39155c` | `0x2cf7d1` (Thumb) | GLOBAL |
+| `CStreaming::LoadCdDirectory(const char*, int)` | `0x5578fc` | `0x46c0ac` | GLOBAL |
+| `CStreaming::ms_aInfoForModel` | `0x8f2184` | `0x712338` | GLOBAL |
+| `CModelInfo::AddPedModel` store | `0xb5cb80` | `0x915fc8` | LOCAL (alamat tetap) |
+| `CModelInfo::AddAtomicModel` store | `0xa06668` | `0x820738` | LOCAL (alamat tetap) |
 
-`Addr.h:8-12` **COCOK** untuk kedua ABI.
+`Addr.h:8-12` **COCOK** untuk kedua ABI. Konstanta store: `CStore_pedCapacity=278`, `CStore_atomicCapacity=14000`, `CStore_nextItemOffset=0` (ukuran simbol store ped `0x8258`/`0x63EC`, atomic `0xF6188`/`0xBF684` → `sizeof(entry)` 280/92 dan 14008/56). `AddPedModel`/`AddAtomicModel` menulis `&store[m_nextItem++]` tanpa cek batas → pre-check kapasitas wajib.
 
 `CStreaming::ms_files` = `CStreamingFile[8]`, `sizeof(CStreamingFile)=48` (`char m_name[40]; bool m_bRegister; int32 m_lsn;`), total 384 bytes — sesuai ukuran simbol. `m_name[40]` = batas nama arsip IMG (termasuk NUL; nama modul DL harus <40 karakter). `AddImageToList(const char*, bool)` = mangled `_ZN10CStreaming14AddImageToListEPKcb`.
 
@@ -109,7 +116,11 @@ Fungsi M3 (akses GetSymbol):
 
 `CModelInfo::SetModelInfo` = inline, tulis `ms_modelInfoPtrs[index]` (`Addr.h:8`).
 
-Modul 0.3.DL M3: `Net/DlImgPacker.{h,cpp}` (validasi RW, konversi TXD, IMG VER2, `.sig`) dan `Net/DlModelRegistrar.{h,cpp}` (batch IMG + `AddImageToList` + alokasi model info/`liveRegistered`). Detail & blocker (ID custom di luar `ms_modelInfoPtrs[20000]`) ada di `docs/DEVELOPMENT.md` bagian protokol DL.
+Modul 0.3.DL M3/M5 (Fase 3, `35648e9`): `Net/DlImgPacker.{h,cpp}` (validasi RW, konversi TXD, IMG VER2, `.sig`) dan `Net/DlModelRegistrar.{h,cpp}`:
+
+- Alokasi slot model internal via pindai turun `ms_modelInfoPtrs` 18630→15000 (slot kosong, tidak bentrok), lalu model di-set nama `dl<slot>` dan entri IMG memakai `dl<slot>.dff/.txd`. Substitusi RPC mengembalikan slot internal (bukan `newId`), sehingga guard `GetModelInfoByID` ≤20000 lolos.
+- Setelah `AddImageToList` + verifikasi `ms_files[idx].m_name`, panggil `CStreaming::LoadCdDirectory(imgRel, imgIndex)` agar `ms_aInfoForModel[slot]` menunjuk image/size CD yang benar; verifikasi `m_nCdSize>0 && m_nImage==imgIndex` sebelum menandai terdaftar.
+- Detail (urutan fase, `.sig`, catatan verifikasi perangkat) ada di `docs/DEVELOPMENT.md` bagian protokol DL.
 
 ## 5. Perf (varian `perf`/`perf_log`)
 
@@ -136,3 +147,13 @@ Tidak ada `PendingIntent`/`registerReceiver` dinamis. `UpdateService` tidak `sta
 16 KB page size: `-Wl,-z,max-page-size=16384` di `CMakeLists.txt` (proyek `.so`; `libGTASA.so` perlu verifikasi perangkat). `allowBackup=false`.
 
 Lint `:app:lintDebug` belum selesai dalam batas shell; jalankan manual/CI dengan timeout besar. Uji Android 14/15: MENUNGGU PERANGKAT.
+
+## 7. CEF lintas platform (omp-cef)
+
+- **Transport** (`CEF/OmpCefTransport.{h,cpp}`): UDP ke host:port server game yang sama, thread network sendiri (poll 2 ms), handshake non-KCP (`RequestJoin`→`HandshakeChallenge`→`HandshakeFinalize`→`JoinResponse`), retry 5×2000 ms lalu berhenti senyap untuk server non-CEF. Setelah `accepted`, kanal KCP (`nodelay(1,10,2,1)`, window 128/128, MTU 1400) + `crypto_secretbox_easy` (`nonce[24] || tag||ciphertext`). Kunci sesi via `crypto_kx_client_session_keys` (libsodium).
+- **Protokol** (`CEF/OmpCefProtocol.h`, `CEF/OmpCefCrypto.h`): 12 tipe paket, serializer little-endian dengan batas eksplisit, versi plugin `0x01040200` (1.4.2.0).
+- **Glue** (`CEF/OmpCefManager.{h,cpp}`): dipanggil dari `NetGame::Process()` (`Tick`) dan `~NetGame()` (`Shutdown`); meneruskan `JoinResponse`/`ServerConfig`/`FileData` ke Java via JNI (`UI.ompCefOn*`), memetakan `EmitEvent` server ke operasi browser owner `OMPCEF` (`omp.<id>`), meneruskan `EmitBrowserEvent` ke `UI.cefDispatchEvent`, dan mengirim `ClientEmitEvent`/`RequestFiles`/`DownloadComplete`.
+- **Browser** (`CEFBrowser.java`): `shouldInterceptRequest` melayani `http://cef/<resource>/<path>` dan `cef://` dari VFS (`OmpCefResourceCache`), dengan whitelist MIME dan penolakan traversal.
+- **Resource** (`OmpCefResourceCache.java`): manifest JSON per resource, cache `files/SAMP/cef_cache/<host>_<port>/`, SHA-256/ukuran, batas 512 MB, chunk min 64 byte, aturan path aman (`.pak`, tanpa traversal/reserved DOS), ZIP `.pak` dengan entri `OCEF2` (+ flag AES-CBC/IV16; legacy IV+ciphertext), dekripsi dengan 16 byte pertama `master_resource_key`.
+- **Owner & generasi** (4A): `CefOwner` `FA`/`OMPCEF`/`LOCAL`, `generation` per sesi, `destroyByOwner`, `CefUrlPolicy` memvalidasi `browser_id` dan skema terlarang; WebView selalu `setAllowFileAccess(false)`/`setAllowContentAccess(false)`/file-URL off.
+- **Belum didukung**: render CEF ke tekstur dunia (`CreateWorldBrowser` dipetakan ke overlay), audio, attach-to-object, key capture; cache resource diproses di UI thread. Detail wire: `docs/DEVELOPMENT.md` bagian 2.2.

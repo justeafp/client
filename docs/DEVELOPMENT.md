@@ -21,13 +21,29 @@ Ringkasan status terkini: `docs/PROJECT.md`. QA/perangkat: `docs/QA-MATRIX.md`.
 | D3-D6 | Screenshot, sensitivitas/gyro, HUD kustom | SELESAI (kompilasi) | `dc48780` |
 | D7 | Importer GTA + docs | SELESAI (kompilasi) | (importer) |
 | E1 | DL M2 downloader JNI + overlay + RPC 184 | SELESAI (kompilasi) | `3f123da`,`9da87e1` |
-| E2 | M3/M5 model store / TXD | DITUNDA (NO-GO) | `e6fe85d` |
+| E2 | M3/M5 model store / TXD | SELESAI (kompilasi) — slot remap + `LoadCdDirectory` | `35648e9` |
 | F1-F7 | CI, versioning, signing, smoke test, QA/Release docs | SELESAI (kompilasi lokal) | `6bf668f` |
+| G1 | Hotfix crash startup (`BlockPunch`/`FindPlayerPed`) | SELESAI (kompilasi + test) | `d23b789` |
+| G2 | Auto-detect protokol server (DL/0.3.7) | SELESAI (kompilasi + test) | `a246b26` |
+| G3 | Remap slot model DL + IMG runtime | SELESAI (kompilasi + test) | `35648e9` |
+| G4 | CEF owner per browser + hardening URL | SELESAI (kompilasi + test) | `1242087` |
+| G5 | omp-cef UDP+KCP+libsodium + resource `.pak` OCEF2 | SELESAI (kompilasi + test) | `10ca16c` |
 | Uji perangkat | S1/S2, DEFF, FPS, CEF, screenshot, gyro, DL | DITUNDA | — |
 
-## 2. CEF Kustom ExSAMP (0xFA over RakNet)
+## 2. CEF
 
-Basis: custom packet SA-MP `PACKET_ID_CEF = 0xFA`, plus URL remote `http(s)` + multi-browser. **Tidak kompatibel dengan plugin `nova-cef` asli** (KCP/UDP, handshake, manifest `.pak` belum diimplementasikan).
+Ada dua jalur CEF yang berdampingan:
+
+| Jalur | Transport | Kompatibel | Kode |
+|---|---|---|---|
+| **CEF kustom ExSAMP** | `0xFA` over RakNet | hanya server/plugin ExSAMP | `CEF/cef.{h,cpp}`, `CEFBrowser.java` |
+| **omp-cef lintas platform** | UDP + KCP + libsodium, event server | plugin server `omp-cef` (versi plugin 1.4.2.0) | `CEF/OmpCef*`, `OmpCefResourceCache.java` |
+
+Kepemilikan browser dipisah per owner: `FA` (paket 0xFA), `OMPCEF` (event server omp-cef, ID `omp.<id>`), `LOCAL` (perintah klien `/cefurl`, HUD, dll). Tiap sesi punya `generation` dan `destroyByOwner` agar browser satu owner tidak mematikan browser owner lain.
+
+### 2.1 CEF kustom ExSAMP (0xFA over RakNet)
+
+Basis: custom packet SA-MP `PACKET_ID_CEF = 0xFA`, plus URL remote `http(s)` + multi-browser. **Tidak kompatibel dengan plugin `nova-cef` asli** (KCP/UDP, handshake, manifest `.pak` tidak dipakai di jalur ini).
 
 ### Format paket
 
@@ -50,25 +66,76 @@ Little-endian. String = `uint16 length` + byte UTF-8. `browser_id` valid `[A-Za-
 
 ### JS bridge
 
-`window.cef.on/emit`, `cef.call/send`, `cefSendEvent`, `SampCEF.triggerEvent/setInteractive/close/getBrowserId/getInitialData`, `window.__cefDispatch`. Event JS → UI thread → `UI.cefSendEvent` → `SAMPCEF::OnJSEvent` → server (paket `0x06`).
+`window.cef.on/emit`, `cef.call/send`, `cefSendEvent`, `SampCEF.triggerEvent/setInteractive/close/getBrowserId/getInitialData`, `window.__cefDispatch`, `window.ompCef`. Event JS → UI thread → `UI.cefSendEvent`/`cefDispatchEvent` → server (paket `0x06` untuk owner `FA`, `ClientEmitEvent` untuk owner `OMPCEF`). Event yang dikirim hanya dibaca dari browser pada `generation` aktif.
+
+Hasil pembuatan browser dilaporkan ke server via `BrowserCreateResult` (`[success, code, reason]`) untuk owner `OMPCEF`.
 
 ### Keamanan & lifecycle
 
-- Remote: `setAllowFileAccess(false)`, `setAllowContentAccess(false)`.
-- Navigasi hanya `http(s)`/`about:blank`; `file://`/`content://`/`javascript:` diblokir di `shouldOverrideUrlLoading` (asset `file:///android_asset/cef/...` hanya untuk halaman lama).
-- Log URL menyamarkan query/fragment/userinfo.
+- Semua browser: `setAllowFileAccess(false)`, `setAllowContentAccess(false)`, `setAllowFileAccessFromFileURLs(false)`, `setAllowUniversalAccessFromFileURLs(false)`; browser remote menambah `MIXED_CONTENT_NEVER_ALLOW`.
+- `browser_id` valid `[A-Za-z0-9_.-]{1,40}` tanpa `..`/titik di tepi (`CefUrlPolicy.isSafeRemoteBrowserId`).
+- Navigasi hanya `http(s)`/`about:blank`; `file://`/`content://`/`javascript:`/`data:`/`blob:` diblokir di `shouldOverrideUrlLoading` (asset `file:///android_asset/cef/...` hanya untuk halaman internal).
+- Log URL menyamarkan query/fragment/userinfo; isi payload event tidak dicetak.
 - Overlay WebView transparan di `android.R.id.content`; `focused=false` meneruskan sentuhan ke game (kecuali badge `bbmusic`).
-- `onPause`/`onResume` diteruskan; `destroyCEF()` bersihkan semua. Back: tutup keyboard → `goBack()`/hide browser fokus → Activity.
+- `onPause`/`onResume` diteruskan; `destroyCEF()` membersihkan semua browser. Back: tutup keyboard → `goBack()`/hide browser fokus → Activity.
 
 Perintah klien: `/cefurl <url>`, `/cefhide`, `/youtube` (`https://m.youtube.com`), `/yt`,`/bbmusic`,`/music` (pemutar lokal). `youtube.html` dihapus; `base.html`,`hud.html`,`bbmusic.html`,`bbmusic_tracks.json` dipertahankan.
 
 Include: `samp_cef.inc.example` (helper URL remote, `DESTROY_BROWSER`, `browser_id`); `samp_cef.inc` lokal di-ignore.
+
+### 2.2 CEF lintas platform omp-cef (UDP + KCP + libsodium)
+
+Referensi wire format: plugin `omp-cef` (branch `main`; plugin 1.4.2.0 = `0x01040200`), file `shared/packet.hpp`, `packet-serializer.hpp`, `crypto.hpp`, `events.hpp`, `client/core/network/network_manager.cpp`, `client/core/system/resource_manager.cpp`, `client/core/browser/scheme_handler.cpp`.
+
+#### Transport & handshake
+
+- Klien membuka UDP ke **host:port server game yang sama** (bukan port terpisah), di thread network sendiri (`OmpCefTransport`).
+- Handshake mentah (non-KCP): `RequestJoin{int32 playerid, u32 client_version}` → `HandshakeChallenge{bytes cookie, bytes server_pubkey}` → `HandshakeFinalize{bytes cookie, bytes client_pubkey}` → `JoinResponse{bool accepted, u32 kcp_conv_id, string manifest_json, u8 reject_reason, u32 server_version, u32 client_version, string message}`.
+- Retry `RequestJoin` tiap 2000 ms, maksimal 5 percobaan. Gagal/timeout/reject → dianggap server non-CEF: berhenti senyap, tidak mengganggu game.
+- Kunci sesi: `crypto_kx_keypair` + `crypto_kx_client_session_keys(rx, tx, client_pk, client_sk, server_pk)` (libsodium).
+- Setelah `JoinResponse.accepted`: kanal **KCP** (`ikcp_nodelay(1,10,2,1)`, `ikcp_wndsize(128,128)`, MTU 1400). Semua paket data dienkripsi `crypto_secretbox_easy` dengan layout `nonce[24] || tag||ciphertext`.
+- Tipe paket: `0 RequestJoin, 1 HandshakeChallenge, 2 HandshakeFinalize, 3 JoinResponse, 4 ServerConfig, 5 RequestFiles, 6 FileData, 7 DownloadComplete, 8 PressKey, 9 EmitEvent, 10 EmitBrowserEvent, 11 ClientEmitEvent`.
+- Serializer: little-endian. `string` = `u16 len` + UTF-8 (maks 4096, dipotong); `bytes` = `u32 len` + data; batas `cookie` 64, `public key` 32, `resource key` 64, chunk file 64 KiB.
+- `Tick()` dipanggil dari `NetGame::Process()` saat `GAMESTATE_CONNECTED` dengan `GetLocalPlayerID()` valid; disconnect/reset saat keluar atau parameter sesi berubah. `~NetGame()` memanggil `OmpCef::Manager::Shutdown()`.
+
+#### Event server & browser
+
+- `ServerConfig{master_resource_key, resources_loader_ui}` → Java (`ompCefOnServerConfig`).
+- `FileData{resName, relPath, fileHash, chunkIndex, totalChunks, data}` → Java (`ompCefOnFileData`); klien membalas `RequestFiles{u16 count, (resName, relPath)[]}` (`ompCefRequestFiles`) dan `DownloadComplete` (`ompCefSendDownloadComplete`).
+- `EmitEvent{browserId, name, argCount, args}`: `CreateBrowser` (buka/ refresh overlay milik owner `OMPCEF`), `SetBrowserVisible`, `DestroyBrowser`, `ReloadBrowser`, `FocusBrowser`, `LoadUrl`, `CreateWorldBrowser`/`CreateWorld2DBrowser` (dipetakan ke overlay WebView; render tekstur dunia belum didukung). Event non-visual (audio, layer, attach object, key capture, HUD, exit game) dicatat debug dan diabaikan.
+- `EmitBrowserEvent{browserId, name, argCount, args}` → Java `cefDispatchEvent` → `window.__cefDispatch(name, args)` pada browser `omp.<id>` bila generasi masih aktif.
+- `ClientEmitEvent` dikirim saat JS `window.cef.emit(name, ...args)` pada browser owner `OMPCEF`; argumen JSON di-parse ke 4 tipe (string/int/float/bool).
+
+#### Resource `.pak` dan cache
+
+- URL halaman: `http://cef/<resource>/<path>` (atau `cef://`), di-`shouldInterceptRequest` → `OmpCefResourceCache.getFile` → `WebResourceResponse` dengan MIME dari whitelist ekstensi.
+- Manifest (dari `JoinResponse.manifest_json`): `{ "<resource>": [ {"path","hash","size"}, ... ] }`. Hash = SHA-256 hex.
+- Cache di `files/SAMP/cef_cache/<host>_<port>/<path>`; file yang sudah ada diverifikasi SHA-256 + ukuran, dipakai ulang.
+- Batas: ukuran file 512 MB, chunk minimum 64 byte (batas `totalChunks = size/64 + 1`), panjang path ≤ 200, wajib ekstensi `.pak`, tolak `..`, path absolut, karakter kontrol/`<>:"|?*`, nama reserved DOS (`CON`,`PRN`,`AUX`,`NUL`,`COM1-9`,`LPT1-9`), titik/spasi di akhir; verifikasi canonical path tetap di bawah folder cache.
+- File `.pak` = ZIP; tiap entri punya header `OCEF2` + 1 byte flags. `FLAG_ENCRYPTED=1`: payload = IV 16 byte + AES-CBC/PKCS7; kunci = 16 byte pertama `master_resource_key` (tiny-AES-c AES-128, kompatibel dengan implementasi server). Tanpa magic `OCEF2`: format legacy IV + ciphertext. Entri terdekripsi dimuat ke VFS in-memory per resource.
+- Pengelolaan cache berjalan di UI thread (`OmpCefResourceCache` semua method `synchronized`); transfer `.pak` besar belum dipindah ke worker thread.
+
+#### Dependensi native (vendored)
+
+`Deps/libsodium` (1.0.20, ISC), `Deps/kcp` (MIT), `Deps/tiny-aes` (MIT) — di-build oleh CMake per ABI dan di-link ke `exerenrz_SAMPMOBILE`. KCP vendored dari branch master memakai `ikcp_flush(kcp)` 1 argumen; wire KCP tidak berubah.
 
 ## 3. SA-MP 0.3.DL — Protokol Custom Model
 
 Sumber: `ref/open.mp` (Semua klaim menyertakan file+baris; yang tak dapat diverifikasi ditandai BELUM TERVERIFIKASI).
 
 Handshake (`legacy_network_impl.cpp:316-347`): klien DL kirim `iVersion=4062` (`0xFDE`), `uiChallenge = token ^ iVersion` (pola sama dengan 0.3.7, `Net/NetGame.cpp:536-562`). Fallback `4057` (`0xFD9`). `VersionString` resmi BELUM TERVERIFIKASI; implementasi pakai `"0.3.DL-R1"`.
+
+### Auto-detect protokol server (Fase 2)
+
+Pilihan versi manual dihapus dari UI; protokol ditentukan dari rules server (`ServerProtocolResolver`, Java):
+
+- Query rules (`'r'`) → `parseRules(byte[])`: header 11 byte, `u16 LE` jumlah rule, `u8 len` + key, `u8 len` + value; validasi terhadap sisa buffer, maks 200 rule.
+- `classify(Map)`: `DL` bila `artwork` ∈ {`yes`,`true`,`1`} ATAU `allowed_clients` memuat `0.3.DL` tanpa `0.3.7`; `SAMP037` bila tidak; kosong → `UNKNOWN` (diperlakukan `SAMP037`). Field `version` tidak pernah menandai DL.
+- Sumber konstanta: `ref/open.mp/.../legacy_network_impl.cpp:854,856`, `models.cpp:497`.
+- Hasil klasifikasi disimpan ke `ServerManager.ServerEntry.detectedProtocol` (transient) dan pref `samp_server:protocol_dl`; `Utils.saveSettings` menulis `protocol_dl` dan menurunkan `samp_version` (2=DL, 0=037). `ClientVersion.clamp`.
+- Native: `ProtocolSession` (baru) melatch `isDl()` sebelum handshake dari `Settings::protocolDl()`; `ProtocolSession::initialize()` dipanggil setelah `Settings::initialize()` di `Client.cpp`. Semua konsumen runtime (`NetGame.cpp` 0xFD9/0xFDE, `NetRPC.cpp`, `ScriptRPC.cpp`, `Hooks.cpp`, `CustomModelDownloader.cpp`, `BackTrace.cpp`, `Client.cpp`) memakai `ProtocolSession::isDl()`. `Settings::protocolDl()` hanya dibaca saat init.
+
+Fallback bad-version (ConnectionRejected RPC + reconnect otomatis) belum diimplementasikan; RPC ID dan kode bad-version belum terverifikasi.
 
 RPC (`Shared/NetCode/custommodels.hpp`):
 
@@ -96,39 +163,44 @@ RPC pembawa model/skin: `CreateObject` 44, `SetSpawnInfo` 68, `PlayerRequestClas
 - M1: parser/registry + substitusi ID pada RPC 44/68/128/32/153/171. Registry upsert per `(type,newId)`, batas keselamatan 65536 entri; kosong saat disconnect. Substitusi skin: `CustomModelID==0`→pakai ModelID; `20001..30000`→ModelID bila `0..311` else `baseId` registry else `0`.
 - M2: `Net/CustomModelDownloader` kirim 181/182, teruskan 183 → `CustomModelDownloader.java`, kirim `FinishDownload` (184) otomatis setelah semua selesai/gagal/timeout. Overlay `DownloadOverlay`. Cache `<host>_<port>/<crc-hex>.dff|txd`, nama folder disanitasi. UA wajib `"SAMP/0.3"`.
 
-### M3 — Batch pack + register (`Net/DlModelRegistrar`, kompilasi)
+### M3/M5 — Batch pack + register + slot remap + `LoadCdDirectory` (kompilasi)
 
 - Dipanggil `CustomModelDownloader::processDownloads()` tepat sebelum RPC 184
   (`registerCustomModels(host, port)`). Untuk tiap entri registry dengan
   dff+txd ada & CRC valid: `DlImgPacker` validasi+konversi TXD ke native,
   lalu pack SEMUA model dalam batch ke SATU IMG
-  `SAMP/cache/<host>_<port>/dl.img` + `.sig` (nama entri `0x%08x.dff/.txd`).
-- State proses (bukan per-koneksi): set path IMG pernah di-`AddImageToList`
-  dan map `<host:port>` → `.sig` terakhir terdaftar. Path sudah terdaftar dan
-  `.sig` sama → skip; `.sig` berubah → log
-  `0.3.DL M3: .sig berubah untuk <host:port>, overwrite dl.img -- re-register belum terverifikasi di perangkat`,
-  overwrite IMG, dan tetap re-register.
-- `CStreaming::AddImageToList(relPath, false)` + verifikasi
-  `ms_files[idx].m_name`; per model cek `GetModelInfo(newId)`, bila kosong
-  `AddPedModel`/`AddAtomicModel`, set nama = basename dff (hash CRC32
-  uppercase), `SetTexDictionary(txdBase, "custom_dl")`, lalu
-  `liveRegistered=true`. Gagal satu model → log + skip model itu saja.
+  `SAMP/cache/<host>_<port>/dl_<hash8>.img` + `.sig`; nama entri IMG
+  `dl<slot>.dff`/`dl<slot>.txd`, nama model & TXD slot `dl<slot>`.
+- **Slot model internal**: `CustomModelRegistry` memesan slot kosong di
+  `CModelInfo::ms_modelInfoPtrs` dengan pindai turun `18630..15000` (kriteria
+  `ms_modelInfoPtrs[s]==nullptr && isSlotFree(s) && !slotConflict(...)`).
+  `resolveSkinModel`/`resolveObjectModel` saat live mengembalikan slot internal
+  (bukan `newId`), sehingga `GetModelInfoByID` (guard ≤20000) dan engine memakai
+  model yang benar. Slot disimpan di `ModelEntry.internalSlot` + `slotKey`.
+- **Registrasi engine** (`Net/DlModelRegistrar.cpp`):
+  - Pre-check kapasitas store (`CStore_pedCapacity=278`, `CStore_atomicCapacity=14000`,
+    `m_nextItem` di offset 0) sebelum `AddPedModel`/`AddAtomicModel`.
+  - `AddImageToList(relPath, false)` + verifikasi `ms_files[idx].m_name`;
+    pre-check slot kosong `ms_files[0..7]` (bila penuh `AddImageToList` menimpa slot 0).
+  - Setelah semua model dipasang: `CStreaming::LoadCdDirectory(imgRel, imgIndex)`
+    (symbol `_ZN10CStreaming15LoadCdDirectoryEPKci`, ada di dynamic symtab kedua ABI:
+    arm64 `0x5578fc`, arm32 `0x46c0ac`). Entri IMG harus bernama `dl<slot>.*` dan
+    nama model di-set SEBELUM panggilan agar `gModelInfoAccelerator` mencocokkan.
+  - Verifikasi `ms_aInfoForModel[slot].m_nCdSize>0 && m_nImage==imgIndex`; baru setelah
+    itu tandai `registeredPaths` + `lastSigByServer`.
+  - `.sig` sama untuk `host:port` dan path sudah terdaftar → skip;
+    `.sig` berubah → overwrite IMG dan re-register.
 - `CustomModelRegistry` menyimpan `liveRegistered` per entri; helper
-  `snapshot`/`markLiveRegistered`/`clearLiveRegistered`/`isLiveRegistered`.
-  `resolveSkinModel`/`resolveObjectModel` memakai `newId` langsung bila live
-  (RPC 44/32/68/128/153/171); clamp 0..311 dilewari untuk model live; flag
-  dibersihkan pada disconnect (`NetGame.cpp`).
-- **Blocker:** ID custom DL (skin `20001..30000`, objek `-30000..-1000`)
-  berada di luar `ms_modelInfoPtrs[20000]`; guard rentang membuat alokasi
-  model custom real dilewati sampai array diperluas/di-remap.
+  `snapshot`/`markLiveRegistered`/`clearLiveRegistered`/`isLiveRegistered`;
+  flag dibersihkan pada disconnect (`NetGame.cpp`).
 
-### M3/M5 — Belum GO (buffer langsung)
+### Catatan M3/M5
 
-- `ConvertBufferToObject` (`streaming.cpp:931-1075`) butuh `CStreamingInfo`/slot model sah (`index < 20000`, ukuran dari `GetCdSize()`); tidak bisa load buffer langsung.
+- `ConvertBufferToObject` (`streaming.cpp:931-1075`) tetap tidak dipakai (butuh slot streaming sah); jalur sekarang lewat IMG di disk + `LoadCdDirectory`.
 - TXD PC D3D9 (`rwID_TEXTURE`) dikonversi ke native (`rwID_TEXTURENATIVE` sesuai `TxdLoad.cpp:69-152`) oleh `Net/DlImgPacker::convertTxdToNative`; konversi **belum terverifikasi di perangkat**.
-- `AddImageToList` saat runtime tidak memanggil `LoadCdDirectory` (hanya saat init), jadi pembacaan entri IMG dinamis oleh streaming **BELUM TERVERIFIKASI**.
-
-Syarat GO: verifikasi konverter TXD + IMG dinamis di perangkat, dan selesaikan blocker rentang ID di atas.
+- `LoadCdDirectory` menjalankan I/O + `CLoadingScreen::Pump()` di game thread (dipanggil dari `NetGame::Process`).
+- **Belum TERVERIFIKASI PERANGKAT**: perilaku penuh (model/skin tampil, TXD termuat, objek custom negatif) menunggu uji di server 0.3.DL asli.
+- Simbol lain yang diverifikasi (dynamic symtab): `ms_aInfoForModel` arm64 `0x8f2184`/arm32 `0x712338`, `ms_files` arm64 `0x972bec`/arm32 `0x792d80`, `ms_modelInfoPtrs` arm64 `0xb666e0`/arm32 `0x91dcb8`; store `ms_pedModelStore`/`ms_atomicModelStore` static (alamat hardcode di `Addr.h`).
 
 Log: tag `0.3.DL` (`Net/NetRPC.cpp`), `SA-MP version:` (`Client.cpp`).
 

@@ -13,12 +13,12 @@ Detail teknis fitur: `docs/DEVELOPMENT.md` (CEF, DL, Discord, importer, jaringan
 - **Platform build:** Windows (win32)
 - **Build:** `compileSdk 35`, `minSdk 24`, `targetSdk 35`, JDK 17, NDK `25.1.8937393`, CMake `3.22.1`, Gradle `8.10.2`, C++20
 - **Build cmd:** `.\gradlew.bat :app:assembleDebug --max-workers=2 --build-cache --console=plain`
-- **APK debug:** `app/build/outputs/apk/debug/exsamp.apk` (~73 MB)
-- **Versi:** `versionCode=9`, `versionName=1.0.9-pre`
-- **CI:** GitHub Actions `build.yml` — ✅ HIJAU (run 51846260547, 7m14s)
-- **Unit test:** 57 test lulus
-- **Pre-release:** https://github.com/justeafp/client/releases/tag/v1.0.9-pre
-- **Protokol CEF:** kustom ExSAMP (0xFA over RakNet, tidak kompatibel `nova-cef` asli)
+- **APK debug:** `app/build/outputs/apk/debug/exsamp.apk`
+- **Versi:** `versionCode=10`, `versionName=1.0.10-pre`
+- **CI:** GitHub Actions `build.yml` (status terbaru lihat tab Actions)
+- **Unit test:** 86 test lulus (`:app:testDebugUnitTest`)
+- **Pre-release:** https://github.com/justeafp/client/releases/tag/v1.0.10-pre
+- **Protokol CEF:** dua jalur — kustom ExSAMP `0xFA` over RakNet + lintas platform omp-cef (UDP+KCP+libsodium, resource `.pak` OCEF2)
 
 ## 2. Status Fitur
 
@@ -42,16 +42,27 @@ Detail teknis fitur: `docs/DEVELOPMENT.md` (CEF, DL, Discord, importer, jaringan
 | N1 Scoreboard | SELESAI | Dua tap, animasi, latar redup, sort, ping berwarna |
 | N2 overlay per-server | SELESAI | `Net/OverlayIndex.h/.cpp` snapshot atomik |
 | N3 DL M2 downloader | SELESAI | `Net/CustomModelDownloader` + JNI + overlay + RPC 184 |
-| N4 DL M3-M6 | SELESAI (kompilasi) + blocker ID | `Net/DlImgPacker`, `Net/DlModelRegistrar`, substitusi `liveRegistered` (lihat `DEVELOPMENT.md`) |
+| N4 DL M3/M5 | SELESAI (kompilasi) | `Net/DlImgPacker`, `Net/DlModelRegistrar` (slot remap + `LoadCdDirectory`), substitusi slot internal (lihat `DEVELOPMENT.md`) |
 | N5 Screenshot F8 | SELESAI | `Game/Screenshot.h/.cpp`, `/screenshot`/`/ss` |
 | N6 Gyro + sensitivitas | SELESAI | `Settings.h/.cpp`, `Pad.cpp`, `SAMP.java` |
+
+### Fase terpadu 1–4 (Fase 4D BLOCKED)
+
+| Fase | Item | Status | Commit |
+|---|---|---|---|
+| 1 | Hotfix crash startup (`BlockPunch`/`FindPlayerPed`/`ScriptCommand`) | TERKOMPILASI + UNIT TEST | `d23b789` |
+| 2 | Auto-detect protokol server (DL/0.3.7), hapus spinner versi | TERKOMPILASI + UNIT TEST | `a246b26` |
+| 3 | Remap slot model DL + muat direktori IMG runtime | TERKOMPILASI + UNIT TEST | `35648e9` |
+| 4A | Renderer CEF owner per browser + hardening skema URL | TERKOMPILASI + UNIT TEST | `1242087` |
+| 4B+4C | Transport omp-cef UDP+KCP+libsodium + resource `.pak` OCEF2 | TERKOMPILASI + UNIT TEST | `10ca16c` |
+| 4D | Sub-paket `0xDC` (220) | BLOCKED (tidak ada sumber definisi) | — |
 
 ### Sprint 2.1–2.6
 
 | Sprint | Item | Status | Commit |
 |---|---|---|---|
 | 2.1 | Discord RPC fase 1 (toggle + formatter + test) | SELESAI | — |
-| 2.2 | Versi klien R5/R4/DL + Spinner | SELESAI | — |
+| 2.2 | Versi klien R5/R4/DL + Spinner | DIGANTI auto-detect (Fase 2, `a246b26`) | — |
 | 2.3 | HTTPS default + network security config | SELESAI | — |
 | 2.4 | Android 14/15 compat (exported, 16KB page) | SELESAI | — |
 | 2.5 | Consent, log rotation, delete my data, privacy/terms | SELESAI | `a2943b4` |
@@ -69,9 +80,12 @@ Detail teknis fitur: `docs/DEVELOPMENT.md` (CEF, DL, Discord, importer, jaringan
 
 ## 3. Yang Masih Tertunda
 
-- **Uji runtime di perangkat fisik** — semua item. `adb devices` kosong; Sprint 1 MENUNGGU PERANGKAT.
-- **Transport penuh `nova-cef`** (KCP/UDP, handshake, manifest, `cef_port`).
-- **M3/M5 0.3.DL** — uji `DlImgPacker` + `DlModelRegistrar` di perangkat, dan blocker ID custom di luar `ms_modelInfoPtrs[20000]` (butuh ekspansi array/di-remap).
+- **Uji runtime di perangkat fisik** — semua item. `adb devices` kosong; status fitur hanya TERKOMPILASI + UNIT TEST.
+- **CEF omp-cef** — uji perangkat handshake UDP+KCP+libsodium, unduhan `.pak` OCEF2, cache, event/browser; belum ada server uji yang tersedia.
+- **4D sub-paket `0xDC` (220)** — `BLOCKED` sampai ada sumber server yang mendefinisikan formatnya.
+- **M3/M5 0.3.DL** — uji `DlImgPacker` + `DlModelRegistrar` di perangkat (slot remap, `LoadCdDirectory`, TXD native).
+- **Fallback bad-version** auto-detect (ConnectionRejected RPC + reconnect) — RPC ID belum terverifikasi.
+- **CEF render tekstur dunia / audio / key capture** — belum didukung di renderer WebView.
 - **Binary Discord Social SDK** (fase 2) — butuh akun developer + Application ID.
 - **Lint** `:app:lintDebug` belum selesai dalam batas shell.
 - **Build release bertanda tangan** — butuh keystore.
@@ -149,7 +163,7 @@ Boleh di-commit: `assets/cef/*.html` (karya proyek), `assets/json/`, `assets/soc
 
 ### C++ vendored
 
-RapidJSON, spdlog/fmt, ImGui, stb_image_write — MIT/public domain.
+RapidJSON, spdlog/fmt, ImGui, stb_image_write — MIT/public domain. libsodium 1.0.20 (vendored di `Deps/libsodium`) — ISC. KCP (`Deps/kcp`) — MIT. tiny-AES-c (`Deps/tiny-aes`) — MIT. Wire format transport omp-cef mengacu pada plugin `omp-cef`; hanya format/konstanta yang diadopsi, tidak ada kode yang disalin.
 
 ## 8. Release Checklist
 
