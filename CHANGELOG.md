@@ -6,7 +6,7 @@ Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning
 (`MAJOR.MINOR.PATCH`, dengan sufiks `-pre` untuk pra-rilis). `versionCode`
 adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 
-## [1.0.10-pre] - 2026-12-27
+## [1.0.11-beta] - 2026-12-27
 
 ### Ditambahkan
 - **Auto-detect protokol server**: `ServerProtocolResolver` membaca rules SAMP
@@ -65,6 +65,15 @@ adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 - Semua fitur baru berstatus `TERKOMPILASI` + `UNIT TEST`; uji perangkat belum.
 - Render CEF ke tekstur dunia, audio, attach-to-object, key capture belum didukung
   di renderer WebView; cache resource diproses di UI thread.
+
+## [1.0.10-pre] - 2026-12-27
+
+### Diperbaiki
+- Hotfix crash startup saat `BlockPunchController`/`CPed_ProcessControl` memicu
+  `FindPlayerPed()` sebelum `gst` siap: controller memakai ped dari hook,
+  `ScriptCommand` diberi guard `gst==nullptr`, `CPlayerPed` meng-guard
+  `ScriptCommand` sampai ped terdaftar di pool.
+- Default versi: `versionCode=10`, `versionName=1.0.10-pre`.
 
 ## [1.0.9-pre] - 2026-12-26
 

@@ -14,10 +14,10 @@ Detail teknis fitur: `docs/DEVELOPMENT.md` (CEF, DL, Discord, importer, jaringan
 - **Build:** `compileSdk 35`, `minSdk 24`, `targetSdk 35`, JDK 17, NDK `25.1.8937393`, CMake `3.22.1`, Gradle `8.10.2`, C++20
 - **Build cmd:** `.\gradlew.bat :app:assembleDebug --max-workers=2 --build-cache --console=plain`
 - **APK debug:** `app/build/outputs/apk/debug/exsamp.apk`
-- **Versi:** `versionCode=10`, `versionName=1.0.10-pre`
+- **Versi:** `versionCode=11`, `versionName=1.0.11-beta`
 - **CI:** GitHub Actions `build.yml` (status terbaru lihat tab Actions)
 - **Unit test:** 86 test lulus (`:app:testDebugUnitTest`)
-- **Pre-release:** https://github.com/justeafp/client/releases/tag/v1.0.10-pre
+- **Pre-release:** https://github.com/justeafp/client/releases/tag/v1.0.11-beta
 - **Protokol CEF:** dua jalur — kustom ExSAMP `0xFA` over RakNet + lintas platform omp-cef (UDP+KCP+libsodium, resource `.pak` OCEF2)
 
 ## 2. Status Fitur
