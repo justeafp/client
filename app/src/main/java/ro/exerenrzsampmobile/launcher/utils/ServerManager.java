@@ -29,6 +29,8 @@ public class ServerManager {
         public transient ServerProtocolResolver.Protocol detectedProtocol;
         /* Debug-only opt-in to send FinishDownload once; never enabled in release. */
         public boolean dlDebugFinish;
+        /* Override protokol per-server: "auto" | "dl" | "037". Disimpan. */
+        public String protocolOverride = ServerProtocolResolver.OVERRIDE_AUTO;
 
         public ServerEntry() {
             this.id = String.valueOf(System.nanoTime());
@@ -85,6 +87,7 @@ public class ServerManager {
                 o.put("address", address);
                 o.put("favorite", favorite);
                 o.put("dl_debug_finish", dlDebugFinish);
+                o.put("protocol_override", protocolOverride);
                 return o;
             } catch (Exception e) {
                 return new JSONObject();
@@ -110,6 +113,8 @@ public class ServerManager {
                 e.password = "";
                 e.favorite = o.optBoolean("favorite", false);
                 e.dlDebugFinish = o.optBoolean("dl_debug_finish", false);
+                /* Entri lama tanpa field ini tetap dimuat sebagai "auto". */
+                e.protocolOverride = o.optString("protocol_override", ServerProtocolResolver.OVERRIDE_AUTO);
             } catch (Exception ignored) {}
             return e;
         }

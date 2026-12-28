@@ -35,6 +35,22 @@
         android:textColorHint="#666677"
         android:textSize="@dimen/_9ssp" />
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:fontFamily="@font/montserrat"
+        android:text="Versi protokol"
+        android:textColor="#A0A0B0"
+        android:textSize="@dimen/_7ssp"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/sp_protocol_override"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_32sdp"
+        android:layout_marginTop="@dimen/_4sdp" />
+
     <!-- DEBUG ONLY: kirim RPC 184 sekali setelah daftar model diterima (uji M1) -->
 
     <LinearLayout

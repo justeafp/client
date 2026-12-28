@@ -88,6 +88,30 @@ public final class ServerProtocolResolver {
         return Protocol.SAMP037;
     }
 
+    /** Nilai override: "auto" (ikut deteksi), "dl", "037". */
+    public static final String OVERRIDE_AUTO = "auto";
+    public static final String OVERRIDE_DL = "dl";
+    public static final String OVERRIDE_037 = "037";
+
+    /**
+     * Pilih protokol akhir. Urutan: override per-server (bukan auto), lalu override
+     * global (bukan auto), lalu hasil deteksi. Nilai override tak dikenal diabaikan.
+     */
+    public static Protocol effective(String perServer, String global, Protocol detected) {
+        Protocol fromServer = fromOverride(perServer);
+        if (fromServer != null) return fromServer;
+        Protocol fromGlobal = fromOverride(global);
+        if (fromGlobal != null) return fromGlobal;
+        return detected == null ? Protocol.UNKNOWN : detected;
+    }
+
+    private static Protocol fromOverride(String value) {
+        if (value == null) return null;
+        if (OVERRIDE_DL.equals(value)) return Protocol.DL;
+        if (OVERRIDE_037.equals(value)) return Protocol.SAMP037;
+        return null;
+    }
+
     /**
      * Versi string untuk settings.json "samp_version".
      * DL -> "0.3.DL-R1", SAMP037/UNKNOWN -> "0.3.7"

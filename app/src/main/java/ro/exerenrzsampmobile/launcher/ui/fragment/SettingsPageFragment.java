@@ -39,7 +39,7 @@ import ro.exerenrzsampmobile.launcher.utils.Utils;
 
 @Obfuscate
 public class SettingsPageFragment extends Fragment {
-    private MaterialAutoCompleteTextView game_version, language_select;
+    private MaterialAutoCompleteTextView game_version, language_select, protocol_select;
     private Switch voice, timestamp, fullscreen, displayfps, systemkeyboard, cleo, aml, monet, modloader, modify_files;
     private Switch reduce_motion, crash_report, gyro_aim, discord_rpc;
     private MaterialButton data_full, data_lite, restore_button;
@@ -132,6 +132,7 @@ public class SettingsPageFragment extends Fragment {
     private void initViews(View view) {
         game_version = view.findViewById(R.id.game_version);
         language_select = view.findViewById(R.id.language_select);
+        protocol_select = view.findViewById(R.id.protocol_select);
         game_version_layout = view.findViewById(R.id.game_version_layout);
         voice = view.findViewById(R.id.voice_switch);
         timestamp = view.findViewById(R.id.timestamp_switch);
@@ -187,6 +188,21 @@ public class SettingsPageFragment extends Fragment {
         if (languageIdx < 0) languageIdx = 0;
         language_select.setText(languageLabels[languageIdx], false);
         language_select.setOnItemClickListener((adapterView, v, i, l) -> savePreference("language", languageKeys[i]));
+
+        /* Override protokol global: Auto (ikut deteksi server) / 0.3.DL-R1 / 0.3.7. */
+        String[] protocolKeys = {
+                ro.exerenrzsampmobile.launcher.utils.ServerProtocolResolver.OVERRIDE_AUTO,
+                ro.exerenrzsampmobile.launcher.utils.ServerProtocolResolver.OVERRIDE_DL,
+                ro.exerenrzsampmobile.launcher.utils.ServerProtocolResolver.OVERRIDE_037};
+        String[] protocolLabels = {"Auto", "0.3.DL-R1", "0.3.7"};
+        ArrayAdapter<String> selectProtocolAdapter = new ArrayAdapter<>(requireContext(), R.layout.layout_setting_version, protocolLabels);
+        protocol_select.setAdapter(selectProtocolAdapter);
+        String currentProtocol = settings_prefs.getString("protocol_override",
+                ro.exerenrzsampmobile.launcher.utils.ServerProtocolResolver.OVERRIDE_AUTO);
+        int protocolIdx = java.util.Arrays.asList(protocolKeys).indexOf(currentProtocol);
+        if (protocolIdx < 0) protocolIdx = 0;
+        protocol_select.setText(protocolLabels[protocolIdx], false);
+        protocol_select.setOnItemClickListener((adapterView, v, i, l) -> savePreference("protocol_override", protocolKeys[i]));
 
         /*String[] gameItems = {"New", "Old"};
         ArrayAdapter<String> selectGameAdapter = new ArrayAdapter<>(requireContext(), R.layout.layout_setting_version, gameItems);

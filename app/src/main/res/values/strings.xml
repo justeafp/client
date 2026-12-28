@@ -69,4 +69,6 @@
     <string name="player_name_hint">Masukkan nama panggilan (maks. 24 karakter)</string>
     <string name="settings_language_title">Bahasa</string>
     <string name="settings_language_subtitle">Pilih bahasa antarmuka</string>
+    <string name="settings_protocol_title">Versi protokol</string>
+    <string name="settings_protocol_subtitle">Otomatis ikut deteksi server</string>
 </resources>

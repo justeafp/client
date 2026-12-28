@@ -14,8 +14,10 @@ import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.ArrayAdapter;
 import android.widget.Switch;
 import android.widget.EditText;
 
@@ -29,11 +31,13 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import ro.exerenrzsampmobile.launcher.utils.ServerManager;
 import ro.exerenrzsampmobile.launcher.utils.CustomModelDownloader;
 import ro.exerenrzsampmobile.launcher.utils.ServerAddress;
+import ro.exerenrzsampmobile.launcher.utils.ServerProtocolResolver;
 import ro.exerenrzsampmobile.launcher.utils.Utils;
 
 /**
@@ -151,6 +155,18 @@ public class ServerManagerActivity extends AppCompatActivity {
             rowDebugFinish.setVisibility(BuildConfig.DEBUG ? View.VISIBLE : View.GONE);
         }
 
+        /* Override protokol per-server: Auto / 0.3.DL-R1 / 0.3.7. */
+        final String[] protocolKeys = {
+                ServerProtocolResolver.OVERRIDE_AUTO,
+                ServerProtocolResolver.OVERRIDE_DL,
+                ServerProtocolResolver.OVERRIDE_037};
+        Spinner spProtocol = dialogView.findViewById(R.id.sp_protocol_override);
+        spProtocol.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"Auto", "0.3.DL-R1", "0.3.7"}));
+        String currentOverride = existing != null ? existing.protocolOverride : ServerProtocolResolver.OVERRIDE_AUTO;
+        int overrideIdx = java.util.Arrays.asList(protocolKeys).indexOf(currentOverride);
+        spProtocol.setSelection(overrideIdx < 0 ? 0 : overrideIdx);
+
         String title;
         if (existing != null) {
             title = "Edit Server";
@@ -167,6 +183,7 @@ public class ServerManagerActivity extends AppCompatActivity {
                 .setPositiveButton("Simpan", (dialog, which) -> {
                     ServerAddress.Result parsed = ServerAddress.parse(etAddress.getText().toString());
                     boolean dlDebugFinish = swDebugFinish != null && swDebugFinish.isChecked();
+                    String protocolOverride = protocolKeys[spProtocol.getSelectedItemPosition()];
 
                     if (!parsed.isValid()) {
                         etAddress.setError(parsed.error);
@@ -186,12 +203,14 @@ public class ServerManagerActivity extends AppCompatActivity {
                         existing.address = normalizedAddress;
                         existing.hostname = "";
                         existing.dlDebugFinish = dlDebugFinish;
+                        existing.protocolOverride = protocolOverride;
                         ServerManager.update(this, existing);
                         Toast.makeText(this, "Server diperbarui", Toast.LENGTH_SHORT).show();
                     } else {
                         ServerManager.ServerEntry entry = new ServerManager.ServerEntry(
                                 String.valueOf(System.nanoTime()), normalizedAddress, false);
                         entry.dlDebugFinish = dlDebugFinish;
+                        entry.protocolOverride = protocolOverride;
                         ServerManager.add(this, entry);
                         Toast.makeText(this, "Server ditambahkan", Toast.LENGTH_SHORT).show();
                     }

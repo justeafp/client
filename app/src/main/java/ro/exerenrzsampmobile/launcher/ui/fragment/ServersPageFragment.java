@@ -665,6 +665,10 @@ public class ServersPageFragment extends Fragment {
         final String address = selected.address;
         final String host = selected.host();
         final int port = selected.port();
+        final String overrideForLaunch = selected.protocolOverride;
+        final String globalOverride = requireContext()
+                .getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
+                .getString("protocol_override", ServerProtocolResolver.OVERRIDE_AUTO);
         final ServerProtocolResolver.Protocol cached = selected.detectedProtocol != null
                 ? selected.detectedProtocol
                 : (rulesByAddress.containsKey(address)
@@ -686,7 +690,8 @@ public class ServersPageFragment extends Fragment {
                     q.close();
                 }
             }
-            final ServerProtocolResolver.Protocol result = proto != null ? proto : cached;
+            final ServerProtocolResolver.Protocol result = ServerProtocolResolver.effective(
+                    overrideForLaunch, globalOverride, proto != null ? proto : cached);
             mainHandler.post(() -> {
                 if (!isAdded()) return;
                 writeLaunchSettingsAndStart(host, port, sessionPassword, result);
