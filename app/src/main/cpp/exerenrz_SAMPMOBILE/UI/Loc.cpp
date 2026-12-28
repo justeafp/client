@@ -41,6 +41,7 @@ const Entry kEntries[] = {
 	{ "chat.reset",       "RESET",                             "RESET" },
 	{ "spawn.button",     "Spawn",                             "Spawn" },
 	{ "dl.downloading",   "Mengunduh model %d/%d...",          "Downloading models %d/%d..." },
+	{ "dl.summary",       "Selesai %d, gagal %d dari %d model", "Done %d, failed %d of %d models" },
 };
 
 const size_t kEntryCount = sizeof(kEntries) / sizeof(kEntries[0]);

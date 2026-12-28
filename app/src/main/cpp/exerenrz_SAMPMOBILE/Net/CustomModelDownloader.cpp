@@ -209,7 +209,12 @@ void onModelUrl(uint8_t fileType, uint32_t checksum, const char* url)
 	}
 
 	if (!start) return;
-	spdlog::info("0.3.DL: ModelUrl {} checksum={:08x} urlLen={}", ext, checksum, (int) strlen(url));
+	std::string urlHost(url);
+	const size_t schemeEnd = urlHost.find("://");
+	if (schemeEnd != std::string::npos) urlHost = urlHost.substr(schemeEnd + 3);
+	const size_t hostEnd = urlHost.find_first_of("/:");
+	if (hostEnd != std::string::npos) urlHost = urlHost.substr(0, hostEnd);
+	spdlog::info("0.3.DL: ModelUrl {} checksum={:08x} urlLen={} host={}", ext, checksum, (int) strlen(url), urlHost);
 	if (g_java) {
 		g_java->dlStartDownload((long long) jobId, host.c_str(), port, checksum, ext, url);
 	} else {

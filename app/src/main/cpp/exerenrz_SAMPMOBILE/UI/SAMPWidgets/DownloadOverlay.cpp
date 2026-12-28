@@ -21,7 +21,11 @@ void DownloadOverlay::draw(ImGuiRenderer* renderer)
 	float y = 12.0f;
 
 	char header[160];
-	snprintf(header, sizeof(header), Loc::Get("dl.downloading"), progress.done + progress.failed, progress.total);
+	if (progress.active) {
+		snprintf(header, sizeof(header), Loc::Get("dl.downloading"), progress.done + progress.failed, progress.total);
+	} else {
+		snprintf(header, sizeof(header), Loc::Get("dl.summary"), progress.done, progress.failed, progress.total);
+	}
 	renderer->drawText(pos + ImVec2(16.0f, y), ImColor(1.0f, 1.0f, 1.0f, 1.0f), std::string(header), false, UISettings::fontSize() * 0.8f);
 	y += lineH * 1.4f;
 
