@@ -512,7 +512,7 @@ DECL_HOOK(uint16_t, CPad_GetAccelerate, uintptr_t _this)
 	}
 	else {
 		sa::CPed* local = GamePool_FindPlayerPed();
-		sa::CVehicle* pVehicle = local->pVehicle;
+		sa::CVehicle* pVehicle = local ? local->pVehicle : nullptr;
 		if (pVehicle) {
 			bool engineOn = pVehicle->m_nVehicleFlags.bEngineOn;
 			if (pVehicle->pDriver == local && !engineOn) return 0;
@@ -530,7 +530,7 @@ DECL_HOOK(uint16_t, CPad_GetBrake, uintptr_t _this)
 	}
 	else {
 		sa::CPed* local = GamePool_FindPlayerPed();
-		sa::CVehicle* pVehicle = local->pVehicle;
+		sa::CVehicle* pVehicle = local ? local->pVehicle : nullptr;
 		if (pVehicle) {
 			bool engineOn = pVehicle->m_nVehicleFlags.bEngineOn;
 			if (pVehicle->pDriver == local && !engineOn) return 0;
@@ -549,7 +549,7 @@ DECL_HOOK(uint32_t, CPad_GetHandBrake, uintptr_t _this)
 	}
 	else {
 		sa::CPed* local = GamePool_FindPlayerPed();
-		sa::CVehicle* pVehicle = local->pVehicle;
+		sa::CVehicle* pVehicle = local ? local->pVehicle : nullptr;
 		if (pVehicle) {
 			bool engineOn = pVehicle->m_nVehicleFlags.bEngineOn;
 			if (pVehicle->pDriver == local && !engineOn) return 0;
