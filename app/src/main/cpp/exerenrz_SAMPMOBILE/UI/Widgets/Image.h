@@ -8,6 +8,8 @@ public:
 	virtual void performLayout() override;
 	virtual void draw(ImGuiRenderer* renderer) override;
 
+	RwTexture* texture() const { return m_texture; }
+
 private:
 	RwTexture* m_texture;
 };

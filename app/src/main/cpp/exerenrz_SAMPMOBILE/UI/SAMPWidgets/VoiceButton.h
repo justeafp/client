@@ -68,6 +68,8 @@ public:
 	}
 
 	[[nodiscard]] bool recording() const { return m_recording; }
+	RwTexture* activeTexture() const { return m_texture_micro_on; }
+	RwTexture* passiveTexture() const { return m_texture_micro_off; }
 
 private:
 	bool m_recording;

@@ -71,7 +71,70 @@ struct CRGBA_Native {
 	uint8_t r, g, b, a;
 };
 
-static void DrawNativeCircle(float centerX, float centerY, float radius, uint8_t r, uint8_t g, uint8_t b, uint8_t a, int segments = 48)
+static float UiScale()
+{
+	float h = (sa::RsGlobal && sa::RsGlobal->screenHeight > 0) ? (float)sa::RsGlobal->screenHeight : 1080.0f;
+	return fmaxf(0.9f, h / 1080.0f);
+}
+
+static void DrawCenteredLabel(float centerX, float centerY, float fontHeight, RGBA* color, const char* text)
+{
+	if (!text || !text[0]) return;
+	float scaleY = fontHeight / 18.0f;
+	if (scaleY < 0.35f) scaleY = 0.35f;
+	if (scaleY > 3.0f) scaleY = 3.0f;
+	CFont::SetColor(color);
+	CFont::SetScale(scaleY * 0.54f, scaleY);
+	CFont::SetJustify(0);
+	CFont::SetOrientation(0);
+	CFont::SetFontStyle(1);
+	CFont::SetEdge(1);
+	CFont::PrintString(centerX, centerY - 9.0f * scaleY, text);
+}
+
+static void DrawButtonTexture(RwTexture* pTex, const ImVec2& pos, const ImVec2& size, bool highlight)
+{
+	if (!pTex) return;
+	sa::CRect shadowRect;
+	shadowRect.left = pos.x + 2.0f;
+	shadowRect.bottom = pos.y + 2.0f;
+	shadowRect.right = pos.x + size.x + 2.0f;
+	shadowRect.top = pos.y + size.y + 2.0f;
+
+	sa::CRect rect;
+	rect.left = pos.x;
+	rect.bottom = pos.y;
+	rect.right = pos.x + size.x;
+	rect.top = pos.y + size.y;
+
+	static float uv_normal[8] = {
+		0.0f, 0.0f,
+		1.0f, 0.0f,
+		0.0f, 1.0f,
+		1.0f, 1.0f
+	};
+	DrawTextureUV(pTex, &shadowRect, 0xFF000000, uv_normal);
+	DrawTextureUV(pTex, &rect, highlight ? 0xFF3CEBFF : 0xFFFFFFFF, uv_normal);
+}
+
+static RwTexture* GetTextureForTarget(int target)
+{
+	if (!pUI) return nullptr;
+	if (target == TARGET_BLOCK_PUNCH) {
+		return pUI->blockPunchButton() ? pUI->blockPunchButton()->getNormalTexture() : nullptr;
+	}
+	if (target == TARGET_VOICE) {
+		VoiceButton* voice = pUI->voicebutton();
+		if (!voice) return nullptr;
+		RwTexture* active = voice->activeTexture();
+		RwTexture* passive = voice->passiveTexture();
+		if (voice->recording()) return active ? active : passive;
+		return passive ? passive : active;
+	}
+	return pUI->passengerButton() ? pUI->passengerButton()->texture() : nullptr;
+}
+
+static void DrawNativeCircle(float centerX, float centerY, float radius, uint8_t r, uint8_t g, uint8_t b, uint8_t a, int segments = 60)
 {
 	static auto pfnDrawCircle = g_saSym->GetSymbol<void(*)(const CVector2D_Native&, float, const CRGBA_Native&, int)>(
 		"_ZN9CSprite2d20DrawCircleAtNearClipERK9CVector2DfRK5CRGBAi"
@@ -200,7 +263,7 @@ static bool HitBlockPunchToggle(float posX, float posY)
 	float radius = size.x * 0.5f;
 	float centerX = pos.x + radius;
 	float toggleR = size.x * 0.28f;
-	float toggleCY = pos.y + size.y + ScaleY(52.0f) + toggleR;
+	float toggleCY = pos.y + size.y + 52.0f * UiScale() + toggleR;
 	float tdx = posX - centerX;
 	float tdy = posY - toggleCY;
 	return (tdx * tdx + tdy * tdy) <= ((toggleR + 15.0f) * (toggleR + 15.0f));
@@ -638,6 +701,8 @@ void AdjustableHUDHook::onDraw()
 {
 	if (!isActive() || !isOnFootTab()) return;
 
+	const float uiScale = UiScale();
+
 	for (int target = 0; target < TARGET_COUNT; target++)
 	{
 		ImVec2 pos = GetPosFor(target);
@@ -645,113 +710,38 @@ void AdjustableHUDHook::onDraw()
 		float radius = fmaxf(size.x, size.y) * 0.5f;
 		float centerX = pos.x + size.x * 0.5f;
 		float centerY = pos.y + size.y * 0.5f;
-		bool isHighlight = (g_bDragging && g_dragTarget == target) || (g_bPinching && g_pinchTarget == target);
+		bool highlight = (g_bDragging && g_dragTarget == target) || (g_bPinching && g_pinchTarget == target);
+
+		const char* label = (target == TARGET_BLOCK_PUNCH) ? "DEF" : ((target == TARGET_VOICE) ? "MIC" : "G");
+		RwTexture* pTex = GetTextureForTarget(target);
+		if (pTex) {
+			DrawButtonTexture(pTex, pos, size, highlight);
+		} else {
+			DrawNativeCircle(centerX, centerY, radius + 3.0f, 255, 255, 255, 255, 60);
+			DrawNativeCircle(centerX, centerY, radius, 0, 0, 0, 140, 60);
+			RGBA textColor(255, 255, 255, 255);
+			DrawCenteredLabel(centerX, centerY, radius * 0.8f, &textColor, label);
+		}
+
+		if (highlight)
+		{
+			char szScaleText[64];
+			snprintf(szScaleText, sizeof(szScaleText), "%s: %.0f%% (Ketuk 2x / Pinch)", TargetName(target), GetScaleFor(target) * 100.0f);
+			RGBA hintColor(255, 235, 60, 255);
+			DrawCenteredLabel(centerX, pos.y + size.y + 15.0f * uiScale, 18.0f * uiScale, &hintColor, szScaleText);
+		}
 
 		if (target == TARGET_BLOCK_PUNCH)
 		{
-			bool highlight = g_bDragging || g_bPinching;
-			uint8_t br = highlight ? 255 : 0;
-			uint8_t bg = highlight ? 230 : 0;
-			uint8_t bb = 0;
-			uint8_t ba = 255;
-			DrawNativeCircle(centerX, centerY, radius + 3.5f, br, bg, bb, ba, 48);
-			DrawNativeCircle(centerX, centerY, radius, 12, 12, 12, 225, 48);
-
-			RwTexture* pTex = nullptr;
-			if (pUI && pUI->blockPunchButton())
-			{
-				pTex = pUI->blockPunchButton()->getNormalTexture();
-			}
-
-			if (pTex)
-			{
-				float pad = radius * 0.22f;
-				sa::CRect rect;
-				rect.left = pos.x + pad;
-				rect.bottom = pos.y + pad;
-				rect.right = pos.x + size.x - pad;
-				rect.top = pos.y + size.y - pad;
-
-				static float uv_normal[8] = {
-					0.0f, 0.0f,
-					1.0f, 0.0f,
-					0.0f, 1.0f,
-					1.0f, 1.0f
-				};
-				DrawTextureUV(pTex, &rect, 0xFFFFFFFF, uv_normal);
-			}
-			else
-			{
-				RGBA textColor(255, 255, 255, 255);
-				CFont::SetColor(&textColor);
-				CFont::SetScale(ScaleX(0.72f * GetScaleFor(target)), ScaleY(0.95f * GetScaleFor(target)));
-				CFont::SetJustify(0);
-				CFont::SetOrientation(0);
-				CFont::SetFontStyle(1);
-				CFont::SetEdge(1);
-				CFont::PrintString(centerX, centerY - ScaleY(10.0f * GetScaleFor(target)), "DEF");
-			}
-
-			if (highlight)
-			{
-				char szScaleText[48];
-				snprintf(szScaleText, sizeof(szScaleText), "DEF: %.0f%% (Ketuk 2x / Pinch)", GetScaleFor(target) * 100.0f);
-				RGBA hintColor(255, 235, 60, 255);
-				CFont::SetColor(&hintColor);
-				CFont::SetScale(ScaleX(0.48f), ScaleY(0.65f));
-				CFont::SetJustify(0);
-				CFont::SetOrientation(0);
-				CFont::SetFontStyle(1);
-				CFont::SetEdge(1);
-				CFont::PrintString(centerX, pos.y + size.y + ScaleY(6.0f), szScaleText);
-			}
-
 			float toggleR = size.x * 0.28f;
-			float toggleCY = pos.y + size.y + ScaleY(52.0f) + toggleR;
+			float toggleCY = pos.y + size.y + 52.0f * uiScale + toggleR;
 			bool on = g_bBlockPunchEnabled;
-			uint8_t pr = on ? 40 : 60, pg = on ? 167 : 60, pb = on ? 69 : 60, pa = 235;
-			DrawNativeCircle(centerX, toggleCY, toggleR + 3.0f, 0, 0, 0, 255, 32);
-			DrawNativeCircle(centerX, toggleCY, toggleR, pr, pg, pb, pa, 32);
+			uint8_t pr = on ? 40 : 60, pg = on ? 167 : 60, pb = on ? 69 : 60, pa = on ? 235 : 200;
+			DrawNativeCircle(centerX, toggleCY, toggleR + 3.0f, 255, 255, 255, 255, 36);
+			DrawNativeCircle(centerX, toggleCY, toggleR, pr, pg, pb, pa, 36);
 
 			RGBA labelColor(255, 255, 255, 255);
-			CFont::SetColor(&labelColor);
-			CFont::SetScale(ScaleX(0.42f), ScaleY(0.58f));
-			CFont::SetJustify(0);
-			CFont::SetOrientation(0);
-			CFont::SetFontStyle(1);
-			CFont::SetEdge(1);
-			CFont::PrintString(centerX, toggleCY - ScaleY(14.0f), on ? "ON" : "OFF");
-		}
-		else
-		{
-			uint8_t br = isHighlight ? 255 : 0;
-			uint8_t bg = isHighlight ? 230 : 0;
-			DrawNativeCircle(centerX, centerY, radius + 3.5f, br, bg, 0, 255, 48);
-			DrawNativeCircle(centerX, centerY, radius, 12, 12, 12, 225, 48);
-
-			const char* label = (target == TARGET_VOICE) ? "MIC" : "G";
-			RGBA textColor(255, 255, 255, 255);
-			CFont::SetColor(&textColor);
-			CFont::SetScale(ScaleX(0.52f * GetScaleFor(target)), ScaleY(0.74f * GetScaleFor(target)));
-			CFont::SetJustify(0);
-			CFont::SetOrientation(0);
-			CFont::SetFontStyle(1);
-			CFont::SetEdge(1);
-			CFont::PrintString(centerX, centerY - ScaleY(10.0f * GetScaleFor(target)), label);
-
-			if (isHighlight)
-			{
-				char szScaleText[64];
-				snprintf(szScaleText, sizeof(szScaleText), "%s: %.0f%% (Ketuk 2x / Pinch)", TargetName(target), GetScaleFor(target) * 100.0f);
-				RGBA hintColor(255, 235, 60, 255);
-				CFont::SetColor(&hintColor);
-				CFont::SetScale(ScaleX(0.44f), ScaleY(0.60f));
-				CFont::SetJustify(0);
-				CFont::SetOrientation(0);
-				CFont::SetFontStyle(1);
-				CFont::SetEdge(1);
-				CFont::PrintString(centerX, pos.y + size.y + ScaleY(4.0f), szScaleText);
-			}
+			DrawCenteredLabel(centerX, toggleCY, toggleR * 0.85f, &labelColor, on ? "ON" : "OFF");
 		}
 	}
 }
