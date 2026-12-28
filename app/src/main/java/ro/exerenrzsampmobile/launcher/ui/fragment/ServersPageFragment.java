@@ -662,20 +662,46 @@ public class ServersPageFragment extends Fragment {
     }
 
     private void launchGameWithPassword(String nick, String sessionPassword) {
+        final String address = selected.address;
+        final String host = selected.host();
+        final int port = selected.port();
+        final ServerProtocolResolver.Protocol cached = selected.detectedProtocol != null
+                ? selected.detectedProtocol
+                : (rulesByAddress.containsKey(address)
+                        ? ServerProtocolResolver.classify(rulesByAddress.get(address))
+                        : ServerProtocolResolver.Protocol.UNKNOWN);
+
+        executor.execute(() -> {
+            ServerProtocolResolver.Protocol proto = null;
+            for (int attempt = 0; attempt < 2 && proto == null; attempt++) {
+                SampQuery q = new SampQuery(host, port);
+                try {
+                    java.util.Map<String, String> rules = rulesFromArray(q.getRules());
+                    if (rules != null && !rules.isEmpty()) {
+                        proto = ServerProtocolResolver.classify(rules);
+                    }
+                } catch (Exception e) {
+                    android.util.Log.w("ServersUI", "query r gagal " + address + ": " + e.getClass().getSimpleName());
+                } finally {
+                    q.close();
+                }
+            }
+            final ServerProtocolResolver.Protocol result = proto != null ? proto : cached;
+            mainHandler.post(() -> {
+                if (!isAdded()) return;
+                writeLaunchSettingsAndStart(host, port, sessionPassword, result);
+            });
+        });
+    }
+
+    private void writeLaunchSettingsAndStart(String host, int port, String sessionPassword,
+                                             ServerProtocolResolver.Protocol proto) {
         SharedPreferences.Editor edit = requireContext()
                 .getSharedPreferences("samp_server", Context.MODE_PRIVATE).edit();
-        edit.putString("host", selected.host());
-        edit.putString("port", String.valueOf(selected.port()));
+        edit.putString("host", host);
+        edit.putString("port", String.valueOf(port));
         edit.putString("password", sessionPassword);
-
-        ServerProtocolResolver.Protocol proto = selected.detectedProtocol;
-        if (proto == null) {
-            proto = rulesByAddress.containsKey(selected.address)
-                    ? ServerProtocolResolver.classify(rulesByAddress.get(selected.address))
-                    : ServerProtocolResolver.Protocol.UNKNOWN;
-        }
-        boolean isDl = proto == ServerProtocolResolver.Protocol.DL;
-        edit.putBoolean("protocol_dl", isDl);
+        edit.putBoolean("protocol_dl", proto == ServerProtocolResolver.Protocol.DL);
         edit.apply();
         Utils.saveSettings(requireContext());
 
