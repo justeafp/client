@@ -17,6 +17,7 @@
 #include "OmpCefProtocol.h"
 #include "OmpCefTransport.h"
 #include "cef.h"
+#include "../Java/JniEnvHelper.h"
 
 #define OMPCEF_LOG_TAG "OMPCEF"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, OMPCEF_LOG_TAG, __VA_ARGS__)
@@ -57,13 +58,7 @@ std::mutex g_browsers_mutex;
 std::map<int, BrowserInfo> g_browsers;
 
 JNIEnv* GetEnv() {
-    if (!g_vm) return nullptr;
-    JNIEnv* env = nullptr;
-    jint res = g_vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
-    if (res == JNI_EDETACHED) {
-        g_vm->AttachCurrentThread(&env, nullptr);
-    }
-    return env;
+    return ExSAMP::GetJniEnv(g_vm);
 }
 
 jstring ToJString(JNIEnv* env, const std::string& s) {

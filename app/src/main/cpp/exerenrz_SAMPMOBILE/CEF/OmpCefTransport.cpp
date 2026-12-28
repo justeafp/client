@@ -56,7 +56,11 @@ void Transport::SetSessionHandler(SessionHandler handler) {
 bool Transport::Connect(int playerId, const std::string& host, uint16_t port) {
     if (!InitCrypto()) return false;
 
-    if (thread_.joinable() && thread_.get_id() != std::this_thread::get_id()) {
+    if (thread_.joinable()) {
+        if (thread_.get_id() == std::this_thread::get_id()) {
+            spdlog::warn("[EXSAMP-CEF] connect rejected from transport thread");
+            return false;
+        }
         thread_.join();
     }
     {

@@ -10,6 +10,8 @@
 #include <RakNet/PacketPriority.h>
 #include <RakNet/BitStream.h>
 
+#include "../Java/JniEnvHelper.h"
+
 #define LOG_TAG "SAMPCEF"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
@@ -62,13 +64,7 @@ namespace SAMPCEF {
 
     // Helper: dapatkan JNIEnv dari current thread
     static JNIEnv* GetEnv() {
-        if (!s_javaVM) return nullptr;
-        JNIEnv* env = nullptr;
-        jint res = s_javaVM->GetEnv((void**)&env, JNI_VERSION_1_6);
-        if (res == JNI_EDETACHED) {
-            s_javaVM->AttachCurrentThread(&env, nullptr);
-        }
-        return env;
+        return ExSAMP::GetJniEnv(s_javaVM);
     }
 
     // Helper: konversi std::string ke jstring
