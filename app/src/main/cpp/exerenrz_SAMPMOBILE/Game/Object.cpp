@@ -577,10 +577,20 @@ bool CObject::AttachedToMovingEntity()
 
 void CObject::SetMaterial(int iModel, uint8_t byteMaterialIndex, char* txdname, char* texturename, uint32_t dwColor)
 {
-	spdlog::info("CObject::SetMaterial({}, {}, {}, {}, 0x{:X}).", iModel, byteMaterialIndex, txdname, texturename, dwColor);
+	spdlog::info("CObject::SetMaterial({}, {}, {}, {}, 0x{:X}).", iModel, byteMaterialIndex,
+			txdname ? txdname : "", texturename ? texturename : "", dwColor);
 
 	if (byteMaterialIndex < MAX_MATERIALS) {
-		if (!txdname || !strlen(txdname) || !texturename || !strlen(texturename)) {
+		const bool hasTextureNames = txdname && strlen(txdname) && texturename && strlen(texturename);
+		if (iModel > 0 && !hasTextureNames) {
+			return;
+		}
+
+		if (iModel < 0) {
+			if (dwColor) {
+				m_Material[byteMaterialIndex].dwMaterialColor = dwColor;
+			}
+			m_bHasCustomObjectMaterial = true;
 			return;
 		}
 
@@ -589,15 +599,13 @@ void CObject::SetMaterial(int iModel, uint8_t byteMaterialIndex, char* txdname, 
 			m_Material[byteMaterialIndex].pMaterialTexture = nullptr;
 		}
 
-		if (iModel <= 0 || IsValidModel(iModel)) {
-			if (iModel <= 0) {
-				if (!iModel) {
-					if (!g_blankTexture) {
-						g_blankTexture = LoadTextureFromTxd("*", "blanktex");
-					}
-
-					m_Material[byteMaterialIndex].pMaterialTexture = g_blankTexture;
+		if (iModel == 0 || IsValidModel(iModel)) {
+			if (iModel == 0) {
+				if (!g_blankTexture) {
+					g_blankTexture = LoadTextureFromTxd("*", "blanktex");
 				}
+
+				m_Material[byteMaterialIndex].pMaterialTexture = g_blankTexture;
 			}
 			else {
 				int iWaitPreloaded;

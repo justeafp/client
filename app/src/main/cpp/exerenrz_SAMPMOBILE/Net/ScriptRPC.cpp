@@ -304,21 +304,25 @@ void ScrCreateObject(RPCParameters* rpcParams)
 			bsData.Read(byteMaterialIndex);
 			bsData.Read(MaterialModel);
 			bsData.Read(byteLength);
+			if (byteLength >= sizeof(txdname)) {
+				return;
+			}
 			bsData.Read(txdname, byteLength);
 			txdname[byteLength] = '\0';
 			bsData.Read(byteLength);
+			if (byteLength >= sizeof(texturename)) {
+				return;
+			}
 			bsData.Read(texturename, byteLength);
 			texturename[byteLength] = '\0';
 			bsData.Read(dwColor);
 
 			if (strlen(txdname) < 32 && strlen(texturename) < 32) {
-				if (MaterialModel == 0xFFFF || MaterialModel > 20000) {
-					MaterialModel = 0xFFFF;
-				}
+				int32_t materialModel = (MaterialModel == 0xFFFF || MaterialModel > 20000) ? -1 : (int32_t)MaterialModel;
 
 				CObject* pObject = pObjectPool->GetAt(ObjectID);
 				if (pObject) {
-					pObject->SetMaterial(MaterialModel, byteMaterialIndex, txdname, texturename, dwColor);
+					pObject->SetMaterial(materialModel, byteMaterialIndex, txdname, texturename, dwColor);
 				}
 			}
 		}
@@ -407,7 +411,7 @@ void ScrSetObjectMaterial(RPCParameters* rpcParams)
 
 					bsData.Read(wModelID);
 					bsData.Read(byteLength);
-					if (byteLength > sizeof(szTxdName)) {
+					if (byteLength >= sizeof(szTxdName)) {
 						return;
 					}
 
@@ -415,7 +419,7 @@ void ScrSetObjectMaterial(RPCParameters* rpcParams)
 					szTxdName[byteLength] = '\0';
 
 					bsData.Read(byteLength);
-					if (byteLength > sizeof(szTexName)) {
+					if (byteLength >= sizeof(szTexName)) {
 						return;
 					}
 
@@ -424,7 +428,8 @@ void ScrSetObjectMaterial(RPCParameters* rpcParams)
 
 					bsData.Read(dwColor);
 
-					pObject->SetMaterial(wModelID, byteMaterialIndex, szTxdName, szTexName,
+					int32_t materialModel = (wModelID == 0xFFFF || wModelID > 20000) ? -1 : (int32_t)wModelID;
+					pObject->SetMaterial(materialModel, byteMaterialIndex, szTxdName, szTexName,
 							dwColor);
 					break;
 				}
