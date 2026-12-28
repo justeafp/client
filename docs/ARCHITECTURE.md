@@ -65,6 +65,8 @@ Implementasi hook (`AdjustableHUDHook.cpp`): `Draw`, `SaveToDisk`, `RestoreDefau
 
 3 target hardcoded (`TARGET_COUNT = 3`): `TARGET_BLOCK_PUNCH` (`DEF`), `TARGET_VOICE`, `TARGET_PASSENGER`. INI section `[BlockPunch]`, `[Voice]`, `[Passenger]` (`pos_x`, `pos_y`, `scale`, `custom`, `enabled` untuk BlockPunch).
 
+Render editor: menggambar tekstur tombol yang sama dengan in-game (`blockpunch.png`, `samp:voiceactive`/`voicepassive`, `samp:gtexture`) dengan bayangan hitam +2 px dan tint putih/kuning; fallback cincin putih + label. Lingkaran memakai 60 segmen (tombol) dan 36 segmen (toggle ON/OFF) karena `CSprite2d::DrawCircleAtNearClip` memakai pembagian integer `360 / segments` sehingga 48/32 menyisakan wedge. Ukuran label diturunkan dari radius (`fontHeight / 18`) dengan skala-X `0.54`, bukan konstanta kecil. Kedua tombol tembak stock (`AB_VC_SHOOT`, `AB_VC_SHOOT_ALT`) tidak disentuh.
+
 DITUNDA: daftar widget generik/data-driven di luar 3 target; daftar lengkap WidgetID 0x00-0xBE; verifikasi offset `m_RectRestoreDefaults`.
 
 ## 4. Penyimpanan Simbol & Struktur Engine (Android 2.10)

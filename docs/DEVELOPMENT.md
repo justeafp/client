@@ -198,21 +198,25 @@ RPC pembawa model/skin: `CreateObject` 44, `SetSpawnInfo` 68, `PlayerRequestClas
 
 - `ConvertBufferToObject` (`streaming.cpp:931-1075`) tetap tidak dipakai (butuh slot streaming sah); jalur sekarang lewat IMG di disk + `LoadCdDirectory`.
 - TXD PC D3D9 (`rwID_TEXTURE`) dikonversi ke native (`rwID_TEXTURENATIVE` sesuai `TxdLoad.cpp:69-152`) oleh `Net/DlImgPacker::convertTxdToNative`; konversi **belum terverifikasi di perangkat**.
+- Pembaca RPC ketat (`SetSpawnInfo`, `SetPlayerSkin`, `ModelRequest`, `ModelUrl`, `RequestClass`, `ShowActor`, `WorldPlayerAdd`) membuat `BitStream` dengan `(numberOfBitsOfData + 7) / 8` (ceil byte), bukan `(bits / 8) + 1`; payload byte-aligned tidak menyisakan 8 bit palsu sehingga guard `GetNumberOfUnreadBits() >= 8` tidak membuang paket valid.
 - `LoadCdDirectory` menjalankan I/O + `CLoadingScreen::Pump()` di game thread (dipanggil dari `NetGame::Process`).
 - **Belum TERVERIFIKASI PERANGKAT**: perilaku penuh (model/skin tampil, TXD termuat, objek custom negatif) menunggu uji di server 0.3.DL asli.
 - Simbol lain yang diverifikasi (dynamic symtab): `ms_aInfoForModel` arm64 `0x8f2184`/arm32 `0x712338`, `ms_files` arm64 `0x972bec`/arm32 `0x792d80`, `ms_modelInfoPtrs` arm64 `0xb666e0`/arm32 `0x91dcb8`; store `ms_pedModelStore`/`ms_atomicModelStore` static (alamat hardcode di `Addr.h`).
 
-Log: tag `0.3.DL` (`Net/NetRPC.cpp`), `SA-MP version:` (`Client.cpp`).
+Log: prefix `[EXSAMP-03DL]` (`ProtocolSession.cpp`, `Net/NetRPC.cpp`, `Net/ScriptRPC.cpp`), tag lama `0.3.DL`, `SA-MP version:` (`Client.cpp`). Baris `[EXSAMP-03DL]` memuat nama RPC, `bits_total`/`bits_read` dan hasil (`result=`), serta `skin`/`custom_skin`/`resolved_skin` untuk skin.
 
 ```
 SA-MP version: 0.3.DL-R1
-0.3.DL ModelRequest summary: entries=N, accepted=N, rejected=0, announcedCount=N, pool=0
-0.3.DL FinishDownload (184) sent (files=N, failed=0)
+[EXSAMP-03DL] negotiated protocol=0.3.DL dl=true
+[EXSAMP-03DL] rpc=ModelRequest bits_total=312 bits_read=312 pool=0 count=N type=1 new_id=... base_id=... result=accepted
+[EXSAMP-03DL] rpc=SetPlayerSkin bits_total=... bits_read=... player=... skin=0 custom_skin=... resolved_skin=... result=ok
 ```
 
 ```powershell
-adb logcat -s exerenrz_SAMPMOBILE | Select-String -Pattern '0\.3\.DL|SA-MP version'
+adb logcat -s exerenrz_SAMPMOBILE | Select-String -Pattern '\[EXSAMP-03DL\]|0\.3\.DL|SA-MP version'
 ```
+
+Material objek: `SetObjectMaterial`/`SetPlayerObjectMaterial` dengan model `-1` (wire `uint16 0xFFFF`) dinormalisasi ke `-1` di `ScriptRPC.cpp`; `CObject::SetMaterial` melewati validasi model/lookup TXD dan hanya menerapkan warna (warna `0` mempertahankan warna lama, tekstur tidak diubah). Model `0` tetap memakai tekstur kosong (`blanktex`).
 
 ## 4. Importer Data GTA: SA
 

@@ -191,9 +191,9 @@ Urutan: server 0.3.7 biasa → open.mp DL → importer → UI. Catat: OK / GAGAL
 
 | # | Aksi | Diharapkan | Laporkan |
 |---|---|---|---|
-| K1 | Connect ke server tanpa plugin omp-cef | Tanpa crash; setelah ±10 dtk berhenti mencoba (log non-cef) | `adb logcat` tag OMPCEF |
-| K2 | Connect ke server omp-cef | Handshake selesai; sesi aktif dengan manifest | Log `OmpCef` |
-| K3 | Server kirim file `.pak` | Unduhan lengkap, SHA-256 cocok, cache di `files/SAMP/cef_cache/<host>_<port>/` | `adb shell ls` |
+| K1 | Connect ke server tanpa plugin omp-cef | Tanpa crash; setelah ±10 dtk berhenti mencoba (log `[EXSAMP-CEF] handshake state=non_cef`) | `adb logcat` tag OMPCEF |
+| K2 | Connect ke server omp-cef | Handshake selesai (`family=omp-cef`, `cef_port=game_port+2`, `handshake state=connected`); sesi aktif dengan manifest | Log `[EXSAMP-CEF]` |
+| K3 | Server kirim file `.pak` | Unduhan lengkap, SHA-256 cocok, cache di `files/SAMP/cef_cache/<host>_<gamePort>/` | `adb shell ls` |
 | K4 | `CreateBrowser http://cef/<resource>/...` | Overlay tampil; aset dari VFS; MIME benar | Screenshot |
 | K5 | JS `window.cef.emit` | Server terima `ClientEmitEvent` dengan argumen benar | Log server |
 | K6 | `EmitBrowserEvent` server | `window.__cefDispatch` terpanggil di browser `omp.<id>` | Screenshot/log |
@@ -201,6 +201,15 @@ Urutan: server 0.3.7 biasa → open.mp DL → importer → UI. Catat: OK / GAGAL
 | K8 | Cache sudah ada & SHA-256 cocok | Tidak unduh ulang; langsung pakai | Log |
 | K9 | `DestroyBrowser` owner `OMPCEF` | Hanya browser OMPCEF hilang; browser `FA`/`LOCAL` tetap | Video |
 | K10 | Putus koneksi/server keluar | Sesi berakhir; browser OMPCEF dihancurkan; tidak crash | Log |
+
+### L. Regresi insiden INC-EXSAMP-20261227-01
+
+| # | Aksi | Diharapkan | Laporkan |
+|---|---|---|---|
+| L1 | Server omp-cef (port game G) | Klien handshake ke `G+2`; log `[EXSAMP-CEF] family=omp-cef host=... game_port=G cef_port=G+2` lalu `handshake state=connected`; overlay tampil | Log `[EXSAMP-CEF]`, screenshot |
+| L2 | Server 0.3.DL: spawn, skin custom, actor | Tidak ada `malformed / trailing bits`; log `[EXSAMP-03DL] rpc=SetPlayerSkin ... result=ok` dengan `resolved_skin`; torso/lengan terlihat | Log `[EXSAMP-03DL]`, screenshot |
+| L3 | `SetObjectMaterial` model `-1` (objek biasa & DL) | Tidak ada `Invalid model ID: 65535`; warna material berubah, tekstur tetap; warna `0` mempertahankan warna lama | Log, screenshot |
+| L4 | Editor kontrol (on-foot): DEF, MIC, G, toggle | Lingkaran penuh tanpa wedge; label `MIC`/`ON`/`OFF` terbaca; gaya ikon/outline putih seperti tombol stock; fire kiri/kanan tetap stock | Screenshot 2 resolusi |
 
 ### Urutan uji final
 
@@ -220,6 +229,6 @@ Urutan: server 0.3.7 biasa → open.mp DL → importer → UI. Catat: OK / GAGAL
 
 ### Yang harus dilaporkan
 
-- Baris log `DataImport`, `0.3.DL`, `ServersUI`, `CEFBrowser`, `OMPCEF`, `ProtocolSession`.
+- Baris log `DataImport`, `[EXSAMP-03DL]`, `0.3.DL`, `[EXSAMP-CEF]`, `ServersUI`, `CEFBrowser`, `OMPCEF`, `ProtocolSession`.
 - Stack trace `FATAL EXCEPTION`.
 - Model HP, versi Android, mode GPU (DXT/ETC/PVR).
