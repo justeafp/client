@@ -6,6 +6,46 @@ Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning
 (`MAJOR.MINOR.PATCH`, dengan sufiks `-pre` untuk pra-rilis). `versionCode`
 adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 
+## [1.0.12-beta] - 2026-12-28
+
+### Diperbaiki
+- **CEF omp-cef tidak pernah handshake (INS-EXSAMP-20261227-01 #1)**:
+  `OmpCefManager` kini konek ke `gamePort + 2` (port CEF terpisah, bukan port
+  game), menolak port `> 65533`, dan tetap memakai game port untuk cache
+  `<host>_<gamePort>`. Dikonfirmasi dari sumber omp-cef (`cef_port_offset_ = 2`)
+  dan `docs/REF_KALLZXA_DELTA.md`; dokumentasi port yang salah dikoreksi.
+- **0.3.DL: paket dibuang / sisa bit tak dikenal (#2)**: pembaca RPC ketat
+  (`SetSpawnInfo`, `SetPlayerSkin`, `ModelRequest`, `ModelUrl`, `RequestClass`,
+  `ShowActor`, `WorldPlayerAdd`) memakai ukuran BitStream
+  `(bits + 7) / 8`, bukan `(bits / 8) + 1`, sehingga tidak ada 8 bit palsu yang
+  memicu drop; batas ketat tetap dipertahankan.
+- **Material objek `Invalid model ID: 65535` (#3)**: `SetObjectMaterial` /
+  `SetPlayerObjectMaterial` model `-1` (wire `0xFFFF`) dinormalisasi ke `-1`;
+  material hanya mengubah warna, tekstur dipertahankan, warna `0` tidak mengubah
+  warna lama, model `0` tetap alpha; bounds RPC diperketat (`>= sizeof`).
+- **Editor kontrol (#4)**: lingkaran penuh tanpa wedge (60/36 segmen karena
+  `DrawCircleAtNearClip` memakai `360 / segments` integer), label `MIC`/`ON`/
+  `OFF` diskalakan dari radius dan ukuran layar, tombol memakai tekstur in-game
+  (blockpunch, voice active/passive, gtexture) dengan bayangan + fallback
+  outline putih; toggle ON hijau/OFF gelap. Kedua tombol tembak stock tidak
+  diubah.
+
+### Ditambahkan
+- Log diagnostik `[EXSAMP-CEF]` (family, host, game/CEF port, handshake state,
+  lifecycle browser; URL tidak dicetak) dan `[EXSAMP-03DL]` (protokol, nama
+  RPC, bits total/read, skin, resolved slot, hasil).
+- Post-mortem `docs/incidents/INC-EXSAMP-20261227-01.md` dan baris uji regresi
+  L1–L4 di `docs/QA-MATRIX.md`.
+
+### Diketahui (blocked / belum terverifikasi)
+- Rilis ini **belum diverifikasi perangkat** (`NOT DEVICE-VERIFIED`); `ref/incident/`
+  tidak tersedia dan `adb devices` kosong saat perbaikan.
+- Keluarga plugin CEF server belum terbukti dari traffic; implementasi mengikuti
+  omp-cef. Jika server memakai samp-cef/QUIC, perlu persetujuan pemilik.
+- `shelf_glas` / `darkgrey_carpet_256`: nama TXD dan data game belum tersedia;
+  tetap BLOCKED.
+- Gejala mesh/torso 0.3.DL perlu konfirmasi visual di perangkat (di kaki dan di motor).
+
 ## [1.0.11-beta] - 2026-12-27
 
 ### Ditambahkan
