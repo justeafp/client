@@ -2,6 +2,8 @@
 /* @exrn:id-exeren-core */
 
 #include <cstdint>
+#include <string>
+#include <vector>
 #include "CustomModelRegistry.h"
 
 namespace dl {
@@ -32,5 +34,16 @@ struct DownloadProgress {
 };
 
 DownloadProgress downloadProgress();
+
+struct DownloadItem {
+	std::string name;
+	int state = 0; /* 0 menunggu, 1 mengunduh, 2 selesai, 3 gagal */
+	uint64_t doneBytes = 0;
+	uint64_t totalBytes = 0;
+	std::string reason;
+};
+
+std::vector<DownloadItem> downloadItems();
+std::string downloadHost();
 
 } // namespace dl

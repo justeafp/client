@@ -36,6 +36,7 @@ struct DownloadFile {
 	uint64_t startedAt = 0;
 	uint64_t doneBytes = 0;
 	uint64_t totalBytes = 0;
+	std::string reason;
 };
 
 struct Session {
@@ -244,6 +245,7 @@ void onDownloadFailed(uint64_t jobId, const char* crcHex, const char* ext, const
 	auto it = g_session.files.find(fileKey(ext, crcHex));
 	if (it == g_session.files.end()) return;
 	it->second.state = FileState::Failed;
+	it->second.reason = reason ? reason : "";
 	spdlog::warn("0.3.DL: unduhan gagal {} checksum={} alasan={}", ext ? ext : "", crcHex ? crcHex : "", reason ? reason : "");
 }
 
@@ -315,6 +317,35 @@ DownloadProgress downloadProgress()
 		p.bytesTotal += file.totalBytes;
 	}
 	return p;
+}
+
+std::vector<DownloadItem> downloadItems()
+{
+	std::vector<DownloadItem> items;
+	std::lock_guard<std::mutex> lock(g_mutex);
+	if (g_session.jobId == 0) return items;
+	for (const auto& kv : g_session.files) {
+		const DownloadFile& file = kv.second;
+		DownloadItem item;
+		item.name = file.ext + ":" + hex8(file.checksum);
+		switch (file.state) {
+			case FileState::Requested: item.state = 0; break;
+			case FileState::Active: item.state = 1; break;
+			case FileState::Done: item.state = 2; break;
+			case FileState::Failed: item.state = 3; break;
+		}
+		item.doneBytes = file.doneBytes;
+		item.totalBytes = file.totalBytes;
+		item.reason = file.reason;
+		items.push_back(item);
+	}
+	return items;
+}
+
+std::string downloadHost()
+{
+	std::lock_guard<std::mutex> lock(g_mutex);
+	return g_session.host;
 }
 
 } // namespace dl
