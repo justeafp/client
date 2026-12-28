@@ -69,7 +69,7 @@ adb logcat -s exerenrz_SAMPMOBILE CEFBrowser SAMPCEF OMPCEF OmpCefResource | Sel
 ```
 
 ```powershell
-adb logcat -s exerenrz_SAMPMOBILE | Select-String -Pattern '0\.3\.DL|DataImport|ServersUI|ProtocolSession|omp-cef'
+adb logcat -s exerenrz_SAMPMOBILE | Select-String -Pattern '\[EXSAMP-03DL\]|0\.3\.DL|DataImport|ServersUI|ProtocolSession|\[EXSAMP-CEF\]'
 adb logcat -d -v threadtime | Select-String -Pattern 'FATAL EXCEPTION|AndroidRuntime: java\.'
 ```
 

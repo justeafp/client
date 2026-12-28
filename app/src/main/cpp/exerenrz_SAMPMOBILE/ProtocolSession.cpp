@@ -10,7 +10,7 @@ void ProtocolSession::initialize()
 {
 	s_dl = Settings::protocolDl();
 	s_latched = true;
-	spdlog::info("ProtocolSession latched: dl={}", s_dl);
+	spdlog::info("[EXSAMP-03DL] negotiated protocol={} dl={}", s_dl ? "0.3.DL" : "0.3.7", s_dl);
 }
 
 void ProtocolSession::reset()

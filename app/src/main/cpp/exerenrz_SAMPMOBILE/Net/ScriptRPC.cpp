@@ -119,7 +119,7 @@ void ScrSetSpawnInfo(RPCParameters* rpcParams)
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
 	PLAYER_SPAWN_INFO spawnInfo;
-	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	RakNet::BitStream bsData(Data, (iBitLength + 7) / 8, false);
 	if (ProtocolSession::isDl()) {
 		uint8_t team = 0, unknown = 0;
 		uint32_t model = 0, customModel = 0;
@@ -130,8 +130,13 @@ void ScrSetSpawnInfo(RPCParameters* rpcParams)
 			bsData.Read(unknown) && bsData.Read(pos.x) && bsData.Read(pos.y) && bsData.Read(pos.z) &&
 			bsData.Read(angle) && bsData.Read((char*)weapons, sizeof(weapons)) &&
 			bsData.Read((char*)ammos, sizeof(ammos));
-		if (!ok || bsData.GetNumberOfUnreadBits() >= 8) { return; }
+		if (!ok || bsData.GetNumberOfUnreadBits() >= 8) {
+			spdlog::warn("[EXSAMP-03DL] rpc=SetSpawnInfo bits_total={} unread={} result=dropped_malformed", iBitLength, bsData.GetNumberOfUnreadBits());
+			return;
+		}
 		int32_t safeSkin = dl::resolveSkinModel((int32_t)model, (int32_t)customModel, dl::g_customModels);
+		spdlog::info("[EXSAMP-03DL] rpc=SetSpawnInfo bits_total={} bits_read={} model={} custom_model={} resolved_skin={} result=ok",
+			iBitLength, iBitLength - bsData.GetNumberOfUnreadBits(), model, customModel, safeSkin);
 		if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customModel) &&
 			(safeSkin < 0 || safeSkin > 311)) safeSkin = 0;
 		spawnInfo.byteTeam = team;
@@ -493,20 +498,21 @@ void ScrSetPlayerSkin(RPCParameters* rpcParams)
 
 	int iPlayerID;
 	int iModel;
-	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	RakNet::BitStream bsData(Data, (iBitLength + 7) / 8, false);
 	if (ProtocolSession::isDl()) {
 		uint16_t playerId16 = 0;
 		uint32_t skin = 0, customSkin = 0;
 		if (!bsData.Read(playerId16) || !bsData.Read(skin) || !bsData.Read(customSkin) ||
 			bsData.GetNumberOfUnreadBits() >= 8) {
-			static bool warned = false;
-			if (!warned) { warned = true; spdlog::warn("0.3.DL SetPlayerSkin: malformed / trailing bits; packet dropped"); }
+			spdlog::warn("[EXSAMP-03DL] rpc=SetPlayerSkin bits_total={} unread={} result=dropped_malformed", iBitLength, bsData.GetNumberOfUnreadBits());
 			return;
 		}
 		iPlayerID = playerId16;
 		iModel = dl::resolveSkinModel((int32_t)skin, (int32_t)customSkin, dl::g_customModels);
 		if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customSkin) &&
 			(iModel < 0 || iModel > 311)) iModel = 0;
+		spdlog::info("[EXSAMP-03DL] rpc=SetPlayerSkin bits_total={} bits_read={} player={} skin={} custom_skin={} resolved_skin={} result=ok",
+			iBitLength, iBitLength - bsData.GetNumberOfUnreadBits(), iPlayerID, skin, customSkin, iModel);
 	}
 	else {
 	bsData.Read(iPlayerID);

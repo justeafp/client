@@ -53,7 +53,7 @@ static void dlLogOnce(const char* tag)
 	std::lock_guard<std::mutex> lock(mutex);
 	for (const auto& s : logged) if (s == tag) return;
 	if (logged.size() < 32) logged.emplace_back(tag);
-	spdlog::warn("0.3.DL: {}", tag);
+	spdlog::warn("[EXSAMP-03DL] {}", tag);
 }
 
 /* Parser RPC 179 (ModelRequest) dengan validasi ketat.
@@ -72,7 +72,7 @@ void dl::ModelRequestRPC(RPCParameters* rpcParams)
 
 	auto Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
-	RakNet::BitStream bs(Data, (iBitLength / 8) + 1, false);
+	RakNet::BitStream bs(Data, (iBitLength + 7) / 8, false);
 
 	uint32_t poolID = 0;
 	int32_t count = 0;
@@ -92,6 +92,7 @@ void dl::ModelRequestRPC(RPCParameters* rpcParams)
 	ok = ok && bs.Read(e.timeOff);
 
 	if (!ok) {
+		spdlog::warn("[EXSAMP-03DL] rpc=ModelRequest bits_total={} result=dropped_read_failed", iBitLength);
 		dlLogOnce("ModelRequest: read gagal, paket dibuang");
 		std::lock_guard<std::mutex> lock(statsMutex);
 		++rejectedSinceLog;
@@ -101,6 +102,7 @@ void dl::ModelRequestRPC(RPCParameters* rpcParams)
 	/* Sisa bit yang berarti -> paket tidak dikenal -> buang dengan aman. */
 	int unread = bs.GetNumberOfUnreadBits();
 	if (unread >= 8) {
+		spdlog::warn("[EXSAMP-03DL] rpc=ModelRequest bits_total={} bits_read={} unread={} result=dropped_trailing_bits", iBitLength, iBitLength - unread, unread);
 		dlLogOnce("ModelRequest: ada sisa bit tak dikenal, paket dibuang");
 		std::lock_guard<std::mutex> lock(statsMutex);
 		++rejectedSinceLog;
@@ -115,6 +117,8 @@ void dl::ModelRequestRPC(RPCParameters* rpcParams)
 	}
 
 	bool accepted = dl::g_customModels.upsert(e);
+	spdlog::info("[EXSAMP-03DL] rpc=ModelRequest bits_total={} bits_read={} pool={} count={} type={} new_id={} base_id={} result={}",
+		iBitLength, iBitLength - unread, poolID, count, (int)e.type, e.newId, e.baseId, accepted ? "accepted" : "rejected");
 	if (accepted) {
 		dl::onModelEntry(e);
 	}
@@ -149,17 +153,19 @@ void dl::ModelUrlRPC(RPCParameters* rpcParams)
 		return;
 	}
 	RakNet::BitStream bs(reinterpret_cast<unsigned char*>(rpcParams->input),
-		(rpcParams->numberOfBitsOfData / 8) + 1, false);
+		(rpcParams->numberOfBitsOfData + 7) / 8, false);
 	uint8_t prefix = 0, fileType = 0, urlLen = 0;
 	uint32_t checksum = 0;
 	char url[1025] = {};
 	bool ok = bs.Read(prefix) && bs.Read(fileType) && bs.Read(checksum) && bs.Read(urlLen);
 	if (!ok || prefix != 6 || urlLen > 1024 || !bs.Read(url, urlLen) || bs.GetNumberOfUnreadBits() >= 8) {
+		spdlog::warn("[EXSAMP-03DL] rpc=ModelUrl bits_total={} unread={} result=dropped_malformed", rpcParams->numberOfBitsOfData, bs.GetNumberOfUnreadBits());
 		dlLogOnce("ModelUrl: malformed / trailing bits, paket dibuang");
 		return;
 	}
 	url[urlLen] = '\0';
-	spdlog::info("0.3.DL ModelUrl diterima (fileType={}, checksum={:08x})", (int)fileType, checksum);
+	spdlog::info("[EXSAMP-03DL] rpc=ModelUrl bits_total={} bits_read={} file_type={} checksum={:08x} result=ok",
+		rpcParams->numberOfBitsOfData, rpcParams->numberOfBitsOfData - bs.GetNumberOfUnreadBits(), (int)fileType, checksum);
 	dl::onModelUrl(fileType, checksum, url);
 }
 
@@ -416,7 +422,7 @@ void RequestClass(RPCParameters* rpcParams)
 	auto Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
-	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	RakNet::BitStream bsData(Data, (iBitLength + 7) / 8, false);
 	uint8_t byteRequestOutcome = 0;
 	PLAYER_SPAWN_INFO SpawnInfo;
 	CLocalPlayer* pLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
@@ -431,11 +437,17 @@ void RequestClass(RPCParameters* rpcParams)
 			bsData.Read(unknown) && bsData.Read(pos.x) && bsData.Read(pos.y) && bsData.Read(pos.z) &&
 			bsData.Read(angle) && bsData.Read((char*)weapons, sizeof(weapons)) &&
 			bsData.Read((char*)ammos, sizeof(ammos));
-		if (!ok || bsData.GetNumberOfUnreadBits() >= 8) { dlLogOnce("RequestClass DL: malformed / trailing bits"); return; }
+		if (!ok || bsData.GetNumberOfUnreadBits() >= 8) {
+			spdlog::warn("[EXSAMP-03DL] rpc=RequestClass bits_total={} unread={} result=dropped_malformed", iBitLength, bsData.GetNumberOfUnreadBits());
+			dlLogOnce("RequestClass DL: malformed / trailing bits");
+			return;
+		}
 		if (byteRequestOutcome) {
 			int32_t safeSkin = dl::resolveSkinModel((int32_t)model, (int32_t)customModel, dl::g_customModels);
 			if (!dl::g_customModels.isLiveRegistered(dl::MODEL_TYPE_SKIN, (int32_t)customModel) &&
 				(safeSkin < 0 || safeSkin > 311)) safeSkin = 0;
+			spdlog::info("[EXSAMP-03DL] rpc=RequestClass bits_total={} bits_read={} model={} custom_model={} resolved_skin={} result=ok",
+				iBitLength, iBitLength - bsData.GetNumberOfUnreadBits(), model, customModel, safeSkin);
 			SpawnInfo.byteTeam = team;
 			SpawnInfo.iSkin = safeSkin;
 			SpawnInfo.unk = unknown;
@@ -676,7 +688,7 @@ void WorldPlayerAdd(RPCParameters* rpcParams)
 	auto Data = reinterpret_cast<unsigned char*>(rpcParams->input);
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
-	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	RakNet::BitStream bsData(Data, (iBitLength + 7) / 8, false);
 	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
 	CRemotePlayer* pRemotePlayer = nullptr;
 	CPlayerPed* pPlayerPed = nullptr;
@@ -704,6 +716,8 @@ void WorldPlayerAdd(RPCParameters* rpcParams)
 		} else {
 			iSkin = safe;
 		}
+		spdlog::info("[EXSAMP-03DL] rpc=WorldPlayerAdd bits_total={} bits_read={} player={} skin={} custom_skin={} resolved_skin={} result=ok",
+			iBitLength, iBitLength - bsData.GetNumberOfUnreadBits(), (int)playerId, iSkin, customSkin, safe);
 	}
 	bsData.Read(vecPos.x);
 	bsData.Read(vecPos.y);
@@ -1413,13 +1427,14 @@ void ShowActor(RPCParameters* rpcParams)
 	}
 
 	NEW_ACTOR newActor;
-	RakNet::BitStream bsData(Data, (iBitLength / 8) + 1, false);
+	RakNet::BitStream bsData(Data, (iBitLength + 7) / 8, false);
 	if (ProtocolSession::isDl()) {
 		uint32_t customSkin = 0;
 		bool ok = bsData.Read(newActor.ActorID) && bsData.Read(newActor.iSkin) && bsData.Read(customSkin) &&
 			bsData.Read(newActor.vecPos.x) && bsData.Read(newActor.vecPos.y) && bsData.Read(newActor.vecPos.z) &&
 			bsData.Read(newActor.fAngle) && bsData.Read(newActor.fHealth) && bsData.Read(newActor.bInvulnerable);
 		if (!ok || bsData.GetNumberOfUnreadBits() >= 8) {
+			spdlog::warn("[EXSAMP-03DL] rpc=ShowActor bits_total={} unread={} result=dropped_malformed", iBitLength, bsData.GetNumberOfUnreadBits());
 			dlLogOnce("ShowActor DL: malformed / trailing bits");
 			return;
 		}
@@ -1429,6 +1444,8 @@ void ShowActor(RPCParameters* rpcParams)
 		} else {
 			newActor.iSkin = safeSkin;
 		}
+		spdlog::info("[EXSAMP-03DL] rpc=ShowActor bits_total={} bits_read={} actor={} skin={} custom_skin={} resolved_skin={} result=ok",
+			iBitLength, iBitLength - bsData.GetNumberOfUnreadBits(), (int)newActor.ActorID, newActor.iSkin, customSkin, safeSkin);
 		pActorPool->New(&newActor);
 		return;
 	}
