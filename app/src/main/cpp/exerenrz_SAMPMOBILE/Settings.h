@@ -14,6 +14,7 @@ public:
 	static char* pass() { return m_pass; }
 	/* true hanya bila server aktif dikonfigurasi sebagai 0.3.DL. Default 0.3.7. */
 	static bool protocolDl() { return m_protocolDl; }
+	static bool protocolAuto() { return m_protocolAuto; }
 	/* Debug-only: kirim RPC 184 sekali setelah daftar model diterima (uji M1). */
 	static bool dlDebugFinish() { return m_dlDebugFinish; }
 
@@ -71,6 +72,7 @@ private:
 	static int m_port;
 	static char m_pass[64];
 	static bool m_protocolDl;
+	static bool m_protocolAuto;
 	static bool m_dlDebugFinish;
 
 	// settings

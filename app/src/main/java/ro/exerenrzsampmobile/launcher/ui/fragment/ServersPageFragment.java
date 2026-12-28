@@ -694,19 +694,22 @@ public class ServersPageFragment extends Fragment {
                     overrideForLaunch, globalOverride, proto != null ? proto : cached);
             mainHandler.post(() -> {
                 if (!isAdded()) return;
-                writeLaunchSettingsAndStart(host, port, sessionPassword, result);
+                boolean autoProtocol = ServerProtocolResolver.OVERRIDE_AUTO.equals(overrideForLaunch)
+                        && ServerProtocolResolver.OVERRIDE_AUTO.equals(globalOverride);
+                writeLaunchSettingsAndStart(host, port, sessionPassword, result, autoProtocol);
             });
         });
     }
 
     private void writeLaunchSettingsAndStart(String host, int port, String sessionPassword,
-                                             ServerProtocolResolver.Protocol proto) {
+                                             ServerProtocolResolver.Protocol proto, boolean autoProtocol) {
         SharedPreferences.Editor edit = requireContext()
                 .getSharedPreferences("samp_server", Context.MODE_PRIVATE).edit();
         edit.putString("host", host);
         edit.putString("port", String.valueOf(port));
         edit.putString("password", sessionPassword);
         edit.putBoolean("protocol_dl", proto == ServerProtocolResolver.Protocol.DL);
+        edit.putBoolean("protocol_auto", autoProtocol);
         edit.apply();
         Utils.saveSettings(requireContext());
 

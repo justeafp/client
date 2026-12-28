@@ -25,6 +25,20 @@ std::string Client::game_dir;
 bool Client::offline_mode = false;
 std::string Client::samp_version;
 
+void Client::refreshVersionFromProtocol()
+{
+	if (ProtocolSession::isDl()) {
+		samp_version = "0.3.DL-R1";
+	}
+	else if (Settings::sampversion() == 1) {
+		samp_version = "0.3.7-R4";
+	}
+	else {
+		samp_version = "0.3.7";
+	}
+	spdlog::info("SA-MP version refreshed: {}", samp_version);
+}
+
 Java* g_java = nullptr;
 UI* pUI = nullptr;
 Game* pGame = nullptr;

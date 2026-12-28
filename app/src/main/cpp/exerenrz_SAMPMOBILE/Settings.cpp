@@ -16,6 +16,7 @@ char Settings::m_host[64] = "127.0.0.1";
 int Settings::m_port = 7777;
 char Settings::m_pass[64] = "";
 bool Settings::m_protocolDl = false;
+bool Settings::m_protocolAuto = false;
 bool Settings::m_dlDebugFinish = false;
 
 // settings
@@ -75,6 +76,9 @@ void Settings::initialize()
 	m_protocolDl = settings_json["client"]["server"].HasMember("protocol_dl") &&
 		settings_json["client"]["server"]["protocol_dl"].IsBool() &&
 		settings_json["client"]["server"]["protocol_dl"].GetBool();
+	m_protocolAuto = settings_json["client"]["server"].HasMember("protocol_auto") &&
+		settings_json["client"]["server"]["protocol_auto"].IsBool() &&
+		settings_json["client"]["server"]["protocol_auto"].GetBool();
 	m_dlDebugFinish = settings_json["client"]["server"].HasMember("dl_debug_finish") &&
 		settings_json["client"]["server"]["dl_debug_finish"].IsBool() &&
 		settings_json["client"]["server"]["dl_debug_finish"].GetBool();

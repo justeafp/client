@@ -46,6 +46,7 @@ public:
 	static char* gameDir() { return (char*) game_dir.c_str(); }
 	static bool offlineMode() { return offline_mode; }
 	static std::string sampVersion() { return samp_version; }
+	static void refreshVersionFromProtocol();
 
 private:
 	static JavaVM* java_vm;

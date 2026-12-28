@@ -5,6 +5,7 @@
 #include "CustomModelRegistry.h"
 #include "CustomModelDownloader.h"
 #include "../Settings.h"
+#include "../Client.h"
 #include <vector>
 #include "../UI/UI.h"
 #include "../Java/Java.h"
@@ -20,6 +21,7 @@ extern int iNetModeFiringSendRate;
 extern int iNetModeSendMultiplier;
 
 #define REJECT_REASON_BAD_VERSION 1
+static bool g_versionFallbackTried = false;
 #define REJECT_REASON_BAD_NICKNAME 2
 #define REJECT_REASON_BAD_MOD 3
 #define REJECT_REASON_BAD_PLAYERID 4
@@ -589,6 +591,19 @@ void ConnectionRejected(RPCParameters* rpcParams)
 
 	switch (byteRejectReason) {
 		case REJECT_REASON_BAD_VERSION:
+			if (Settings::protocolAuto() && !g_versionFallbackTried) {
+				g_versionFallbackTried = true;
+				bool next = !ProtocolSession::isDl();
+				ProtocolSession::setDl(next);
+				Client::refreshVersionFromProtocol();
+				spdlog::warn("RPC: BAD_VERSION, mencoba ulang dengan protokol {}", next ? "0.3.DL" : "0.3.7");
+				if (pUI) {
+					pUI->chat()->addInfoMessage("Versi tidak cocok, mencoba protokol lain...");
+				}
+				pNetGame->GetRakClient()->Disconnect(500);
+				pNetGame->SetGameState(GAMESTATE_WAIT_CONNECT);
+				return;
+			}
 			if (pUI) {
 				pUI->chat()->addInfoMessage("CONNECTION REJECTED: Incorrect Version.");
 			}
