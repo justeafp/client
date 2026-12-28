@@ -18,3 +18,16 @@ Catatan ini mencatat klaim yang belum bisa diverifikasi. Status yang dipakai:
 Catatan:
 - Tidak ada hasil uji perangkat yang diklaim dalam dokumen ini.
 - Sumber: `docs/incidents/INC-EXSAMP-20261227-01.md`, `CHANGELOG.md`.
+
+## Analisis log perangkat 2026-12-28 (sesi 0.3.DL, 45.127.32.249:25577)
+
+- Sumber: client_2026-12-28_23-34-54.log (44.414 baris) dan exerenrz_SAMPMOBILE(1).log (logcat). Analisis sebelumnya hanya membaca bagian awal log dan keliru menyebut tidak ada unduhan; sesi ini sebenarnya berjalan.
+- Sesi job=1 dimulai 23:35:00. Permintaan 215 DFF dan 213 TXD, 428 ModelUrl diterima.
+- Hasil: 0 selesai, 265 gagal (264 karena UnknownServiceException, 1 karena gagal membuat folder cache), 274 timeout (ModelUrl 15 dtk, unduhan 180 dtk).
+- FinishDownload terkirim 23:38:01 dengan files=428 failed=428.
+- Dugaan penyebab (BELUM TERBUKTI): network_security_config.xml hanya mengizinkan cleartext untuk 43.173.15.219. URL model dari server berskema http:// dan kemungkinan berhost lain, sehingga Android memblokirnya. Perlu dibuktikan dengan mencatat host URL model di log.
+- Status: NO-EVIDENCE untuk penyebab pasti. Jangan tambah whitelist domain tanpa keputusan pemilik.
+- Log menulis "FinishDownload is NOT sent in M1" pada registrasi handler. Teks ini usang dan menyesatkan; perlu diperbarui.
+- Crashlytics: "Please set a valid API key" dan "Settings request failed". Crash report tidak terkirim. Perlu konfigurasi google-services.json.
+- StrictMode CleartextNetworkViolation ke 43.173.15.219 (GET /preview.json), 45.127.32.249 dan 94.23.145.137 (paket SAMP UDP).
+- Tekstur tidak ditemukan (blockpunch, shelf_glas, darkgrey_carpet_256, walp45S, ah_skylight): terkait 2F dan NO-EVIDENCE sebelumnya.
