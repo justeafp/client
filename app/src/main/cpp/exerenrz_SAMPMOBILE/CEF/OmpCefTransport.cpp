@@ -76,7 +76,7 @@ bool Transport::Connect(int playerId, const std::string& host, uint16_t port) {
     char port_str[16];
     std::snprintf(port_str, sizeof(port_str), "%u", static_cast<unsigned>(port));
     if (getaddrinfo(host.c_str(), port_str, &hints, &res) != 0 || !res) {
-        spdlog::warn("[OMPCEF] Failed to resolve host {}", host);
+        spdlog::warn("[EXSAMP-CEF] handshake state=error host={} port={} error=resolve_failed", host, port);
         return false;
     }
     std::memcpy(&server_addr_, res->ai_addr, sizeof(server_addr_));
@@ -84,7 +84,7 @@ bool Transport::Connect(int playerId, const std::string& host, uint16_t port) {
 
     int fd = ::socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) {
-        spdlog::warn("[OMPCEF] Socket open failed: {}", errno);
+        spdlog::warn("[EXSAMP-CEF] handshake state=error host={} port={} error=socket_open errno={}", host, port, errno);
         return false;
     }
     struct sockaddr_in local{};
@@ -92,7 +92,7 @@ bool Transport::Connect(int playerId, const std::string& host, uint16_t port) {
     local.sin_addr.s_addr = htonl(INADDR_ANY);
     local.sin_port = 0;
     if (::bind(fd, reinterpret_cast<struct sockaddr*>(&local), sizeof(local)) != 0) {
-        spdlog::warn("[OMPCEF] Socket bind failed: {}", errno);
+        spdlog::warn("[EXSAMP-CEF] handshake state=error host={} port={} error=socket_bind errno={}", host, port, errno);
         ::close(fd);
         return false;
     }
@@ -103,7 +103,7 @@ bool Transport::Connect(int playerId, const std::string& host, uint16_t port) {
     client_public_key_.clear();
     client_private_key_.clear();
     if (!GenerateKeypair(client_public_key_, client_private_key_)) {
-        spdlog::warn("[OMPCEF] Keypair generation failed");
+        spdlog::warn("[EXSAMP-CEF] handshake state=error host={} port={} error=keypair_failed", host, port);
         ::close(fd);
         fd_.store(-1);
         return false;
@@ -120,6 +120,7 @@ bool Transport::Connect(int playerId, const std::string& host, uint16_t port) {
         state_ = State::SendingJoin;
     }
 
+    spdlog::info("[EXSAMP-CEF] handshake state=sending_join host={} port={} player={}", host, port, playerId);
     stop_.store(false);
     thread_ = std::thread(&Transport::ThreadMain, this);
     return true;
@@ -254,7 +255,7 @@ void Transport::ThreadMain() {
                 ikcp_update(kcp_, static_cast<IUINT32>(now));
             } else if (state_ == State::SendingJoin && now >= next_retry_ms_) {
                 if (join_attempts_ >= kMaxJoinAttempts) {
-                    spdlog::warn("[OMPCEF] No handshake after {} attempts -> assuming non-CEF server", kMaxJoinAttempts);
+                    spdlog::warn("[EXSAMP-CEF] handshake state=non_cef attempts={} -> assuming non-CEF server", kMaxJoinAttempts);
                     non_cef_server_.store(true);
                     state_ = State::Disconnected;
                     CleanupLocked();
@@ -322,12 +323,13 @@ void Transport::HandleRaw(const uint8_t* data, size_t len) {
                 if (state_ == State::SendingJoin) {
                     const auto& challenge = raw_packet.challenge;
                     if (challenge.server_public_key.size() != crypto_kx_PUBLICKEYBYTES) {
-                        spdlog::warn("[OMPCEF] Invalid server public key size");
+                        spdlog::warn("[EXSAMP-CEF] handshake state=error error=invalid_server_public_key size={}", challenge.server_public_key.size());
                         state_ = State::Disconnected;
                         CleanupLocked();
                         disconnect_now = true;
                     } else {
                         state_ = State::AwaitingAcceptance;
+                        spdlog::info("[EXSAMP-CEF] handshake state=awaiting_acceptance");
                         Packet fin;
                         fin.type = PacketType::HandshakeFinalize;
                         fin.finalize.cookie = challenge.cookie;
@@ -340,7 +342,7 @@ void Transport::HandleRaw(const uint8_t* data, size_t len) {
                         }
                         std::vector<uint8_t> rx, tx;
                         if (!DeriveClientSessionKeys(rx, tx, client_public_key_, client_private_key_, challenge.server_public_key)) {
-                            spdlog::warn("[OMPCEF] Session key derivation failed");
+                            spdlog::warn("[EXSAMP-CEF] handshake state=error error=session_key_derivation_failed");
                             state_ = State::Disconnected;
                             CleanupLocked();
                             disconnect_now = true;
@@ -358,7 +360,7 @@ void Transport::HandleRaw(const uint8_t* data, size_t len) {
                 if (state_ == State::AwaitingAcceptance || state_ == State::SendingJoin) {
                     const auto& response = raw_packet.join_response;
                     if (!response.accepted) {
-                        spdlog::warn("[OMPCEF] Join rejected (reason={})", static_cast<int>(response.reject_reason));
+                        spdlog::warn("[EXSAMP-CEF] handshake state=rejected reason={}", static_cast<int>(response.reject_reason));
                         non_cef_server_.store(true);
                         state_ = State::Disconnected;
                         CleanupLocked();
@@ -375,13 +377,14 @@ void Transport::HandleRaw(const uint8_t* data, size_t len) {
                         ikcp_nodelay(kcp_, 1, 10, 2, 1);
                         ikcp_wndsize(kcp_, 128, 128);
                         if (rx_key_.empty() || tx_key_.empty()) {
-                            spdlog::warn("[OMPCEF] Session keys not initialized");
+                            spdlog::warn("[EXSAMP-CEF] handshake state=error error=session_keys_missing");
                             state_ = State::Disconnected;
                             CleanupLocked();
                             disconnect_now = true;
                             session_activated = false;
                         } else {
                             state_ = State::Connected;
+                            spdlog::info("[EXSAMP-CEF] handshake state=connected kcp_conv={}", response.kcp_conv_id);
                             ikcp_update(kcp_, static_cast<IUINT32>(now_ms()));
                             invoke_join_response = true;
                             join_response_to_invoke = raw_packet;

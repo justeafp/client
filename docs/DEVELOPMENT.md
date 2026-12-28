@@ -89,7 +89,7 @@ Referensi wire format: plugin `omp-cef` (branch `main`; plugin 1.4.2.0 = `0x0104
 
 #### Transport & handshake
 
-- Klien membuka UDP ke **host:port server game yang sama** (bukan port terpisah), di thread network sendiri (`OmpCefTransport`).
+- Klien membuka UDP ke **`host:(gamePort + 2)`** (port CEF terpisah dari port game; mengikuti `cef_port_offset_ = 2` di upstream `omp-cef` `client/core/app.hpp`), di thread network sendiri (`OmpCefTransport`). Port game `> 65533` ditolak (port CEF akan melewati 65535).
 - Handshake mentah (non-KCP): `RequestJoin{int32 playerid, u32 client_version}` → `HandshakeChallenge{bytes cookie, bytes server_pubkey}` → `HandshakeFinalize{bytes cookie, bytes client_pubkey}` → `JoinResponse{bool accepted, u32 kcp_conv_id, string manifest_json, u8 reject_reason, u32 server_version, u32 client_version, string message}`.
 - Retry `RequestJoin` tiap 2000 ms, maksimal 5 percobaan. Gagal/timeout/reject → dianggap server non-CEF: berhenti senyap, tidak mengganggu game.
 - Kunci sesi: `crypto_kx_keypair` + `crypto_kx_client_session_keys(rx, tx, client_pk, client_sk, server_pk)` (libsodium).
@@ -110,7 +110,7 @@ Referensi wire format: plugin `omp-cef` (branch `main`; plugin 1.4.2.0 = `0x0104
 
 - URL halaman: `http://cef/<resource>/<path>` (atau `cef://`), di-`shouldInterceptRequest` → `OmpCefResourceCache.getFile` → `WebResourceResponse` dengan MIME dari whitelist ekstensi.
 - Manifest (dari `JoinResponse.manifest_json`): `{ "<resource>": [ {"path","hash","size"}, ... ] }`. Hash = SHA-256 hex.
-- Cache di `files/SAMP/cef_cache/<host>_<port>/<path>`; file yang sudah ada diverifikasi SHA-256 + ukuran, dipakai ulang.
+- Cache di `files/SAMP/cef_cache/<host>_<gamePort>/<path>`; file yang sudah ada diverifikasi SHA-256 + ukuran, dipakai ulang.
 - Batas: ukuran file 512 MB, chunk minimum 64 byte (batas `totalChunks = size/64 + 1`), panjang path ≤ 200, wajib ekstensi `.pak`, tolak `..`, path absolut, karakter kontrol/`<>:"|?*`, nama reserved DOS (`CON`,`PRN`,`AUX`,`NUL`,`COM1-9`,`LPT1-9`), titik/spasi di akhir; verifikasi canonical path tetap di bawah folder cache.
 - File `.pak` = ZIP; tiap entri punya header `OCEF2` + 1 byte flags. `FLAG_ENCRYPTED=1`: payload = IV 16 byte + AES-CBC/PKCS7; kunci = 16 byte pertama `master_resource_key` (tiny-AES-c AES-128, kompatibel dengan implementasi server). Tanpa magic `OCEF2`: format legacy IV + ciphertext. Entri terdekripsi dimuat ke VFS in-memory per resource.
 - Pengelolaan cache berjalan di UI thread (`OmpCefResourceCache` semua method `synchronized`); transfer `.pak` besar belum dipindah ke worker thread.

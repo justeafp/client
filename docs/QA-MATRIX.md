@@ -37,9 +37,9 @@ Status konservatif: "TERVERIFIKASI KOMPILASI" = lolos build/test, belum diuji pe
 | D4 | CEF | Navigasi `file://`/`content://` | Diblokir | MENUNGGU PERANGKAT |
 | D5 | YouTube | `/youtube` | Buka `https://m.youtube.com` | MENUNGGU PERANGKAT |
 | D6 | CEF event | JS `cef.emit`/`cefSendEvent` | Server terima 0x06 | MENUNGGU PERANGKAT |
-| D7 | omp-cef non-CEF | Connect ke server tanpa plugin omp-cef | Setelah ±5×2 dtk berhenti senyap; game jalan normal | MENUNGGU PERANGKAT |
-| D8 | omp-cef handshake | Connect ke server plugin omp-cef | JoinResponse diterima; log sesi aktif | MENUNGGU PERANGKAT |
-| D9 | omp-cef resource | Server kirim manifest + `.pak` | File terverifikasi SHA-256, cache di `files/SAMP/cef_cache/<host>_<port>/` | MENUNGGU PERANGKAT |
+| D7 | omp-cef non-CEF | Connect ke server tanpa plugin omp-cef | Setelah ±5×2 dtk berhenti senyap; game jalan normal; log `[EXSAMP-CEF] handshake state=non_cef` | MENUNGGU PERANGKAT |
+| D8 | omp-cef handshake | Connect ke server plugin omp-cef | JoinResponse diterima; log `[EXSAMP-CEF] family=omp-cef host=... game_port=... cef_port=game_port+2` dan `handshake state=connected` | MENUNGGU PERANGKAT |
+| D9 | omp-cef resource | Server kirim manifest + `.pak` | File terverifikasi SHA-256, cache di `files/SAMP/cef_cache/<host>_<gamePort>/` | MENUNGGU PERANGKAT |
 | D10 | omp-cef browser | `CreateBrowser http://cef/<resource>/index.html` | Halaman VFS tampil; `cef.emit` sampai server sebagai `ClientEmitEvent` | MENUNGGU PERANGKAT |
 | D11 | omp-cef hardening | Path `../`, karakter ilegal, ekstensi non-`.pak` di manifest/URL | Ditolak, tidak ada file di luar folder cache | MENUNGGU PERANGKAT |
 | D12 | CEF owner | Browser `OMPCEF` vs `FA`/`LOCAL` | `DestroyBrowser` satu owner tidak mematikan owner lain; result `BrowserCreateResult` diterima | MENUNGGU PERANGKAT |
@@ -65,7 +65,7 @@ python tools\check_strings.py
 adb devices
 adb install -r app\build\outputs\apk\debug\exsamp.apk
 adb logcat -c
-adb logcat -s exerenrz_SAMPMOBILE CEFBrowser SAMPCEF OMPCEF OmpCefResource
+adb logcat -s exerenrz_SAMPMOBILE CEFBrowser SAMPCEF OMPCEF OmpCefResource | Select-String -Pattern '\[EXSAMP-CEF\]'
 ```
 
 ```powershell

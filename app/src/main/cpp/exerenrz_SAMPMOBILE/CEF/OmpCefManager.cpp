@@ -22,6 +22,8 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, OMPCEF_LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, OMPCEF_LOG_TAG, __VA_ARGS__)
 
+static constexpr uint16_t kCefPortOffset = 2;
+
 namespace OmpCef {
 
 namespace {
@@ -174,6 +176,7 @@ void handle_server_event(const EmitEventPacket& ev) {
             std::lock_guard<std::mutex> lock(g_browsers_mutex);
             g_browsers[id] = BrowserInfo{url, json};
         }
+        spdlog::info("[EXSAMP-CEF] browser create id={} focused={} controls_chat={}", id, focused, controls_chat);
         SAMPCEF::CallJavaShowBrowserOwner(url, json, SAMPCEF::CefOwner::OMPCEF);
     } else if (name == "CreateWorldBrowser") {
         if (ev.args.size() < 5) return;
@@ -184,6 +187,7 @@ void handle_server_event(const EmitEventPacket& ev) {
             std::lock_guard<std::mutex> lock(g_browsers_mutex);
             g_browsers[id] = BrowserInfo{url, json};
         }
+        spdlog::info("[EXSAMP-CEF] browser create_world id={} (overlay fallback)", id);
         LOGI("CreateWorldBrowser id=%d dipetakan ke overlay WebView (render tekstur dunia belum didukung)", id);
         SAMPCEF::CallJavaShowBrowserOwner(url, json, SAMPCEF::CefOwner::OMPCEF);
     } else if (name == "CreateWorld2DBrowser") {
@@ -195,6 +199,7 @@ void handle_server_event(const EmitEventPacket& ev) {
             std::lock_guard<std::mutex> lock(g_browsers_mutex);
             g_browsers[id] = BrowserInfo{url, json};
         }
+        spdlog::info("[EXSAMP-CEF] browser create_world2d id={} (overlay fallback)", id);
         LOGI("CreateWorld2DBrowser id=%d dipetakan ke overlay WebView (posisi dunia belum didukung)", id);
         SAMPCEF::CallJavaShowBrowserOwner(url, json, SAMPCEF::CefOwner::OMPCEF);
     } else if (name == "SetBrowserVisible") {
@@ -211,6 +216,7 @@ void handle_server_event(const EmitEventPacket& ev) {
                 found = true;
             }
         }
+        spdlog::info("[EXSAMP-CEF] browser visible id={} visible={} found={}", id, visible, found);
         if (visible) {
             if (found) SAMPCEF::CallJavaShowBrowserOwner(info.url, info.jsonData, SAMPCEF::CefOwner::OMPCEF);
         } else {
@@ -223,6 +229,7 @@ void handle_server_event(const EmitEventPacket& ev) {
             std::lock_guard<std::mutex> lock(g_browsers_mutex);
             g_browsers.erase(id);
         }
+        spdlog::info("[EXSAMP-CEF] browser destroy id={}", id);
         SAMPCEF::CallJavaDestroyBrowser(browser_key(id));
     } else if (name == "ReloadBrowser") {
         if (ev.args.size() < 2) return;
@@ -237,16 +244,19 @@ void handle_server_event(const EmitEventPacket& ev) {
                 found = true;
             }
         }
+        spdlog::info("[EXSAMP-CEF] browser reload id={} found={}", id, found);
         if (found) SAMPCEF::CallJavaShowBrowserOwner(info.url, info.jsonData, SAMPCEF::CefOwner::OMPCEF);
     } else if (name == "FocusBrowser") {
         if (ev.args.size() < 2) return;
         int id = arg_int(ev, 0);
         bool toggle = arg_bool(ev, 1);
+        spdlog::info("[EXSAMP-CEF] browser focus id={} interactive={}", id, toggle);
         SAMPCEF::CallJavaSetInteractiveId(toggle, browser_key(id));
     } else if (name == "LoadUrl") {
         if (ev.args.size() < 2) return;
         int id = arg_int(ev, 0);
         std::string url = arg_string(ev, 1);
+        spdlog::info("[EXSAMP-CEF] browser load_url id={}", id);
         BrowserInfo info;
         bool found = false;
         {
@@ -262,7 +272,7 @@ void handle_server_event(const EmitEventPacket& ev) {
     } else if (name == "EmitEvent" || name == "EmitBrowserEvent") {
         // tidak umum dari server; abaikan
     } else {
-        spdlog::debug("[OMPCEF] Event server '{}' belum dipetakan ke renderer mobile", name);
+        spdlog::debug("[EXSAMP-CEF] event server '{}' belum dipetakan ke renderer mobile", name);
     }
 }
 
@@ -276,6 +286,7 @@ void on_packet(const Packet& packet) {
                 host = g_cur_host;
                 port = g_cur_port;
             }
+            spdlog::info("[EXSAMP-CEF] handshake state=connected host={} game_port={}", host, port);
             JNIEnv* env = GetEnv();
             if (env && g_ui && g_midOnSessionStarted) {
                 jstring jHost = ToJString(env, host);
@@ -391,7 +402,7 @@ void Manager::Initialize(JNIEnv* env, jobject javaUI) {
     g_transport.SetPacketHandler(on_packet);
     g_transport.SetSessionHandler(on_session_active);
     g_initialized = true;
-    spdlog::info("[OMPCEF] Manager initialized");
+    spdlog::info("[EXSAMP-CEF] family=omp-cef manager initialized");
 }
 
 void Manager::Shutdown() {
@@ -406,6 +417,7 @@ void Manager::Tick(const std::string& host, uint16_t port, int playerId, bool co
 
     if (!connected || playerId < 0 || port == 0 || host.empty()) {
         if (g_want_session) {
+            spdlog::info("[EXSAMP-CEF] session reset (disconnected or invalid params)");
             g_want_session = false;
             g_transport.Disconnect();
         }
@@ -413,8 +425,18 @@ void Manager::Tick(const std::string& host, uint16_t port, int playerId, bool co
         return;
     }
 
+    if (port > 65533) {
+        if (g_want_session) {
+            g_want_session = false;
+            g_transport.Disconnect();
+        }
+        spdlog::warn("[EXSAMP-CEF] invalid game port {} (cef port {} out of range)", port, static_cast<int>(port) + kCefPortOffset);
+        return;
+    }
+
     if (g_want_session) {
         if (host != g_host || port != g_port || playerId != g_player_id) {
+            spdlog::info("[EXSAMP-CEF] session reset (server or player changed)");
             g_transport.Disconnect();
             g_want_session = false;
             g_transport.ResetNonCef();
@@ -423,6 +445,7 @@ void Manager::Tick(const std::string& host, uint16_t port, int playerId, bool co
         }
     }
 
+    const uint16_t cefPort = static_cast<uint16_t>(port + kCefPortOffset);
     g_host = host;
     g_port = port;
     g_player_id = playerId;
@@ -431,7 +454,8 @@ void Manager::Tick(const std::string& host, uint16_t port, int playerId, bool co
         g_cur_host = host;
         g_cur_port = port;
     }
-    g_want_session = g_transport.Connect(playerId, host, port);
+    spdlog::info("[EXSAMP-CEF] family=omp-cef host={} game_port={} cef_port={} player={}", host, port, cefPort, playerId);
+    g_want_session = g_transport.Connect(playerId, host, cefPort);
 }
 
 void Manager::SendClientEvent(int browserId, const std::string& name, const std::string& argsJson) {

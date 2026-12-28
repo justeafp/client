@@ -15,7 +15,7 @@ lokal di perangkat:
   favorit) di SharedPreferences.
 - Cache model custom 0.3.DL per-server di `SAMP/cache/`.
 - Cache resource browser CEF dari server ber-plugin omp-cef di
-  `files/SAMP/cef_cache/<host>_<port>/` (hanya file resource yang dikirim server;
+  `files/SAMP/cef_cache/<host>_<gamePort>/` (hanya file resource yang dikirim server;
   diverifikasi SHA-256 sebelum dipakai).
 
 ### Koneksi jaringan
@@ -23,9 +23,10 @@ lokal di perangkat:
 - Koneksi utama game ke server SA-MP (RakNet/UDP) pada alamat dan port server
   yang dipilih pengguna.
 - Untuk server ber-plugin omp-cef, klien membuka koneksi UDP tambahan ke
-  alamat dan port server yang sama untuk handshake terenkripsi dan unduhan
-  resource CEF. Klien tidak menghubungi host lain untuk fitur ini dan berhenti
-  mencoba bila server tidak merespons sebagai server omp-cef.
+  alamat server yang sama pada port `gamePort + 2` (port CEF plugin omp-cef)
+  untuk handshake terenkripsi dan unduhan resource CEF. Klien tidak menghubungi
+  host lain untuk fitur ini dan berhenti mencoba bila server tidak merespons
+  sebagai server omp-cef.
 - UI browser CEF hanya memuat halaman `http`/`https` atau resource dari server
   tersebut; akses `file://`/`content://` diblokir.
 
