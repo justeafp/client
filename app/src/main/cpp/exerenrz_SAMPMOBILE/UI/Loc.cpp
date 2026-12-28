@@ -42,6 +42,7 @@ const Entry kEntries[] = {
 	{ "spawn.button",     "Spawn",                             "Spawn" },
 	{ "dl.downloading",   "Mengunduh model %d/%d...",          "Downloading models %d/%d..." },
 	{ "dl.summary",       "Selesai %d, gagal %d dari %d model", "Done %d, failed %d of %d models" },
+	{ "dl.tab",           "Unduhan",                           "Downloads" },
 };
 
 const size_t kEntryCount = sizeof(kEntries) / sizeof(kEntries[0]);
