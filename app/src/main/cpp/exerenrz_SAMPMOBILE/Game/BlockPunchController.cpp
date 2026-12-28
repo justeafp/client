@@ -9,7 +9,8 @@ extern UI* pUI;
 extern Game* pGame;
 extern NetGame* pNetGame;
 
-bool BlockPunchController::m_bEnabled = true;
+/* Block punch dinonaktifkan sementara; akan dikerjakan ulang oleh tim lain. */
+bool BlockPunchController::m_bEnabled = false;
 
 /* Tuning (dalam frame @60fps) */
 static const int BLOCK_ENGAGE_DELAY = 2;   /* HANDBRAKE dulu 2 frame sebelum JUMP -> anti jump-leak */
