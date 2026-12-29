@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D0D12"
+    android:background="@color/ui_bg"
     android:orientation="vertical">
 
     <!-- Header -->
@@ -22,7 +22,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="@dimen/_4sdp"
             android:src="@drawable/arrow_back"
-            app:tint="#FFFFFF" />
+            app:tint="@color/ui_text" />
 
         <TextView
             android:layout_width="0dp"
@@ -31,7 +31,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/montserrat_bold"
             android:text="DAFTAR SERVER"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/ui_text"
             android:textSize="@dimen/_12ssp"
             android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/montserrat"
             android:text="0 server"
-            android:textColor="#888899"
+            android:textColor="@color/ui_text_2"
             android:textSize="@dimen/_7ssp" />
     </LinearLayout>
 
@@ -54,7 +54,7 @@
         android:paddingBottom="@dimen/_8sdp"
         android:fontFamily="@font/montserrat"
         android:text="Kelola daftar server kamu. Ketuk untuk memilih server aktif."
-        android:textColor="#6B7280"
+        android:textColor="@color/ui_text_3"
         android:textSize="@dimen/_7ssp" />
 
     <!-- Content area (list + FAB overlay + empty state) -->
@@ -88,7 +88,7 @@
                 android:layout_height="@dimen/_60sdp"
                 android:alpha="0.3"
                 android:src="@drawable/ic_people"
-                app:tint="#FFFFFF" />
+                app:tint="@color/ui_text" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -96,7 +96,7 @@
                 android:layout_marginTop="@dimen/_10sdp"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="Belum Ada Server"
-                android:textColor="#888899"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_10ssp" />
 
             <TextView
@@ -105,7 +105,7 @@
                 android:layout_marginTop="@dimen/_4sdp"
                 android:fontFamily="@font/montserrat"
                 android:text="Ketuk tombol + untuk menambahkan server"
-                android:textColor="#6B7280"
+                android:textColor="@color/ui_text_3"
                 android:textSize="@dimen/_7ssp" />
         </LinearLayout>
 
@@ -117,8 +117,8 @@
             android:layout_gravity="bottom|end"
             android:layout_margin="@dimen/_16sdp"
             android:src="@drawable/ic_add"
-            app:backgroundTint="@color/srv_accent"
-            app:tint="@color/srv_on_accent"
+            app:backgroundTint="@color/ui_accent"
+            app:tint="@color/ui_on_accent"
             app:elevation="6dp" />
     </FrameLayout>
 

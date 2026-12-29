@@ -9,8 +9,10 @@ import android.os.Handler;
 import android.os.StrictMode;
 import android.preference.PreferenceManager;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.View;
 import android.view.animation.Animation;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.ScaleAnimation;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -47,6 +49,9 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener, Ma
 
     private int retryAttempt;
     private int selectedTab = 1;
+    private View navIndicator;
+    private int navStepPx;
+    private boolean compactSidebar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +81,11 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener, Ma
 
         Utils.setFullscreen(this);
         setContentView(R.layout.activity_main);
+
+        navIndicator = findViewById(R.id.nav_indicator);
+        navStepPx = getResources().getDimensionPixelSize(R.dimen.ui_nav_item_height)
+                + getResources().getDimensionPixelSize(R.dimen.ui_nav_item_gap);
+        configureSidebar(findViewById(R.id.bottomBar));
 
         /* Backdrop hanya ditampilkan bila ada gambar nyata; scrim menjaga keterbacaan. */
         View backdrop = findViewById(R.id.launcher_backdrop);
@@ -218,47 +228,100 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener, Ma
                                         LinearLayout settingsLayout, LinearLayout supportLayout,
                                         ImageView homeImage, ImageView playImage, ImageView settingsImage, ImageView supportImage,
                                         TextView homeTxt, TextView playTxt, TextView settingsTxt, TextView supportTxt) {
-        int transparent = ContextCompat.getColor(this, android.R.color.transparent);
-        int unselectedColor = Color.parseColor("#A0A0B0");
-        int selectedColor = Color.WHITE;
+        int unselectedColor = ContextCompat.getColor(this, R.color.ui_text_2);
+        int selectedColor = ContextCompat.getColor(this, R.color.ui_text);
+        int accentColor = ContextCompat.getColor(this, R.color.ui_accent);
 
-        homeLayout.setBackgroundColor(transparent);
-        playLayout.setBackgroundColor(transparent);
-        settingsLayout.setBackgroundColor(transparent);
-        supportLayout.setBackgroundColor(transparent);
+        homeImage.setImageResource(R.drawable.ic_ui_home);
+        playImage.setImageResource(R.drawable.ic_ui_server);
+        settingsImage.setImageResource(R.drawable.ic_ui_sliders);
+        supportImage.setImageResource(R.drawable.ic_ui_help);
 
-        homeImage.setImageResource(R.drawable.home_icon);
-        playImage.setImageResource(R.drawable.play_icon);
-        settingsImage.setImageResource(R.drawable.settings_icon);
-        supportImage.setImageResource(R.drawable.support_icon);
-
-        homeTxt.setVisibility(View.VISIBLE);
-        playTxt.setVisibility(View.VISIBLE);
-        settingsTxt.setVisibility(View.VISIBLE);
-        supportTxt.setVisibility(View.VISIBLE);
+        int textVisibility = compactSidebar ? View.GONE : View.VISIBLE;
+        homeTxt.setVisibility(textVisibility);
+        playTxt.setVisibility(textVisibility);
+        settingsTxt.setVisibility(textVisibility);
+        supportTxt.setVisibility(textVisibility);
 
         homeTxt.setTextColor(unselectedColor);
         playTxt.setTextColor(unselectedColor);
         settingsTxt.setTextColor(unselectedColor);
         supportTxt.setTextColor(unselectedColor);
 
+        homeImage.setColorFilter(unselectedColor);
+        playImage.setColorFilter(unselectedColor);
+        settingsImage.setColorFilter(unselectedColor);
+        supportImage.setColorFilter(unselectedColor);
+
         if (tabIndex == 1) {
-            homeLayout.setBackgroundResource(R.drawable.round_back_navbg);
-            homeImage.setImageResource(R.drawable.home_selected_icon);
+            homeImage.setImageResource(R.drawable.ic_ui_home_fill);
+            homeImage.setColorFilter(accentColor);
             homeTxt.setTextColor(selectedColor);
         } else if (tabIndex == 2) {
-            playLayout.setBackgroundResource(R.drawable.round_back_navbg);
-            playImage.setImageResource(R.drawable.play_selected_icon);
+            playImage.setImageResource(R.drawable.ic_ui_server_fill);
+            playImage.setColorFilter(accentColor);
             playTxt.setTextColor(selectedColor);
         } else if (tabIndex == 3) {
-            settingsLayout.setBackgroundResource(R.drawable.round_back_navbg);
-            settingsImage.setImageResource(R.drawable.settings_selected_icon);
+            settingsImage.setColorFilter(accentColor);
             settingsTxt.setTextColor(selectedColor);
         } else if (tabIndex == 4) {
-            supportLayout.setBackgroundResource(R.drawable.round_back_navbg);
-            supportImage.setImageResource(R.drawable.support_selected_icon);
+            supportImage.setImageResource(R.drawable.ic_ui_help_fill);
+            supportImage.setColorFilter(accentColor);
             supportTxt.setTextColor(selectedColor);
         }
+
+        if (navIndicator != null) {
+            float target = Math.max(0, tabIndex - 1) * (float) navStepPx;
+            boolean reduceMotion = getSharedPreferences("samp_settings", MODE_PRIVATE)
+                    .getBoolean("reduce_motion", false);
+            navIndicator.animate().cancel();
+            if (reduceMotion) {
+                navIndicator.setTranslationY(target);
+            } else {
+                navIndicator.animate()
+                        .translationY(target)
+                        .setDuration(280)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .start();
+            }
+        }
+    }
+
+    /* Sidebar menjadi rail ikon pada layar <960dp agar konten tetap lega di HP landscape. */
+    private void configureSidebar(View sidebar) {
+        if (sidebar == null) return;
+        compactSidebar = getResources().getBoolean(R.bool.ui_sidebar_compact);
+        if (!compactSidebar) return;
+
+        int[] hideIds = {
+                R.id.sidebar_brand_text, R.id.sidebar_nav_label,
+                R.id.homeTxt, R.id.playTxt, R.id.settingsTxt, R.id.supportTxt,
+                R.id.sidebar_foot_status, R.id.ahahaha, R.id.sidebar_foot_version
+        };
+        for (int id : hideIds) {
+            View v = sidebar.findViewById(id);
+            if (v != null) v.setVisibility(View.GONE);
+        }
+
+        View brand = sidebar.findViewById(R.id.sidebar_brand);
+        if (brand instanceof LinearLayout) {
+            ((LinearLayout) brand).setGravity(Gravity.CENTER_HORIZONTAL);
+            brand.setPadding(0, 0, 0, 0);
+        }
+        int[] tabIds = {R.id.homeLayout, R.id.playLayout, R.id.settingsLayout, R.id.supportLayout};
+        for (int id : tabIds) {
+            View tab = sidebar.findViewById(id);
+            if (tab instanceof LinearLayout) {
+                ((LinearLayout) tab).setGravity(Gravity.CENTER);
+                tab.setPadding(0, 0, 0, 0);
+            }
+        }
+        View statusRow = sidebar.findViewById(R.id.sidebar_status_row);
+        if (statusRow instanceof LinearLayout) {
+            ((LinearLayout) statusRow).setGravity(Gravity.CENTER);
+        }
+        View foot = sidebar.findViewById(R.id.sidebar_foot);
+        if (foot != null) foot.setPadding(0, 0, 0, 0);
     }
 
     void createInterstitialAd() {

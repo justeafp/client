@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,6h8M16,6h4M4,12h2M10,12h10M4,18h10M18,18h2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.7" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M14,4a2,2 0 1,0 0.01,4a2,2 0 1,0 -0.01,-4z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M8,10a2,2 0 1,0 0.01,4a2,2 0 1,0 -0.01,-4z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M16,16a2,2 0 1,0 0.01,4a2,2 0 1,0 -0.01,-4z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7" />
+</vector>

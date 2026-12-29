@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<resources>
+    <dimen name="ui_sidebar_width">@dimen/_64sdp</dimen>
+    <dimen name="ui_sidebar_pad_h">@dimen/_8sdp</dimen>
+    <dimen name="ui_sidebar_pad_top">@dimen/_14sdp</dimen>
+    <dimen name="ui_sidebar_pad_bottom">@dimen/_10sdp</dimen>
+    <dimen name="ui_content_pad_h">@dimen/_18sdp</dimen>
+    <dimen name="ui_content_pad_v">@dimen/_16sdp</dimen>
+    <dimen name="ui_panel_pad">@dimen/_12sdp</dimen>
+    <dimen name="ui_panel_radius">@dimen/_18sdp</dimen>
+    <dimen name="ui_hero_pad_h">@dimen/_18sdp</dimen>
+    <dimen name="ui_hero_pad_v">@dimen/_14sdp</dimen>
+    <dimen name="ui_nav_item_height">@dimen/_42sdp</dimen>
+    <dimen name="ui_nav_item_gap">@dimen/_2sdp</dimen>
+    <dimen name="ui_nav_indicator_height">@dimen/_42sdp</dimen>
+    <dimen name="ui_page_title">@dimen/_19ssp</dimen>
+    <dimen name="ui_hero_title">@dimen/_21ssp</dimen>
+    <dimen name="ui_card_title">@dimen/_11ssp</dimen>
+    <dimen name="ui_hero_visual">@dimen/_116sdp</dimen>
+    <dimen name="ui_pulse_core">@dimen/_48sdp</dimen>
+</resources>

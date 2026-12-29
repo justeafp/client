@@ -5,17 +5,19 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D0D12"
+    android:background="@color/ui_bg"
     android:orientation="vertical"
-    android:padding="@dimen/_10sdp">
+    android:paddingStart="@dimen/ui_content_pad_h"
+    android:paddingTop="@dimen/ui_content_pad_v"
+    android:paddingEnd="@dimen/ui_content_pad_h">
 
-    <!-- Header Section -->
+    <!-- Header halaman -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="@dimen/_6sdp">
+        android:paddingBottom="@dimen/_8sdp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -26,160 +28,198 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="DUKUNGAN"
+                android:textAppearance="@style/TextAppearance.ExSamp.Eyebrow" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:fontFamily="@font/montserrat_bold"
-                android:text="PUSAT PANDUAN &amp; TUTORIAL"
-                android:textColor="#FFFFFF"
-                android:textSize="@dimen/_12ssp"
+                android:text="Pusat bantuan"
+                android:textColor="@color/ui_text"
+                android:textSize="@dimen/ui_page_title"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/montserrat"
-                android:text="Panduan lengkap roleplay, pembuatan karakter IC, pekerjaan, dan mobilador"
-                android:textColor="#888899"
-                android:textSize="@dimen/_7ssp" />
+                android:layout_marginTop="@dimen/_2sdp"
+                android:fontFamily="@font/roboto"
+                android:text="FAQ, panduan, dan kontak staf dalam satu tempat."
+                android:textColor="@color/ui_text_2"
+                android:textSize="@dimen/_8ssp" />
         </LinearLayout>
 
-        <!-- Hidden old search field for code compatibility -->
-        <EditText
-            android:id="@+id/faqsearch"
-            android:layout_width="1px"
-            android:layout_height="1px"
-            android:visibility="gone"
-            tools:ignore="Autofill" />
+        <TextView
+            android:id="@+id/faq_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:background="@drawable/bg_ui_badge_neutral"
+            android:fontFamily="@font/roboto_medium"
+            android:paddingStart="@dimen/_9sdp"
+            android:paddingTop="@dimen/_4sdp"
+            android:paddingEnd="@dimen/_9sdp"
+            android:paddingBottom="@dimen/_4sdp"
+            android:text="0 panduan"
+            android:textColor="@color/ui_text_2"
+            android:textSize="@dimen/_8ssp" />
     </LinearLayout>
 
-    <!-- Horizontal Category Filter Pills -->
+    <!-- Search box -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_34sdp"
+        android:background="@drawable/bg_ui_search"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/_10sdp"
+        android:paddingEnd="@dimen/_6sdp">
+
+        <ImageView
+            android:layout_width="@dimen/_14sdp"
+            android:layout_height="@dimen/_14sdp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_ui_search"
+            app:tint="@color/ui_text_3" />
+
+        <EditText
+            android:id="@+id/faqsearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/_7sdp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:fontFamily="@font/roboto"
+            android:hint="Cari pertanyaan atau panduan..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:padding="0dp"
+            android:singleLine="true"
+            android:textColor="@color/ui_text"
+            android:textColorHint="@color/ui_text_3"
+            android:textSize="@dimen/_9ssp"
+            tools:ignore="Autofill" />
+
+        <ImageView
+            android:id="@+id/faq_search_clear"
+            android:layout_width="@dimen/_26sdp"
+            android:layout_height="@dimen/_26sdp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Hapus pencarian"
+            android:padding="@dimen/_6sdp"
+            android:src="@drawable/ic_ui_x"
+            android:visibility="gone"
+            app:tint="@color/ui_text_2" />
+    </LinearLayout>
+
+    <!-- Chip kategori dinamis (diisi dari faq-id.json + panduan) -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
         android:layout_marginBottom="@dimen/_8sdp"
         android:scrollbars="none">
 
         <LinearLayout
+            android:id="@+id/faq_chips"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
+            <!-- ID lama dipertahankan untuk kompatibilitas; chip aktif dibuat dinamis. -->
             <TextView
                 android:id="@+id/tab_all"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_marginEnd="@dimen/_5sdp"
-                android:background="@drawable/round_back_navbg"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/montserrat_bold"
-                android:gravity="center"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="Semua"
-                android:textColor="#FFFFFF"
-                android:textSize="@dimen/_7ssp"
-                android:textStyle="bold" />
+                android:layout_height="0dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tab_ic"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_marginEnd="@dimen/_5sdp"
-                android:background="@drawable/bg_input_field"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/montserrat"
-                android:gravity="center"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="👤 Bikin IC"
-                android:textColor="#A0A0B0"
-                android:textSize="@dimen/_7ssp" />
+                android:layout_height="0dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tab_voice"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_marginEnd="@dimen/_5sdp"
-                android:background="@drawable/bg_input_field"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/montserrat"
-                android:gravity="center"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="🎙️ Voice Chat"
-                android:textColor="#A0A0B0"
-                android:textSize="@dimen/_7ssp" />
+                android:layout_height="0dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tab_jobs"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_marginEnd="@dimen/_5sdp"
-                android:background="@drawable/bg_input_field"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/montserrat"
-                android:gravity="center"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="💼 Jobs &amp; Faksi"
-                android:textColor="#A0A0B0"
-                android:textSize="@dimen/_7ssp" />
+                android:layout_height="0dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tab_mobilador"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_marginEnd="@dimen/_5sdp"
-                android:background="@drawable/bg_input_field"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/montserrat"
-                android:gravity="center"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="⌨️ Mobilador"
-                android:textColor="#A0A0B0"
-                android:textSize="@dimen/_7ssp" />
+                android:layout_height="0dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/tab_troubleshoot"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/_24sdp"
-                android:background="@drawable/bg_input_field"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/montserrat"
-                android:gravity="center"
-                android:paddingStart="@dimen/_10sdp"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="🛠️ Masalah Teknis"
-                android:textColor="#A0A0B0"
-                android:textSize="@dimen/_7ssp" />
-
+                android:layout_height="0dp"
+                android:visibility="gone" />
         </LinearLayout>
     </HorizontalScrollView>
 
-    <!-- Support Tutorial Cards List -->
+    <!-- Daftar panduan -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/faqView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:scrollbars="vertical" />
+        android:overScrollMode="never"
+        android:paddingBottom="@dimen/_4sdp"
+        android:scrollbars="none" />
 
-    <!-- Bottom Footer Community Discord Notice -->
-    <TextView
-        android:id="@+id/discordText"
+    <!-- Footer Discord -->
+    <LinearLayout
+        android:id="@+id/discord_footer"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_4sdp"
-        android:fontFamily="@font/montserrat"
-        android:gravity="center"
-        android:text="Butuh bantuan langsung dari Staf? Bergabunglah ke Discord: discord.gg/Tdt7XGGJn"
-        android:textColor="#888899"
-        android:textSize="@dimen/_7ssp" />
+        android:layout_height="@dimen/_36sdp"
+        android:layout_marginTop="@dimen/_6sdp"
+        android:layout_marginBottom="@dimen/_10sdp"
+        android:background="@drawable/bg_ui_pill_ghost"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/_12sdp"
+        android:paddingEnd="@dimen/_12sdp">
+
+        <ImageView
+            android:layout_width="@dimen/_14sdp"
+            android:layout_height="@dimen/_14sdp"
+            android:contentDescription="@string/discord"
+            android:src="@drawable/ic_discord"
+            app:tint="@color/ui_accent" />
+
+        <TextView
+            android:id="@+id/discordText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/roboto"
+            android:maxLines="1"
+            android:text="Butuh bantuan staf? Gabung Discord ExSAMP"
+            android:textColor="@color/ui_text_2"
+            android:textSize="@dimen/_8ssp" />
+
+        <ImageView
+            android:layout_width="@dimen/_13sdp"
+            android:layout_height="@dimen/_13sdp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_ui_arrow_right"
+            app:tint="@color/ui_text_3" />
+    </LinearLayout>
 
 </LinearLayout>

@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D0D12"
+    android:background="@color/ui_bg"
     android:orientation="vertical"
     android:padding="@dimen/_10sdp">
 
@@ -40,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="EXSAMP"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/ui_text"
                 android:textSize="@dimen/_12ssp"
                 android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/montserrat"
                 android:text="Official Dedicated Mobile Server • v1.0"
-                android:textColor="#888899"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_7ssp" />
         </LinearLayout>
 
@@ -59,7 +59,7 @@
             android:id="@+id/status_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_input_field"
+            android:background="@drawable/bg_ui_input"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="@dimen/_8sdp"
@@ -72,7 +72,7 @@
                 android:layout_width="@dimen/_6sdp"
                 android:layout_height="@dimen/_6sdp"
                 android:background="@drawable/circle_background"
-                app:tint="#00E676" />
+                app:tint="@color/ui_green" />
 
             <TextView
                 android:id="@+id/status_text"
@@ -81,7 +81,7 @@
                 android:layout_marginStart="@dimen/_5sdp"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="ONLINE"
-                android:textColor="#00E676"
+                android:textColor="@color/ui_green"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -92,12 +92,12 @@
             android:layout_width="@dimen/_24sdp"
             android:layout_height="@dimen/_24sdp"
             android:layout_marginStart="@dimen/_8sdp"
-            android:background="@drawable/bg_input_field"
+            android:background="@drawable/bg_ui_input"
             android:clickable="true"
             android:focusable="true"
             android:padding="@dimen/_5sdp"
             android:src="@drawable/ic_restore"
-            app:tint="#FFFFFF" />
+            app:tint="@color/ui_text" />
 
     </LinearLayout>
 
@@ -115,7 +115,7 @@
             android:layout_height="match_parent"
             android:layout_marginEnd="@dimen/_6sdp"
             android:layout_weight="1.15"
-            android:background="@drawable/bg_server_card"
+            android:background="@drawable/bg_ui_panel"
             android:orientation="vertical"
             android:padding="@dimen/_10sdp">
 
@@ -132,7 +132,7 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="SLOT PLAYER REALTIME"
-                    android:textColor="#A0A0B0"
+                    android:textColor="@color/ui_text_2"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -142,7 +142,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="0 / 100"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/ui_text"
                     android:textSize="@dimen/_11ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -156,7 +156,7 @@
                 android:layout_marginTop="@dimen/_4sdp"
                 android:max="100"
                 android:progress="0"
-                android:progressTint="@color/colorPrimary" />
+                android:progressTint="@color/ui_accent" />
 
             <!-- Ping Realtime Header -->
             <LinearLayout
@@ -172,7 +172,7 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="LATENSI PING REALTIME"
-                    android:textColor="#A0A0B0"
+                    android:textColor="@color/ui_text_2"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -182,7 +182,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="-- ms • MEMERIKSA..."
-                    android:textColor="@color/colorPrimary"
+                    android:textColor="@color/ui_accent"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -205,7 +205,7 @@
                 android:fontFamily="@font/montserrat"
                 android:maxLines="1"
                 android:text="Gamemode: ExSAMP Roleplay v1.0 • Bahasa: Indonesia"
-                android:textColor="#777788"
+                android:textColor="@color/ui_text_3"
                 android:textSize="@dimen/_7ssp" />
 
         </LinearLayout>
@@ -216,7 +216,7 @@
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_6sdp"
             android:layout_weight="0.85"
-            android:background="@drawable/bg_server_card"
+            android:background="@drawable/bg_ui_panel"
             android:orientation="vertical"
             android:padding="@dimen/_10sdp">
 
@@ -225,7 +225,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="MASUK KE SERVER"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/ui_text"
                 android:textSize="@dimen/_10ssp"
                 android:textStyle="bold" />
 
@@ -236,7 +236,7 @@
                 android:layout_marginTop="@dimen/_8sdp"
                 android:fontFamily="@font/montserrat"
                 android:text="NICKNAME / NAMA KARAKTER:"
-                android:textColor="#A0A0B0"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_7ssp"
                 android:textStyle="bold" />
 
@@ -245,7 +245,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginTop="@dimen/_4sdp"
-                android:background="@drawable/bg_input_field"
+                android:background="@drawable/bg_ui_input"
                 android:fontFamily="@font/montserrat_bold"
                 android:hint="Contoh: Nama_Kamu"
                 android:imeOptions="actionDone"
@@ -254,8 +254,8 @@
                 android:paddingStart="@dimen/_8sdp"
                 android:paddingEnd="@dimen/_8sdp"
                 android:singleLine="true"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#666677"
+                android:textColor="@color/ui_text"
+                android:textColorHint="@color/ui_text_3"
                 android:textSize="@dimen/_9ssp" />
 
             <!-- Server Password Input (Optional) -->
@@ -265,7 +265,7 @@
                 android:layout_marginTop="@dimen/_6sdp"
                 android:fontFamily="@font/montserrat"
                 android:text="PASSWORD SERVER (JIKA ADA):"
-                android:textColor="#A0A0B0"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_7ssp"
                 android:textStyle="bold" />
 
@@ -274,7 +274,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_32sdp"
                 android:layout_marginTop="@dimen/_4sdp"
-                android:background="@drawable/bg_input_field"
+                android:background="@drawable/bg_ui_input"
                 android:fontFamily="@font/montserrat"
                 android:hint="Kosongkan jika tidak ada"
                 android:imeOptions="actionDone"
@@ -283,8 +283,8 @@
                 android:paddingStart="@dimen/_8sdp"
                 android:paddingEnd="@dimen/_8sdp"
                 android:singleLine="true"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#666677"
+                android:textColor="@color/ui_text"
+                android:textColorHint="@color/ui_text_3"
                 android:textSize="@dimen/_9ssp" />
 
             <!-- Spacer -->
@@ -298,7 +298,7 @@
                 android:id="@+id/connect_button"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_36sdp"
-                android:background="@drawable/round_back_navbg"
+                android:background="@drawable/bg_ui_pill_primary"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -308,7 +308,7 @@
                     android:layout_width="@dimen/_14sdp"
                     android:layout_height="@dimen/_14sdp"
                     android:src="@drawable/ic_play"
-                    app:tint="#FFFFFF" />
+                    app:tint="@color/ui_on_accent" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -316,7 +316,7 @@
                     android:layout_marginStart="@dimen/_6sdp"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="MAINKAN SEKARANG"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/ui_on_accent"
                     android:textSize="@dimen/_10ssp"
                     android:textStyle="bold" />
             </LinearLayout>

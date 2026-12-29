@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<resources>
+    <!-- Token warna UI modern (selaras prototype/launcher-modern/styles.css) -->
+    <color name="ui_bg">#0A0E12</color>
+    <color name="ui_bg_soft">#0D1218</color>
+    <color name="ui_surface">#111820</color>
+    <color name="ui_surface_2">#151D26</color>
+    <color name="ui_surface_3">#1A232E</color>
+    <color name="ui_line">#12FFFFFF</color>
+    <color name="ui_line_strong">#21FFFFFF</color>
+
+    <color name="ui_text">#E7EEF4</color>
+    <color name="ui_text_2">#A9B7C3</color>
+    <color name="ui_text_3">#8495A3</color>
+
+    <color name="ui_accent">#56B8DA</color>
+    <color name="ui_accent_strong">#2F8FB5</color>
+    <color name="ui_accent_deep">#0B4A63</color>
+    <color name="ui_accent_soft">#1F56B8DA</color>
+    <color name="ui_accent_ring">#5956B8DA</color>
+    <color name="ui_on_accent">#031A24</color>
+
+    <color name="ui_green">#43D894</color>
+    <color name="ui_green_soft">#1F43D894</color>
+    <color name="ui_amber">#F0C05A</color>
+    <color name="ui_amber_soft">#1FF0C05A</color>
+    <color name="ui_red">#FF7A70</color>
+    <color name="ui_red_soft">#1FFF7A70</color>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<resources>
+    <bool name="ui_sidebar_compact">false</bool>
+</resources>

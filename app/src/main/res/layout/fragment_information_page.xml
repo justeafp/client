@@ -1,181 +1,640 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- @exrn:id-exeren-core -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D0D12"
-    android:baselineAligned="false"
-    android:orientation="horizontal"
-    android:padding="@dimen/_10sdp">
+    android:background="@color/ui_bg"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:scrollbars="none">
 
-    <!-- Left Panel: Brand, Socials & Welcome Banner -->
     <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginEnd="@dimen/_8sdp"
-        android:layout_weight="1"
-        android:background="#16161E"
-        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/_12sdp">
+        android:paddingStart="@dimen/ui_content_pad_h"
+        android:paddingTop="@dimen/ui_content_pad_v"
+        android:paddingEnd="@dimen/ui_content_pad_h"
+        android:paddingBottom="@dimen/ui_content_pad_v">
 
-        <!-- Logo ExSAMP -->
-        <ImageView
-            android:id="@+id/logo"
-            android:layout_width="@dimen/_65sdp"
-            android:layout_height="@dimen/_65sdp"
-            android:adjustViewBounds="true"
-            android:contentDescription="@string/exerenrz_sa_mp"
-            android:src="@drawable/ic_launcher_foreground" />
-
-        <!-- Title & Subtitle -->
-        <TextView
-            android:id="@+id/appNameLine1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_6sdp"
-            android:fontFamily="@font/montserrat_bold"
-            android:text="ExSAMP"
-            android:textColor="#FFFFFF"
-            android:textSize="@dimen/_13ssp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/appNameLine2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/montserrat"
-            android:text="ROLEPLAY MOBILE"
-            android:textColor="@color/colorPrimary"
-            android:textSize="@dimen/_8ssp"
-            android:textStyle="bold" />
-
-        <!-- Quick Social Buttons (Discord & Website Only) -->
+        <!-- Baris atas -->
         <LinearLayout
-            android:id="@+id/iconRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_12sdp"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="@dimen/_10sdp">
 
-            <!-- Discord Button -->
-            <LinearLayout
-                android:id="@+id/btn_discord"
+            <TextView
                 android:layout_width="0dp"
-                android:layout_height="@dimen/_32sdp"
-                android:layout_marginEnd="@dimen/_4sdp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_server_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/_6sdp"
-                android:paddingEnd="@dimen/_6sdp">
+                android:text="BERANDA  •  EXSAMP LAUNCHER"
+                android:textAppearance="@style/TextAppearance.ExSamp.Eyebrow" />
 
-                <ImageView
-                    android:id="@+id/icon_discord"
-                    android:layout_width="@dimen/_16sdp"
-                    android:layout_height="@dimen/_16sdp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/discord"
-                    android:src="@drawable/ic_discord"
-                    app:tint="@color/colorPrimary" />
+            <View
+                android:layout_width="@dimen/_7sdp"
+                android:layout_height="@dimen/_7sdp"
+                android:background="@drawable/circle_background"
+                android:backgroundTint="@color/ui_green" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_6sdp"
-                    android:fontFamily="@font/montserrat_bold"
-                    android:text="DISCORD"
-                    android:textColor="#FFFFFF"
-                    android:textSize="@dimen/_8ssp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Website Button -->
-            <LinearLayout
-                android:id="@+id/btn_website"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/_32sdp"
-                android:layout_marginStart="@dimen/_4sdp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_server_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/_6sdp"
-                android:paddingEnd="@dimen/_6sdp">
-
-                <ImageView
-                    android:id="@+id/icon_website"
-                    android:layout_width="@dimen/_16sdp"
-                    android:layout_height="@dimen/_16sdp"
-                    android:adjustViewBounds="true"
-                    android:contentDescription="@string/website"
-                    android:src="@drawable/ic_website"
-                    app:tint="@color/colorPrimary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_6sdp"
-                    android:fontFamily="@font/montserrat_bold"
-                    android:text="WEBSITE"
-                    android:textColor="#FFFFFF"
-                    android:textSize="@dimen/_8ssp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6sdp"
+                android:fontFamily="@font/roboto"
+                android:text="Siap dimainkan"
+                android:textColor="@color/ui_text_2"
+                android:textSize="@dimen/_9ssp" />
         </LinearLayout>
 
-        <!-- Welcome Tagline -->
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Hero -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_ui_panel_alt"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/ui_hero_pad_h"
+            android:paddingTop="@dimen/ui_hero_pad_v"
+            android:paddingEnd="@dimen/ui_hero_pad_h"
+            android:paddingBottom="@dimen/ui_hero_pad_v">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="@dimen/_18sdp"
+                        android:layout_height="1dp"
+                        android:background="@color/ui_accent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_6sdp"
+                        android:fontFamily="@font/montserrat_bold"
+                        android:letterSpacing="0.1"
+                        android:text="ROLEPLAY MOBILE INDONESIA"
+                        android:textColor="@color/ui_accent"
+                        android:textSize="@dimen/_8ssp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:lineSpacingMultiplier="0.95"
+                    android:text="Satu ketukan menuju"
+                    android:textColor="@color/ui_text"
+                    android:textSize="@dimen/ui_hero_title"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:text="San Andreas."
+                    android:textColor="@color/ui_accent"
+                    android:textSize="@dimen/ui_hero_title"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:fontFamily="@font/roboto"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="Pilih server, cek ping dan jumlah pemain, lalu langsung masuk. Data game dan pengaturanmu tetap di perangkat."
+                    android:textColor="@color/ui_text_2"
+                    android:textSize="@dimen/_9ssp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btn_hero_play"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/_38sdp"
+                        android:background="@drawable/bg_ui_pill_primary"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/_14sdp"
+                        android:paddingEnd="@dimen/_16sdp">
+
+                        <ImageView
+                            android:layout_width="@dimen/_14sdp"
+                            android:layout_height="@dimen/_14sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ui_play"
+                            app:tint="@color/ui_on_accent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_6sdp"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:text="Main Sekarang"
+                            android:textColor="@color/ui_on_accent"
+                            android:textSize="@dimen/_9ssp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btn_hero_browse"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/_38sdp"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:background="@drawable/bg_ui_pill_ghost"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/_12sdp"
+                        android:paddingEnd="@dimen/_12sdp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/roboto_medium"
+                            android:text="Lihat semua server"
+                            android:textColor="@color/ui_text_2"
+                            android:textSize="@dimen/_9ssp" />
+
+                        <ImageView
+                            android:layout_width="@dimen/_13sdp"
+                            android:layout_height="@dimen/_13sdp"
+                            android:layout_marginStart="@dimen/_4sdp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ui_arrow_right"
+                            app:tint="@color/ui_text_2" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Visual pulse -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_10sdp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="@dimen/ui_hero_visual"
+                    android:layout_height="@dimen/ui_hero_visual">
+
+                    <View
+                        android:id="@+id/pulse_ring_1"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_ui_pulse_ring" />
+
+                    <View
+                        android:id="@+id/pulse_ring_2"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_ui_pulse_ring" />
+
+                    <View
+                        android:layout_width="@dimen/_80sdp"
+                        android:layout_height="@dimen/_80sdp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_ui_pulse_core" />
+
+                    <FrameLayout
+                        android:layout_width="@dimen/ui_pulse_core"
+                        android:layout_height="@dimen/ui_pulse_core"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_ui_brand">
+
+                        <ImageView
+                            android:layout_width="@dimen/_26sdp"
+                            android:layout_height="@dimen/_26sdp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ui_logo"
+                            app:tint="#FFFFFF" />
+                    </FrameLayout>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:background="@drawable/bg_ui_badge_neutral"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="@dimen/_9sdp"
+                    android:paddingTop="@dimen/_4sdp"
+                    android:paddingEnd="@dimen/_9sdp"
+                    android:paddingBottom="@dimen/_4sdp">
+
+                    <View
+                        android:layout_width="@dimen/_6sdp"
+                        android:layout_height="@dimen/_6sdp"
+                        android:background="@drawable/circle_background"
+                        android:backgroundTint="@color/ui_green" />
+
+                    <TextView
+                        android:id="@+id/hero_pulse_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_6sdp"
+                        android:fontFamily="@font/roboto"
+                        android:text="ExSAMP Roleplay  •  siap"
+                        android:textColor="@color/ui_text_2"
+                        android:textSize="@dimen/_8ssp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Kartu cepat -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_10sdp"
-            android:fontFamily="@font/montserrat"
-            android:gravity="center"
-            android:text="Selamat datang di ExSAMP!\nServer SA-MP Mobile Indonesia terbaik dengan performa lancar."
-            android:textColor="#9999AA"
-            android:textSize="@dimen/_7ssp" />
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-    </LinearLayout>
+            <!-- Terakhir dimainkan -->
+            <LinearLayout
+                android:id="@+id/card_continue"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/_5sdp"
+                android:layout_weight="1.3"
+                android:background="@drawable/bg_ui_panel"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:padding="@dimen/ui_panel_pad">
 
-    <!-- Panel pengumuman/highlights dihapus atas permintaan. RecyclerView dipertahankan
-         (visibility gone) agar kode fragment tetap aman tanpa NPE. -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1.2"
-        android:background="@color/srv_surface_variant"
-        android:orientation="vertical"
-        android:padding="@dimen/_12sdp"
-        android:visibility="gone">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TERAKHIR DIMAINKAN"
+                    android:textAppearance="@style/TextAppearance.ExSamp.Eyebrow" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/montserrat_bold"
-            android:text="SERVER HIGHLIGHTS &amp; PREVIEWS"
-            android:textColor="#FFFFFF"
-            android:textSize="@dimen/_11ssp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerView"
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/continue_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/montserrat_bold"
+                            android:maxLines="1"
+                            android:text="Belum ada server"
+                            android:textColor="@color/ui_text"
+                            android:textSize="@dimen/ui_card_title"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/continue_meta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/roboto"
+                            android:maxLines="1"
+                            android:text="Tambahkan server untuk mulai bermain"
+                            android:textColor="@color/ui_text_3"
+                            android:textSize="@dimen/_8ssp" />
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:layout_width="@dimen/_32sdp"
+                        android:layout_height="@dimen/_32sdp"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:background="@drawable/bg_ui_circle_accent">
+
+                        <ImageView
+                            android:layout_width="@dimen/_15sdp"
+                            android:layout_height="@dimen/_15sdp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ui_arrow_right"
+                            app:tint="@color/ui_accent" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:background="@color/ui_line" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_7sdp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/continue_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_ui_badge_neutral"
+                        android:fontFamily="@font/roboto_medium"
+                        android:paddingStart="@dimen/_7sdp"
+                        android:paddingTop="@dimen/_2sdp"
+                        android:paddingEnd="@dimen/_7sdp"
+                        android:paddingBottom="@dimen/_2sdp"
+                        android:text="Siap"
+                        android:textColor="@color/ui_text_2"
+                        android:textSize="@dimen/_8ssp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/roboto_medium"
+                        android:gravity="end"
+                        android:text="Lanjutkan  →"
+                        android:textColor="@color/ui_accent"
+                        android:textSize="@dimen/_8ssp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Data GTA -->
+            <LinearLayout
+                android:id="@+id/card_data"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_5sdp"
+                android:layout_marginEnd="@dimen/_5sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_ui_panel"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:padding="@dimen/ui_panel_pad">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_30sdp"
+                    android:layout_height="@dimen/_30sdp"
+                    android:background="@drawable/bg_ui_icon_box">
+
+                    <ImageView
+                        android:layout_width="@dimen/_16sdp"
+                        android:layout_height="@dimen/_16sdp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ui_database"
+                        app:tint="@color/ui_accent" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_7sdp"
+                    android:fontFamily="@font/roboto_medium"
+                    android:text="Data GTA"
+                    android:textColor="@color/ui_text"
+                    android:textSize="@dimen/ui_card_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_2sdp"
+                    android:fontFamily="@font/roboto"
+                    android:text="Siap dimainkan  •  mode penuh"
+                    android:textColor="@color/ui_text_3"
+                    android:textSize="@dimen/_8ssp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/_6sdp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_ui_badge_green"
+                        android:fontFamily="@font/roboto_medium"
+                        android:paddingStart="@dimen/_7sdp"
+                        android:paddingTop="@dimen/_2sdp"
+                        android:paddingEnd="@dimen/_7sdp"
+                        android:paddingBottom="@dimen/_2sdp"
+                        android:text="✓ Siap"
+                        android:textColor="@color/ui_green"
+                        android:textSize="@dimen/_8ssp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/roboto_medium"
+                        android:gravity="end"
+                        android:text="Kelola →"
+                        android:textColor="@color/ui_accent"
+                        android:textSize="@dimen/_8ssp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Komunitas -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_5sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_ui_panel"
+                android:orientation="vertical"
+                android:padding="@dimen/ui_panel_pad">
+
+                <FrameLayout
+                    android:layout_width="@dimen/_30sdp"
+                    android:layout_height="@dimen/_30sdp"
+                    android:background="@drawable/bg_ui_icon_box">
+
+                    <ImageView
+                        android:layout_width="@dimen/_15sdp"
+                        android:layout_height="@dimen/_15sdp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_discord"
+                        app:tint="@color/ui_accent" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_7sdp"
+                    android:fontFamily="@font/roboto_medium"
+                    android:text="Komunitas"
+                    android:textColor="@color/ui_text"
+                    android:textSize="@dimen/ui_card_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_2sdp"
+                    android:fontFamily="@font/roboto"
+                    android:text="Info update &amp; bantuan staf"
+                    android:textColor="@color/ui_text_3"
+                    android:textSize="@dimen/_8ssp" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/_6sdp" />
+
+                <LinearLayout
+                    android:id="@+id/iconRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btn_discord"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/_28sdp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_ui_pill_ghost"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/_6sdp"
+                        android:paddingEnd="@dimen/_6sdp">
+
+                        <ImageView
+                            android:id="@+id/icon_discord"
+                            android:layout_width="@dimen/_12sdp"
+                            android:layout_height="@dimen/_12sdp"
+                            android:contentDescription="@string/discord"
+                            android:src="@drawable/ic_discord"
+                            app:tint="@color/ui_text_2" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_4sdp"
+                            android:fontFamily="@font/roboto_medium"
+                            android:text="Discord"
+                            android:textColor="@color/ui_text_2"
+                            android:textSize="@dimen/_7ssp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btn_website"
+                        android:layout_width="0dp"
+                        android:layout_height="@dimen/_28sdp"
+                        android:layout_marginStart="@dimen/_5sdp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_ui_pill_ghost"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/_6sdp"
+                        android:paddingEnd="@dimen/_6sdp">
+
+                        <ImageView
+                            android:id="@+id/icon_website"
+                            android:layout_width="@dimen/_12sdp"
+                            android:layout_height="@dimen/_12sdp"
+                            android:contentDescription="@string/website"
+                            android:src="@drawable/ic_website"
+                            app:tint="@color/ui_text_2" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_4sdp"
+                            android:fontFamily="@font/roboto_medium"
+                            android:text="Website"
+                            android:textColor="@color/ui_text_2"
+                            android:textSize="@dimen/_7ssp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Dipertahankan untuk kompatibilitas kode preview; disembunyikan. -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="@dimen/_6sdp"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:overScrollMode="never" />
+            android:layout_height="0dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/legacy_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/logo"
+                    android:layout_width="@dimen/_1sdp"
+                    android:layout_height="@dimen/_1sdp"
+                    android:contentDescription="@string/exerenrz_sa_mp"
+                    android:src="@drawable/ic_ui_logo" />
+
+                <TextView
+                    android:id="@+id/appNameLine1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ExSAMP" />
+
+                <TextView
+                    android:id="@+id/appNameLine2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ROLEPLAY MOBILE" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_80sdp"
+                android:clipToPadding="false" />
+        </FrameLayout>
 
     </LinearLayout>
-
-</LinearLayout>
+</ScrollView>

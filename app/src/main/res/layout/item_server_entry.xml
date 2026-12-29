@@ -6,11 +6,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/_8sdp"
-    app:cardBackgroundColor="#16161E"
+    app:cardBackgroundColor="@color/ui_surface"
     app:cardCornerRadius="@dimen/_10sdp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/colorPrimary"
-    app:strokeWidth="0dp">
+    app:strokeColor="@color/ui_line"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -25,7 +25,7 @@
             android:layout_width="@dimen/_10sdp"
             android:layout_height="@dimen/_10sdp"
             android:background="@drawable/circle_background"
-            android:backgroundTint="#00E676"
+            android:backgroundTint="@color/ui_green"
             android:visibility="gone" />
 
         <LinearLayout
@@ -51,7 +51,7 @@
                     android:fontFamily="@font/montserrat_bold"
                     android:maxLines="1"
                     android:text="Server Name"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/ui_text"
                     android:textSize="@dimen/_10ssp"
                     android:textStyle="bold" />
 
@@ -62,7 +62,7 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:padding="@dimen/_2sdp"
                     android:src="@drawable/ic_star"
-                    app:tint="#FFD54F" />
+                    app:tint="@color/ui_amber" />
             </LinearLayout>
 
             <TextView
@@ -72,7 +72,7 @@
                 android:layout_marginTop="@dimen/_2sdp"
                 android:fontFamily="@font/montserrat"
                 android:text="127.0.0.1:7777"
-                android:textColor="#9AA0AD"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_7ssp" />
         </LinearLayout>
 
@@ -84,7 +84,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="@dimen/_5sdp"
             android:src="@drawable/ic_settings"
-            app:tint="#9AA0AD" />
+            app:tint="@color/ui_text_2" />
 
         <ImageView
             android:id="@+id/btn_delete"
@@ -94,6 +94,6 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:padding="@dimen/_5sdp"
             android:src="@drawable/ic_delete"
-            app:tint="#FF6B6B" />
+            app:tint="@color/ui_red" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

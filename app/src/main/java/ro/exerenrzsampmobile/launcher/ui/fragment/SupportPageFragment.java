@@ -4,10 +4,15 @@ package ro.exerenrzsampmobile.launcher.ui.fragment;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -31,6 +36,11 @@ public class SupportPageFragment extends Fragment {
     private TutorialAdapter adapter;
     private final List<TutorialItem> fullList = new ArrayList<>();
     private String selectedCategory = "ALL";
+    private String searchQuery = "";
+
+    private LinearLayout faqChips;
+    private TextView faqCount;
+    private View faqSearchClear;
 
     private TextView tabAll, tabIc, tabVoice, tabJobs, tabMobilador, tabTroubleshoot;
 
@@ -55,28 +65,116 @@ public class SupportPageFragment extends Fragment {
 
         adapter = new TutorialAdapter(new ArrayList<>(fullList), this::openUrl);
         recyclerView.setAdapter(adapter);
-        /* FAQ dari assets; tutorial lama disembunyikan. */
-        recyclerView.setVisibility(View.VISIBLE);
-        view.findViewById(R.id.tab_ic).setVisibility(View.GONE);
-        view.findViewById(R.id.tab_voice).setVisibility(View.GONE);
-        view.findViewById(R.id.tab_jobs).setVisibility(View.GONE);
-        view.findViewById(R.id.tab_mobilador).setVisibility(View.GONE);
-        view.findViewById(R.id.tab_troubleshoot).setVisibility(View.GONE);
-        View search = view.findViewById(R.id.faqsearch);
-        if (search != null) search.setVisibility(View.GONE);
 
-        if (tabAll != null) {
-            tabAll.setText("FAQ");
-            tabAll.setOnClickListener(v -> setCategory("ALL", tabAll));
+        faqChips = view.findViewById(R.id.faq_chips);
+        faqCount = view.findViewById(R.id.faq_count);
+        buildChips();
+        setupSearch(view);
+
+        // Footer Discord click
+        View discordFooter = view.findViewById(R.id.discord_footer);
+        if (discordFooter != null) {
+            discordFooter.setOnClickListener(v -> openUrl(Utils.discord));
         }
-
-        // Discord footer click
         TextView discordText = view.findViewById(R.id.discordText);
         if (discordText != null) {
             discordText.setOnClickListener(v -> openUrl(Utils.discord));
         }
 
+        applyFilters();
         return view;
+    }
+
+    private void setupSearch(View view) {
+        EditText search = view.findViewById(R.id.faqsearch);
+        faqSearchClear = view.findViewById(R.id.faq_search_clear);
+        if (search != null) {
+            search.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+                @Override public void afterTextChanged(Editable s) {
+                    searchQuery = s == null ? "" : s.toString().trim().toLowerCase();
+                    if (faqSearchClear != null) {
+                        faqSearchClear.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                    }
+                    if (adapter != null) applyFilters();
+                }
+            });
+        }
+        if (faqSearchClear != null) {
+            faqSearchClear.setOnClickListener(v -> {
+                if (search != null) search.setText("");
+            });
+        }
+    }
+
+    private void buildChips() {
+        if (faqChips == null) return;
+        faqChips.removeAllViews();
+        addChip("Semua", "ALL");
+        // FAQ lebih dulu, lalu kategori panduan sesuai urutan kemunculan.
+        addChip("FAQ", "FAQ");
+        java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
+        for (TutorialItem item : fullList) {
+            if (!"FAQ".equals(item.categoryKey) && seen.add(item.categoryKey)) {
+                addChip(item.categoryKey, item.categoryKey);
+            }
+        }
+    }
+
+    private void addChip(String label, String key) {
+        TextView chip = new TextView(requireContext());
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(28 * density));
+        lp.setMarginEnd(Math.round(5 * density));
+        chip.setLayoutParams(lp);
+        chip.setText(label);
+        chip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 8f);
+        chip.setTypeface(android.graphics.Typeface.create("sans-serif-medium",
+                android.graphics.Typeface.NORMAL));
+        chip.setGravity(Gravity.CENTER);
+        int pad = Math.round(11 * density);
+        chip.setPadding(pad, 0, pad, 0);
+        chip.setTag(key);
+        chip.setOnClickListener(v -> setCategory(key));
+        faqChips.addView(chip);
+    }
+
+    private void setCategory(String category) {
+        selectedCategory = category;
+        styleChips();
+        applyFilters();
+    }
+
+    private void styleChips() {
+        if (faqChips == null) return;
+        for (int i = 0; i < faqChips.getChildCount(); i++) {
+            View child = faqChips.getChildAt(i);
+            if (!(child instanceof TextView)) continue;
+            TextView chip = (TextView) child;
+            boolean active = selectedCategory.equals(chip.getTag());
+            chip.setBackgroundResource(active
+                    ? R.drawable.bg_ui_chip_active : R.drawable.bg_ui_chip_inactive);
+            chip.setTextColor(getResources().getColor(active
+                    ? R.color.ui_accent : R.color.ui_text_2));
+        }
+    }
+
+    private void applyFilters() {
+        if (adapter == null) return;
+        List<TutorialItem> filtered = new ArrayList<>();
+        for (TutorialItem item : fullList) {
+            if (!"ALL".equals(selectedCategory) && !selectedCategory.equals(item.categoryKey)) continue;
+            if (!searchQuery.isEmpty()) {
+                String hay = (item.title + " " + item.body + " " + item.categoryLabel).toLowerCase();
+                if (!hay.contains(searchQuery)) continue;
+            }
+            filtered.add(item);
+        }
+        adapter.updateData(filtered);
+        if (faqCount != null) faqCount.setText(filtered.size() + " panduan");
+        styleChips();
     }
 
     private void loadFaqFromAssets() {
@@ -92,48 +190,6 @@ public class SupportPageFragment extends Fragment {
                         item.question, item.answer, "", ""));
             }
         } catch (Exception ignored) {
-        }
-    }
-
-    private void setCategory(String category, TextView selectedTab) {
-        selectedCategory = category;
-
-        // Reset all tabs
-        int unselectedBg = R.drawable.bg_input_field;
-        int unselectedColor = 0xFFA0A0B0;
-        int selectedBg = R.drawable.round_back_navbg;
-        int selectedColor = 0xFFFFFFFF;
-
-        tabAll.setBackgroundResource(unselectedBg);
-        tabAll.setTextColor(unselectedColor);
-        tabIc.setBackgroundResource(unselectedBg);
-        tabIc.setTextColor(unselectedColor);
-        tabVoice.setBackgroundResource(unselectedBg);
-        tabVoice.setTextColor(unselectedColor);
-        tabJobs.setBackgroundResource(unselectedBg);
-        tabJobs.setTextColor(unselectedColor);
-        tabMobilador.setBackgroundResource(unselectedBg);
-        tabMobilador.setTextColor(unselectedColor);
-        tabTroubleshoot.setBackgroundResource(unselectedBg);
-        tabTroubleshoot.setTextColor(unselectedColor);
-
-        selectedTab.setBackgroundResource(selectedBg);
-        selectedTab.setTextColor(selectedColor);
-
-        filterList();
-    }
-
-    private void filterList() {
-        if ("ALL".equals(selectedCategory)) {
-            adapter.updateData(new ArrayList<>(fullList));
-        } else {
-            List<TutorialItem> filtered = new ArrayList<>();
-            for (TutorialItem item : fullList) {
-                if (item.categoryKey.equals(selectedCategory)) {
-                    filtered.add(item);
-                }
-            }
-            adapter.updateData(filtered);
         }
     }
 

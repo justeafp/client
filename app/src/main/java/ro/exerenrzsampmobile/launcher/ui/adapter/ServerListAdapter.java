@@ -1,6 +1,7 @@
 package ro.exerenrzsampmobile.launcher.ui.adapter;
 /* @exrn:id-exeren-core */
 
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -116,27 +117,38 @@ public class ServerListAdapter extends RecyclerView.Adapter<ServerListAdapter.VH
         h.name.setText(status != null && status.displayName != null && !status.displayName.isEmpty()
                 ? status.displayName : e.address);
         h.address.setText(e.address);
+        h.itemView.setBackgroundResource(selected
+                ? R.drawable.bg_ui_server_selected : R.drawable.bg_ui_server_item);
         h.selectedBar.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
         h.lock.setVisibility(status != null && status.passworded ? View.VISIBLE : View.GONE);
 
         boolean measuring = status == null
                 || (!status.hasResult && System.currentTimeMillis() - status.firstResultAt < 3000L);
+        int dotColor;
         if (measuring) {
             h.status.setText("Mengukur...");
             h.status.setTextColor(h.defaultStatusColor);
             h.players.setText("-");
             h.ping.setText("-- ms");
+            h.ping.setTextColor(h.defaultStatusColor);
+            dotColor = h.idleColor;
         } else if (!status.responded) {
             h.status.setText("Tidak merespons");
             h.status.setTextColor(h.offlineColor);
             h.players.setText("-");
             h.ping.setText("-- ms");
+            h.ping.setTextColor(h.offlineColor);
+            dotColor = h.offlineColor;
         } else {
             h.status.setText("Online");
             h.status.setTextColor(h.onlineColor);
             h.players.setText(status.players == null ? "-" : status.players);
             h.ping.setText(status.pingMs == null ? "-- ms" : status.pingMs + " ms");
             h.ping.setTextColor(status.pingMs == null ? h.defaultStatusColor : h.pingColor(status.pingMs));
+            dotColor = h.onlineColor;
+        }
+        if (h.statusDot != null) {
+            h.statusDot.setBackgroundTintList(ColorStateList.valueOf(dotColor));
         }
     }
 
@@ -155,9 +167,10 @@ public class ServerListAdapter extends RecyclerView.Adapter<ServerListAdapter.VH
 
     static class VH extends RecyclerView.ViewHolder {
         View selectedBar;
+        View statusDot;
         TextView name, address, status, players, ping;
         ImageView lock;
-        int defaultStatusColor, onlineColor, offlineColor, accentColor, warnColor;
+        int defaultStatusColor, onlineColor, offlineColor, accentColor, warnColor, idleColor;
 
         VH(View v) {
             super(v);
@@ -168,11 +181,13 @@ public class ServerListAdapter extends RecyclerView.Adapter<ServerListAdapter.VH
             players = v.findViewById(R.id.server_players);
             ping = v.findViewById(R.id.server_ping);
             lock = v.findViewById(R.id.server_password);
+            statusDot = v.findViewById(R.id.status_dot);
             defaultStatusColor = status.getCurrentTextColor();
             onlineColor = v.getContext().getColor(R.color.srv_status_online);
             offlineColor = v.getContext().getColor(R.color.srv_status_offline);
             accentColor = v.getContext().getColor(R.color.srv_accent);
             warnColor = v.getContext().getColor(R.color.srv_status_warn);
+            idleColor = v.getContext().getColor(R.color.ui_text_3);
         }
 
         int pingColor(int ping) {

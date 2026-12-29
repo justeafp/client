@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="#FFFFFF"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M120,760L120,200L480,200L480,760L120,760ZM180,700L420,700L420,260L180,260L180,700ZM540,360L540,300L600,300L600,360L540,360ZM660,360L660,300L720,300L720,360L660,360ZM540,480L540,420L600,420L600,480L540,480ZM660,480L660,420L720,420L720,480L660,480ZM540,600L540,540L600,540L600,600L540,600ZM660,600L660,540L720,540L720,600L660,600ZM300,580L240,520L300,460L360,520L300,580ZM840,760L840,760Z" />
+</vector>

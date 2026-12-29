@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @exrn:id-exeren-core -->
+<resources>
+    <style name="Widget.ExSamp.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
+        <item name="android:thumbTint">@color/ui_switch_thumb</item>
+        <item name="android:trackTint">@color/ui_switch_track</item>
+        <item name="android:showText">false</item>
+    </style>
+
+    <style name="TextAppearance.ExSamp.Eyebrow" parent="TextAppearance.AppCompat.Caption">
+        <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="android:textColor">@color/ui_text_3</item>
+        <item name="android:textSize">@dimen/_8ssp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="TextAppearance.ExSamp.Title" parent="TextAppearance.AppCompat.Headline">
+        <item name="android:fontFamily">@font/montserrat_bold</item>
+        <item name="android:textColor">@color/ui_text</item>
+        <item name="android:textSize">@dimen/_16ssp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.ExSamp.Sub" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:fontFamily">@font/roboto</item>
+        <item name="android:textColor">@color/ui_text_2</item>
+        <item name="android:textSize">@dimen/_9ssp</item>
+    </style>
+
+    <style name="TextAppearance.ExSamp.Body" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:fontFamily">@font/roboto</item>
+        <item name="android:textColor">@color/ui_text_2</item>
+        <item name="android:textSize">@dimen/_9ssp</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+    </style>
+</resources>

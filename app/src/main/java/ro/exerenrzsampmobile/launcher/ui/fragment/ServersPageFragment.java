@@ -9,6 +9,8 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -94,8 +96,12 @@ public class ServersPageFragment extends Fragment {
     private ProgressBar playersProgress;
     private EditText inputNickname, inputPassword;
     private ImageView btnFavorite;
-    private TextView tabAll, tabIndonesia;
+    private TextView tabAll, tabIndonesia, tabFavorite;
+    private EditText serverSearch;
+    private View serverSearchClear;
     private boolean indonesiaMode;
+    private boolean favoriteMode;
+    private String searchQuery = "";
     private final java.util.Set<String> indonesiaAddresses = new java.util.HashSet<>();
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -217,6 +223,30 @@ public class ServersPageFragment extends Fragment {
         inputPassword = v.findViewById(R.id.input_password);
         btnFavorite = v.findViewById(R.id.btn_favorite);
         setupIndonesiaTabs(v);
+        setupSearch(v);
+    }
+
+    private void setupSearch(View v) {
+        serverSearch = v.findViewById(R.id.server_search);
+        serverSearchClear = v.findViewById(R.id.server_search_clear);
+        if (serverSearch != null) {
+            serverSearch.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+                @Override public void afterTextChanged(Editable s) {
+                    searchQuery = s == null ? "" : s.toString().trim().toLowerCase();
+                    if (serverSearchClear != null) {
+                        serverSearchClear.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                    }
+                    if (isAdded() && listAdapter != null) loadServers();
+                }
+            });
+        }
+        if (serverSearchClear != null) {
+            serverSearchClear.setOnClickListener(x -> {
+                if (serverSearch != null) serverSearch.setText("");
+            });
+        }
     }
 
     private void setupIndonesiaTabs(View v) {
@@ -236,20 +266,36 @@ public class ServersPageFragment extends Fragment {
         }
         if (tabAll != null) tabAll.setOnClickListener(x -> selectTab(false));
         if (tabIndonesia != null) tabIndonesia.setOnClickListener(x -> selectTab(true));
+        tabFavorite = v.findViewById(R.id.tab_favorite);
+        if (tabFavorite != null) tabFavorite.setOnClickListener(x -> selectFavoriteTab());
         selectTab(false);
     }
 
     private void selectTab(boolean indonesia) {
         indonesiaMode = indonesia;
-        if (tabAll != null) {
-            tabAll.setTextColor(getResources().getColor(
-                    indonesia ? R.color.srv_text_tertiary : R.color.srv_text_primary));
-        }
-        if (tabIndonesia != null) {
-            tabIndonesia.setTextColor(getResources().getColor(
-                    indonesia ? R.color.srv_text_primary : R.color.srv_text_tertiary));
-        }
+        favoriteMode = false;
+        applyTableChips();
         if (isAdded() && listAdapter != null) loadServers();
+    }
+
+    private void selectFavoriteTab() {
+        indonesiaMode = false;
+        favoriteMode = true;
+        applyTableChips();
+        if (isAdded() && listAdapter != null) loadServers();
+    }
+
+    private void applyTableChips() {
+        TextView[] tabs = {tabAll, tabIndonesia, tabFavorite};
+        boolean[] active = {!indonesiaMode && !favoriteMode, indonesiaMode, favoriteMode};
+        for (int i = 0; i < tabs.length; i++) {
+            TextView tab = tabs[i];
+            if (tab == null) continue;
+            tab.setBackgroundResource(active[i]
+                    ? R.drawable.bg_ui_chip_active : R.drawable.bg_ui_chip_inactive);
+            tab.setTextColor(getResources().getColor(active[i]
+                    ? R.color.ui_accent : R.color.ui_text_2));
+        }
     }
 
     private void setupList(View v) {
@@ -295,6 +341,8 @@ public class ServersPageFragment extends Fragment {
         servers.clear();
         for (ServerManager.ServerEntry e : ServerManager.getSorted(requireContext())) {
             if (indonesiaMode && !indonesiaAddresses.contains(e.address)) continue;
+            if (favoriteMode && !e.favorite) continue;
+            if (!searchQuery.isEmpty() && !matchesQuery(e)) continue;
             servers.add(e);
         }
         listAdapter.setItems(servers);
@@ -317,6 +365,12 @@ public class ServersPageFragment extends Fragment {
             listAdapter.setSelectedId(selected.id);
             if (compactMode && detailVisible() && isAdded()) startPolling();
         }
+    }
+
+    private boolean matchesQuery(ServerManager.ServerEntry e) {
+        if (e.address != null && e.address.toLowerCase().contains(searchQuery)) return true;
+        String label = displayName(e);
+        return label != null && label.toLowerCase().contains(searchQuery);
     }
 
     private void ensureStatusEntries() {

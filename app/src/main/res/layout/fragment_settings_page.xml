@@ -5,14 +5,14 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0B0E">
+    android:background="@color/ui_bg">
 
     <!-- Top Luxury Header Bar -->
     <RelativeLayout
         android:id="@+id/header_bar"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_50sdp"
-        android:background="#0F1118"
+        android:background="@color/ui_surface"
         android:elevation="@dimen/_6sdp"
         android:paddingHorizontal="@dimen/_14sdp">
 
@@ -28,7 +28,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="PENGATURAN"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/ui_text"
                 android:textSize="@dimen/_12ssp"
                 android:textStyle="bold" />
 
@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/montserrat"
                 android:text="ExSAMP Mobile"
-                android:textColor="#D4AF37"
+                android:textColor="@color/ui_accent"
                 android:textSize="@dimen/_7ssp" />
         </LinearLayout>
 
@@ -74,14 +74,14 @@
                 android:layout_marginBottom="@dimen/_5sdp"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="IDENTITAS WARGA"
-                android:textColor="#8E95AA"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_settings_card"
+                android:background="@drawable/bg_ui_panel"
                 android:orientation="vertical"
                 android:padding="@dimen/_10sdp">
 
@@ -92,14 +92,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_8sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- SA-MP Version: dihapus, protokol kini auto-detect -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_8sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Language Dropdown -->
                 <RelativeLayout
@@ -112,7 +112,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -129,7 +129,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="@string/settings_language_title"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -137,7 +137,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="@string/settings_language_subtitle"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -147,7 +147,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        app:boxBackgroundColor="#191C26"
+                        app:boxBackgroundColor="@color/ui_surface_2"
                         app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                         app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                         app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -160,7 +160,7 @@
                             android:fontFamily="@font/montserrat"
                             android:inputType="none"
                             android:padding="@dimen/_6sdp"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_8ssp" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </RelativeLayout>
@@ -169,7 +169,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_8sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Protocol override dropdown (Auto / 0.3.DL-R1 / 0.3.7) -->
                 <RelativeLayout
@@ -181,7 +181,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -198,7 +198,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="@string/settings_protocol_title"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -206,7 +206,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="@string/settings_protocol_subtitle"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -216,7 +216,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        app:boxBackgroundColor="#191C26"
+                        app:boxBackgroundColor="@color/ui_surface_2"
                         app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                         app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                         app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -229,7 +229,7 @@
                             android:fontFamily="@font/montserrat"
                             android:inputType="none"
                             android:padding="@dimen/_6sdp"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_8ssp" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </RelativeLayout>
@@ -262,14 +262,14 @@
                 android:layout_marginBottom="@dimen/_5sdp"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="KENYAMANAN &amp; FITUR GAMEPLAY"
-                android:textColor="#8E95AA"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_settings_card"
+                android:background="@drawable/bg_ui_panel"
                 android:orientation="vertical"
                 android:padding="@dimen/_10sdp">
 
@@ -285,7 +285,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -302,7 +302,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Keyboard Sistem HP"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -310,7 +310,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Gunakan Gboard/keyboard bawaan HP"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -326,7 +326,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_4sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Reduce Motion Switch -->
                 <RelativeLayout
@@ -345,7 +345,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Kurangi animasi"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -353,7 +353,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Nonaktifkan animasi panel dan transisi"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -383,7 +383,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Kirim laporan crash"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -391,7 +391,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Dinonaktifkan secara default. Aktifkan hanya bila ingin membantu perbaikan."
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -421,7 +421,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Discord Rich Presence"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -429,7 +429,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Dinonaktifkan secara default. Tampilkan aktivitas bermain di Discord."
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -450,11 +450,11 @@
                     android:layout_marginBottom="@dimen/_4sdp"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="Pengaturan Discord RPC"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/ui_text"
                     android:textSize="@dimen/_7ssp"
-                    app:backgroundTint="#1D2A3D"
+                    app:backgroundTint="@color/ui_surface_3"
                     app:cornerRadius="@dimen/_8sdp"
-                    app:strokeColor="#2E4A6F"
+                    app:strokeColor="@color/ui_accent_deep"
                     app:strokeWidth="1dp" />
 
                 <!-- Proximity Voice Chat Switch -->
@@ -469,7 +469,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/ic_voice" />
 
@@ -486,7 +486,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Proximity Voice Chat"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -494,7 +494,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Aktifkan suara proximity in-game"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -510,7 +510,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_4sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Display FPS & RAM Switch -->
                 <RelativeLayout
@@ -524,7 +524,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -541,7 +541,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Tampilkan FPS &amp; RAM"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -549,7 +549,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Monitor performa game di pojok layar"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -565,7 +565,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_4sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Preset Grafis -->
                 <LinearLayout
@@ -579,7 +579,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/montserrat_bold"
                         android:text="Preset Grafis"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/ui_text"
                         android:textSize="@dimen/_9ssp" />
 
                     <TextView
@@ -587,7 +587,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/montserrat"
                         android:text="Hemat (30 FPS) / Seimbang (60 FPS) / Kualitas (60 FPS + overlay)"
-                        android:textColor="#7A8196"
+                        android:textColor="@color/ui_text_3"
                         android:textSize="@dimen/_7ssp" />
 
                     <Spinner
@@ -602,7 +602,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_4sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Timestamp Chat Switch -->
                 <RelativeLayout
@@ -616,7 +616,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/ic_info" />
 
@@ -633,7 +633,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Timestamp Pesan Chat"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -641,7 +641,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Tampilkan jam [HH:MM:SS] di setiap pesan"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -657,7 +657,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_4sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Fullscreen Mode Switch -->
                 <RelativeLayout
@@ -671,7 +671,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -689,7 +689,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Mode Layar Penuh"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -697,7 +697,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Sembunyikan notch &amp; navigation bar"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -719,14 +719,14 @@
                 android:layout_marginBottom="@dimen/_5sdp"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="TAMPILAN &amp; CHAT IN-GAME"
-                android:textColor="#8E95AA"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_settings_card"
+                android:background="@drawable/bg_ui_panel"
                 android:orientation="vertical"
                 android:padding="@dimen/_10sdp">
 
@@ -742,7 +742,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/ic_info" />
 
@@ -759,7 +759,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Jumlah Baris Chat"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -767,7 +767,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Rentang baris: 5 - 20"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -789,9 +789,9 @@
                             android:insetRight="0dp"
                             android:insetBottom="0dp"
                             android:text="-"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_12ssp"
-                            app:backgroundTint="#252A3A"
+                            app:backgroundTint="@color/ui_surface_3"
                             app:cornerRadius="@dimen/_6sdp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -803,7 +803,7 @@
                             android:focusable="false"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="5"
-                            android:textColor="#00E5FF"
+                            android:textColor="@color/ui_accent"
                             android:textSize="@dimen/_10ssp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -816,9 +816,9 @@
                             android:insetRight="0dp"
                             android:insetBottom="0dp"
                             android:text="+"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_12ssp"
-                            app:backgroundTint="#252A3A"
+                            app:backgroundTint="@color/ui_surface_3"
                             app:cornerRadius="@dimen/_6sdp" />
                     </LinearLayout>
                 </RelativeLayout>
@@ -827,7 +827,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_6sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Font Size Input -->
                 <RelativeLayout
@@ -841,7 +841,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -858,7 +858,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Ukuran Font Chat"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -866,7 +866,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Standar: 26.0"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -876,7 +876,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        app:boxBackgroundColor="#191C26"
+                        app:boxBackgroundColor="@color/ui_surface_2"
                         app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                         app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                         app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -890,7 +890,7 @@
                             android:gravity="center"
                             android:inputType="numberDecimal"
                             android:singleLine="true"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_8ssp" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </RelativeLayout>
@@ -899,7 +899,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_6sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Chat Position (X & Y) -->
                 <LinearLayout
@@ -918,7 +918,7 @@
                             android:layout_height="@dimen/_24sdp"
                             android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
-                            android:background="@drawable/bg_settings_btn_action"
+                            android:background="@drawable/bg_ui_input"
                             android:padding="@dimen/_5sdp"
                             android:src="@drawable/settings_icon" />
 
@@ -930,7 +930,7 @@
                             android:layout_toEndOf="@id/chatposIcon"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Posisi Chat In-Game (X, Y)"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
                     </RelativeLayout>
 
@@ -947,7 +947,7 @@
                             android:layout_marginEnd="@dimen/_4sdp"
                             android:layout_weight="1"
                             android:hint="Posisi X"
-                            app:boxBackgroundColor="#191C26"
+                            app:boxBackgroundColor="@color/ui_surface_2"
                             app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                             app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                             app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -961,7 +961,7 @@
                                 android:gravity="center"
                                 android:inputType="number"
                                 android:singleLine="true"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/ui_text"
                                 android:textSize="@dimen/_8ssp" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -972,7 +972,7 @@
                             android:layout_marginStart="@dimen/_4sdp"
                             android:layout_weight="1"
                             android:hint="Posisi Y"
-                            app:boxBackgroundColor="#191C26"
+                            app:boxBackgroundColor="@color/ui_surface_2"
                             app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                             app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                             app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -986,7 +986,7 @@
                                 android:gravity="center"
                                 android:inputType="number"
                                 android:singleLine="true"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/ui_text"
                                 android:textSize="@dimen/_8ssp" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
@@ -996,7 +996,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_6sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Chat Size (Lebar & Tinggi) -->
                 <LinearLayout
@@ -1015,7 +1015,7 @@
                             android:layout_height="@dimen/_24sdp"
                             android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
-                            android:background="@drawable/bg_settings_btn_action"
+                            android:background="@drawable/bg_ui_input"
                             android:padding="@dimen/_5sdp"
                             android:src="@drawable/settings_icon" />
 
@@ -1027,7 +1027,7 @@
                             android:layout_toEndOf="@id/chatsizeIcon"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Ukuran Jendela Chat (Lebar, Tinggi)"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
                     </RelativeLayout>
 
@@ -1044,7 +1044,7 @@
                             android:layout_marginEnd="@dimen/_4sdp"
                             android:layout_weight="1"
                             android:hint="Lebar Chat"
-                            app:boxBackgroundColor="#191C26"
+                            app:boxBackgroundColor="@color/ui_surface_2"
                             app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                             app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                             app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -1058,7 +1058,7 @@
                                 android:gravity="center"
                                 android:inputType="number"
                                 android:singleLine="true"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/ui_text"
                                 android:textSize="@dimen/_8ssp" />
                         </com.google.android.material.textfield.TextInputLayout>
 
@@ -1069,7 +1069,7 @@
                             android:layout_marginStart="@dimen/_4sdp"
                             android:layout_weight="1"
                             android:hint="Tinggi Chat"
-                            app:boxBackgroundColor="#191C26"
+                            app:boxBackgroundColor="@color/ui_surface_2"
                             app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                             app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                             app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -1083,7 +1083,7 @@
                                 android:gravity="center"
                                 android:inputType="number"
                                 android:singleLine="true"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/ui_text"
                                 android:textSize="@dimen/_8ssp" />
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
@@ -1093,7 +1093,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_6sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Camera Hip Sensitivity -->
                 <RelativeLayout
@@ -1107,7 +1107,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -1124,7 +1124,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Sensitivitas Kamera Hip"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -1132,7 +1132,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Default: 1.0 (0.1 - 3.0)"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -1142,7 +1142,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        app:boxBackgroundColor="#191C26"
+                        app:boxBackgroundColor="@color/ui_surface_2"
                         app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                         app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                         app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -1156,7 +1156,7 @@
                             android:gravity="center"
                             android:inputType="numberDecimal"
                             android:singleLine="true"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_8ssp" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </RelativeLayout>
@@ -1165,7 +1165,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_6sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Camera Scope Sensitivity -->
                 <RelativeLayout
@@ -1179,7 +1179,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/settings_icon" />
 
@@ -1196,7 +1196,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Sensitivitas Kamera Scope"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -1204,7 +1204,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Sniper scope, default: 1.0"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -1214,7 +1214,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        app:boxBackgroundColor="#191C26"
+                        app:boxBackgroundColor="@color/ui_surface_2"
                         app:boxCornerRadiusBottomEnd="@dimen/_6sdp"
                         app:boxCornerRadiusBottomStart="@dimen/_6sdp"
                         app:boxCornerRadiusTopEnd="@dimen/_6sdp"
@@ -1228,7 +1228,7 @@
                             android:gravity="center"
                             android:inputType="numberDecimal"
                             android:singleLine="true"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_8ssp" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </RelativeLayout>
@@ -1237,7 +1237,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="@dimen/_6sdp"
-                    android:background="#1E2230" />
+                    android:background="@color/ui_line" />
 
                 <!-- Gyro Aim (optional) -->
                 <RelativeLayout
@@ -1257,7 +1257,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Gyro Aim"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -1265,7 +1265,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Miringkan perangkat saat membidik (opsional)"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
 
@@ -1284,7 +1284,7 @@
                     android:layout_marginTop="@dimen/_4sdp"
                     android:fontFamily="@font/montserrat"
                     android:text="💡 Tips: Posisi chat bisa digeser langsung di layar game menggunakan jari dengan perintah /editchat (Interaktif Drag &amp; Drop)!"
-                    android:textColor="#00E5FF"
+                    android:textColor="@color/ui_accent"
                     android:textSize="@dimen/_7ssp" />
             </LinearLayout>
 
@@ -1297,14 +1297,14 @@
                 android:layout_marginBottom="@dimen/_5sdp"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="DATA &amp; PENYIMPANAN GAME"
-                android:textColor="#8E95AA"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_settings_card"
+                android:background="@drawable/bg_ui_panel"
                 android:orientation="vertical"
                 android:padding="@dimen/_10sdp">
 
@@ -1318,7 +1318,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/ic_info" />
 
@@ -1335,7 +1335,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Unduh Data Game Resmi"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -1343,7 +1343,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Server VPS ExSAMP (Langsung pasang tanpa ZArchiver)"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
                 </RelativeLayout>
@@ -1364,11 +1364,11 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/montserrat_bold"
                         android:text="DATA FULL (689 MB)"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/ui_text"
                         android:textSize="@dimen/_7ssp"
-                        app:backgroundTint="#1D2A3D"
+                        app:backgroundTint="@color/ui_surface_3"
                         app:cornerRadius="@dimen/_8sdp"
-                        app:strokeColor="#2E4A6F"
+                        app:strokeColor="@color/ui_accent_deep"
                         app:strokeWidth="1dp" />
 
                     <!-- Button Data Lite (689 MB) -->
@@ -1381,11 +1381,11 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/montserrat_bold"
                         android:text="DATA LITE (689 MB)"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/ui_text"
                         android:textSize="@dimen/_7ssp"
-                        app:backgroundTint="#2D241D"
+                        app:backgroundTint="@color/ui_amber_soft"
                         app:cornerRadius="@dimen/_8sdp"
-                        app:strokeColor="#6F4D2E"
+                        app:strokeColor="@color/ui_amber"
                         app:strokeWidth="1dp" />
                 </LinearLayout>
 
@@ -1397,7 +1397,7 @@
                     android:layout_marginTop="@dimen/_6sdp"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="Impor ulang data dari GTA SA / OBB"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/ui_text"
                     android:textSize="@dimen/_7ssp"
                     app:backgroundTint="@color/srv_accent_dim"
                     app:cornerRadius="@dimen/_8sdp" />
@@ -1412,14 +1412,14 @@
                 android:layout_marginBottom="@dimen/_5sdp"
                 android:fontFamily="@font/montserrat_bold"
                 android:text="PEMULIHAN"
-                android:textColor="#8E95AA"
+                android:textColor="@color/ui_text_2"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_settings_card"
+                android:background="@drawable/bg_ui_panel"
                 android:orientation="vertical"
                 android:padding="@dimen/_10sdp">
 
@@ -1433,7 +1433,7 @@
                         android:layout_height="@dimen/_24sdp"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_settings_btn_action"
+                        android:background="@drawable/bg_ui_input"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/ic_restore" />
 
@@ -1450,7 +1450,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat_bold"
                             android:text="Pulihkan Setelan Bawaan"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/ui_text"
                             android:textSize="@dimen/_9ssp" />
 
                         <TextView
@@ -1458,7 +1458,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/montserrat"
                             android:text="Kembalikan semua nilai ke kondisi awal"
-                            android:textColor="#7A8196"
+                            android:textColor="@color/ui_text_3"
                             android:textSize="@dimen/_7ssp" />
                     </LinearLayout>
                 </RelativeLayout>
@@ -1471,10 +1471,10 @@
                     android:layout_marginTop="@dimen/_10sdp"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="RESET KE PENGATURAN AWAL"
-                    android:textColor="#FF5252"
+                    android:textColor="@color/ui_red"
                     android:textSize="@dimen/_8ssp"
                     app:cornerRadius="@dimen/_8sdp"
-                    app:strokeColor="#FF5252"
+                    app:strokeColor="@color/ui_red"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -1485,10 +1485,10 @@
                     android:layout_marginTop="@dimen/_8sdp"
                     android:fontFamily="@font/montserrat_bold"
                     android:text="HAPUS DATA SAYA"
-                    android:textColor="#FF5252"
+                    android:textColor="@color/ui_red"
                     android:textSize="@dimen/_8ssp"
                     app:cornerRadius="@dimen/_8sdp"
-                    app:strokeColor="#FF5252"
+                    app:strokeColor="@color/ui_red"
                     app:strokeWidth="1dp" />
             </LinearLayout>
 

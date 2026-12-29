@@ -6,6 +6,39 @@ Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning
 (`MAJOR.MINOR.PATCH`, dengan sufiks `-pre` untuk pra-rilis). `versionCode`
 adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 
+## [1.0.13.3-pre] - 2026-12-29
+
+### Diubah
+- **UI modern diterapkan ke produksi** (porting dari `prototype/launcher-modern/`):
+  - Shell `activity_main.xml`: sidebar baru dengan brand, label menu, indikator
+    navigasi bergeser, dan footer status. Sidebar otomatis menjadi rail ikon pada
+    layar `<960dp` (`values/ui_bools.xml`) dan sidebar berlabel pada `>=960dp`
+    (`values-w960dp/`).
+  - Beranda: panel hero gradien, visual pulse animatif (dua ring `ObjectAnimator`,
+    dihentikan saat `onPause`, menghormati preferensi "kurangi animasi"), dan tiga
+    kartu cepat. Kartu "Terakhir dimainkan" membaca server aktif dari `ServerManager`.
+  - Main/Servers: panel master-detail, toolbar pencarian, chip Semua/Indonesia/Favorit,
+    titik status berwarna per server, dan penanda server terpilih. Query UDP nyata,
+    batas `compactMode <600dp`, payload `"status"`, dan `PingGraphView` tidak berubah.
+  - Dukungan: kotak pencarian aktif, chip kategori dinamis dari FAQ aset dan panduan,
+    kartu akordeon baru, serta footer Discord. Seluruh 12 FAQ dan 12 tutorial lama
+    tetap tersedia.
+  - Pengaturan dan layar kelola server di-restyle memakai token `ui_*`; seluruh ID
+    dan logika preferensi dipertahankan.
+
+### Ditambahkan
+- Token UI baru: `values/ui_colors.xml`, `values/ui_dimens.xml`
+  (+`values-w960dp/ui_dimens.xml`), `values/ui_bools.xml`, `values-w960dp/ui_bools.xml`,
+  `values/styles_ui.xml`, `res/color/ui_switch_*`.
+- Drawable `bg_ui_*` (panel, sidebar, pil, chip, badge, stat, input, rail, pulse)
+  dan ikon `ic_ui_*` (navigasi, aksi, status).
+- Ukuran memakai `sdp`/`ssp` plus kualifikasi resource agar tata letak sinkron
+  lintas resolusi.
+
+Status: BUILD-ONLY; 91 unit test lulus, `check_strings.py` 70 kunci,
+`check_jni_symbols.py` 40 simbol. Verifikasi tampilan di perangkat: NO-EVIDENCE
+(`docs/PENDING-EVIDENCE.md` UI-1..UI-4).
+
 ## [1.0.13.2-pre] - 2026-12-29
 
 ### Ditambahkan
