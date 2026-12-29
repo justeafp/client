@@ -11,6 +11,7 @@
 #include "../../Net/CustomModelDownloader.h"
 #include "../../CEF/cef.h"
 #include "../../CEF/OmpCefManager.h"
+#include "../../Deps/Encoding/include/encoding.h"
 
 extern UI* pUI;
 extern NetGame* pNetGame;
@@ -85,6 +86,9 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 
 	m_dlStartDownload = nullptr;
 	m_dlCancelDownloads = nullptr;
+	m_onServerConnected = nullptr;
+	m_onPlayersUpdated = nullptr;
+	m_onServerDisconnected = nullptr;
 
 	if (!sampObj || !uiObj) {
 		spdlog::error("Invalid java objects");
@@ -122,6 +126,9 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 
 	m_dlStartDownload = safeGetMethodID(env, sampClass, "dlStartDownload", "(JLjava/lang/String;IJLjava/lang/String;Ljava/lang/String;)V");
 	m_dlCancelDownloads = safeGetMethodID(env, sampClass, "dlCancelDownloads", "()V");
+	m_onServerConnected = safeGetMethodID(env, sampClass, "onNativeServerConnected", "(Ljava/lang/String;II)V");
+	m_onPlayersUpdated = safeGetMethodID(env, sampClass, "onNativePlayersUpdated", "(II)V");
+	m_onServerDisconnected = safeGetMethodID(env, sampClass, "onNativeServerDisconnected", "()V");
 
 	env->DeleteLocalRef(sampClass);
 	env->DeleteLocalRef(uiClass);
@@ -300,6 +307,38 @@ void Java::dlCancelDownloads()
 		return;
 	}
 	callVoid(env, m_sampActivity, m_dlCancelDownloads, "dlCancelDownloads");
+}
+
+void Java::onServerConnected(const char* hostName, int players, int maxPlayers)
+{
+	JNIEnv* env = getEnv();
+	if (!env) {
+		return;
+	}
+	std::string utf8 = Encoding::cp2utf(hostName ? hostName : "");
+	jstring jName = createJString(env, utf8.c_str());
+	callVoid(env, m_sampActivity, m_onServerConnected, "onNativeServerConnected",
+		jName, (jint) players, (jint) maxPlayers);
+	if (jName) env->DeleteLocalRef(jName);
+}
+
+void Java::onPlayersUpdated(int players, int maxPlayers)
+{
+	JNIEnv* env = getEnv();
+	if (!env) {
+		return;
+	}
+	callVoid(env, m_sampActivity, m_onPlayersUpdated, "onNativePlayersUpdated",
+		(jint) players, (jint) maxPlayers);
+}
+
+void Java::onServerDisconnected()
+{
+	JNIEnv* env = getEnv();
+	if (!env) {
+		return;
+	}
+	callVoid(env, m_sampActivity, m_onServerDisconnected, "onNativeServerDisconnected");
 }
 
 

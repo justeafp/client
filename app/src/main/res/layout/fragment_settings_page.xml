@@ -441,6 +441,22 @@
                         android:layout_centerVertical="true" />
                 </RelativeLayout>
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/discord_rpc_config_button"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/_32sdp"
+                    android:layout_marginStart="@dimen/_2sdp"
+                    android:layout_marginBottom="@dimen/_4sdp"
+                    android:fontFamily="@font/montserrat_bold"
+                    android:text="Pengaturan Discord RPC"
+                    android:textColor="#FFFFFF"
+                    android:textSize="@dimen/_7ssp"
+                    app:backgroundTint="#1D2A3D"
+                    app:cornerRadius="@dimen/_8sdp"
+                    app:strokeColor="#2E4A6F"
+                    app:strokeWidth="1dp" />
+
                 <!-- Proximity Voice Chat Switch -->
                 <RelativeLayout
                     android:layout_width="match_parent"

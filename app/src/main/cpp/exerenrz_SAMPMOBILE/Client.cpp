@@ -326,6 +326,34 @@ void Client::process()
 	if (pNetGame) {
 		pNetGame->Process();
 
+		/* Sinkronkan status Rich Presence Discord dengan koneksi server. */
+		if (g_java) {
+			static bool discordWasConnected = false;
+			static int discordLastPlayers = -1;
+			static int discordPollFrames = 0;
+			bool discordConnected = pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+			if (discordConnected != discordWasConnected) {
+				discordWasConnected = discordConnected;
+				if (discordConnected) {
+					CPlayerPool* pool = pNetGame->GetPlayerPool();
+					discordLastPlayers = pool ? pool->GetTotalPlayers() : 0;
+					g_java->onServerConnected(pNetGame->m_hostName, discordLastPlayers, MAX_PLAYERS);
+				} else {
+					discordLastPlayers = -1;
+					g_java->onServerDisconnected();
+				}
+				discordPollFrames = 0;
+			} else if (discordConnected && ++discordPollFrames >= 300) {
+				discordPollFrames = 0;
+				CPlayerPool* pool = pNetGame->GetPlayerPool();
+				int current = pool ? pool->GetTotalPlayers() : 0;
+				if (current != discordLastPlayers) {
+					discordLastPlayers = current;
+					g_java->onPlayersUpdated(current, MAX_PLAYERS);
+				}
+			}
+		}
+
 		CTextDrawPool* pTextDrawPool = pNetGame->GetTextDrawPool();
 		if (pTextDrawPool) {
 			pTextDrawPool->Draw();

@@ -720,6 +720,9 @@ public class ServersPageFragment extends Fragment {
                     ro.exerenrzsampmobile.game.SAMP.class);
             intent.putExtra("extra_check", "exerenrzsampmobile1337");
             intent.putExtra("offline_mode", false);
+            if (selected != null) {
+                intent.putExtra("discord_server_name", displayName(selected));
+            }
             startActivity(intent);
         } catch (Exception e) {
             e.printStackTrace();

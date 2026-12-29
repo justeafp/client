@@ -14,10 +14,14 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AdapterView;
 import android.widget.Spinner;
+import android.widget.CheckBox;
 import android.widget.CompoundButton;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -33,8 +37,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+import ro.exerenrzsampmobile.launcher.BuildConfig;
 import ro.exerenrzsampmobile.launcher.R;
 import ro.exerenrzsampmobile.launcher.SplashActivity;
+import ro.exerenrzsampmobile.launcher.discord.DiscordLinkClient;
+import ro.exerenrzsampmobile.launcher.discord.DiscordRpcConfig;
+import ro.exerenrzsampmobile.launcher.discord.DiscordRpcController;
+import ro.exerenrzsampmobile.launcher.discord.DiscordSdkBridge;
 import ro.exerenrzsampmobile.launcher.utils.Utils;
 
 @Obfuscate
@@ -42,7 +51,7 @@ public class SettingsPageFragment extends Fragment {
     private MaterialAutoCompleteTextView game_version, language_select, protocol_select;
     private Switch voice, timestamp, fullscreen, displayfps, systemkeyboard, cleo, aml, monet, modloader, modify_files;
     private Switch reduce_motion, crash_report, gyro_aim, discord_rpc;
-    private MaterialButton data_full, data_lite, restore_button;
+    private MaterialButton data_full, data_lite, restore_button, discord_config_button;
     private MaterialButton chat_minus, chat_strings, chat_plus;
     private TextInputEditText chatposx, chatposy, chatsizex, chatsizey, fontsize;
     private TextInputEditText sens_hip, sens_scope;
@@ -144,6 +153,7 @@ public class SettingsPageFragment extends Fragment {
         crash_report = view.findViewById(R.id.crash_report_switch);
         gyro_aim = view.findViewById(R.id.gyro_aim_switch);
         discord_rpc = view.findViewById(R.id.discord_rpc_switch);
+        discord_config_button = view.findViewById(R.id.discord_rpc_config_button);
         mods_layout = view.findViewById(R.id.mods_layout);
         cleo = view.findViewById(R.id.cleo_switch);
         aml = view.findViewById(R.id.aml_switch);
@@ -279,6 +289,9 @@ public class SettingsPageFragment extends Fragment {
         setupSwitchWithWarning(modify_files);
         setupSwitchWithConsent(discord_rpc, "discord_rpc", "Discord Rich Presence",
                 "Aktifkan hanya bila Anda setuju nama server dan status bermain ditampilkan di profil Discord Anda. Tidak ada data lain yang dikirim. Nonaktif secara default.");
+        if (discord_config_button != null) {
+            discord_config_button.setOnClickListener(v -> showDiscordConfigDialog());
+        }
     }
 
     private void setupSwitchWithConsent(CompoundButton switchButton, String key, String title, String message) {
@@ -483,6 +496,181 @@ public class SettingsPageFragment extends Fragment {
 
         editor.apply();
         Utils.saveSettings(getContext());
+        if (key != null && key.startsWith("discord_")) {
+            try {
+                DiscordRpcController.get(requireContext()).onSettingsChanged(requireContext());
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void showDiscordConfigDialog() {
+        Context ctx = requireContext();
+        SharedPreferences prefs = ctx.getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        root.setPadding(pad, pad, pad, pad);
+
+        TextView appIdLabel = new TextView(ctx);
+        appIdLabel.setText("Application ID (17-20 digit, kosong = default build)");
+        root.addView(appIdLabel);
+        EditText appIdInput = new EditText(ctx);
+        appIdInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        String savedAppId = prefs.getString(DiscordRpcConfig.KEY_APP_ID, "");
+        appIdInput.setText(savedAppId == null ? "" : savedAppId);
+        appIdInput.setHint(BuildConfig.DISCORD_APP_ID.isEmpty() ? "Masukkan Application ID" : BuildConfig.DISCORD_APP_ID);
+        root.addView(appIdInput);
+
+        CheckBox buttons = new CheckBox(ctx);
+        buttons.setText("Tampilkan tombol Discord & GitHub");
+        buttons.setChecked(prefs.getBoolean(DiscordRpcConfig.KEY_SHOW_BUTTONS, true));
+        root.addView(buttons);
+        CheckBox party = new CheckBox(ctx);
+        party.setText("Tampilkan jumlah pemain (party)");
+        party.setChecked(prefs.getBoolean(DiscordRpcConfig.KEY_SHOW_PARTY, true));
+        root.addView(party);
+
+        TextView status = new TextView(ctx);
+        StringBuilder info = new StringBuilder();
+        info.append(DiscordSdkBridge.available()
+                ? "Discord Social SDK: aktif (" + DiscordSdkBridge.sdkVersion() + ")"
+                : "Discord Social SDK: belum terpasang / belum siap");
+        String linked = DiscordRpcConfig.linkedUsername(prefs);
+        info.append("\nAkun tertaut: ").append(linked.isEmpty() ? "belum" : linked);
+        status.setText(info.toString());
+        root.addView(status);
+
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
+                .setTitle("Pengaturan Discord RPC")
+                .setView(root)
+                .setPositiveButton("Simpan", null)
+                .setNeutralButton(linked.isEmpty() ? "Hubungkan Discord" : "Putuskan Tautan", null)
+                .setNegativeButton("Tutup", null)
+                .create();
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                String raw = appIdInput.getText().toString().trim();
+                if (!raw.isEmpty() && !DiscordRpcConfig.isValidApplicationId(raw)) {
+                    Toast.makeText(ctx, "Application ID harus 17-20 digit angka", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                SharedPreferences.Editor editor = settings_prefs.edit();
+                if (raw.isEmpty()) {
+                    editor.remove(DiscordRpcConfig.KEY_APP_ID);
+                } else {
+                    editor.putString(DiscordRpcConfig.KEY_APP_ID, raw);
+                }
+                editor.putBoolean(DiscordRpcConfig.KEY_SHOW_BUTTONS, buttons.isChecked());
+                editor.putBoolean(DiscordRpcConfig.KEY_SHOW_PARTY, party.isChecked());
+                editor.apply();
+                Utils.saveSettings(ctx);
+                DiscordRpcController.get(ctx).onSettingsChanged(ctx);
+                dialog.dismiss();
+            });
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                if (DiscordRpcConfig.isLinked(prefs)) {
+                    unlinkDiscordAccount(dialog, status, ctx);
+                } else {
+                    startDiscordLink(dialog, status, ctx);
+                }
+            });
+        });
+        dialog.show();
+    }
+
+    private void ui(Runnable action) {
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(action);
+        }
+    }
+
+    private void startDiscordLink(AlertDialog configDialog, TextView status, Context ctx) {
+        if (BuildConfig.DISCORD_LINK_KEY.isEmpty()) {
+            status.setText("Link API belum dikonfigurasi (DISCORD_LINK_KEY)");
+            return;
+        }
+        status.setText("Meminta kode tautan...");
+        final String base = BuildConfig.DISCORD_LINK_BASE_URL;
+        final String key = BuildConfig.DISCORD_LINK_KEY;
+        new Thread(() -> {
+            try {
+                final DiscordLinkClient.StartResult start = DiscordLinkClient.start(base, key);
+                ui(() -> {
+                    if (!isAdded()) return;
+                    status.setText("Kode: " + start.code + " (berlaku " + start.expiresInSeconds + " detik)");
+                    new AlertDialog.Builder(ctx)
+                            .setTitle("Tautkan Akun Discord")
+                            .setMessage("Buka Discord lalu jalankan perintah:\n\n" + start.command
+                                    + "\n\nAtau buka tautan: https://discord.com/channels/@me (kirim perintah di channel bot).")
+                            .setPositiveButton("Salin Perintah", (d, w) -> {
+                                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                                        ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+                                if (cm != null) {
+                                    cm.setPrimaryClip(android.content.ClipData.newPlainText("discord-link", start.command));
+                                }
+                                Toast.makeText(ctx, "Perintah disalin", Toast.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton("Batal", null)
+                            .show();
+                    pollDiscordLink(base, key, start, status, ctx);
+                });
+            } catch (Exception e) {
+                ui(() -> status.setText("Gagal meminta kode: " + e.getMessage()));
+            }
+        }, "exsamp-discord-link").start();
+    }
+
+    private void pollDiscordLink(String base, String key, DiscordLinkClient.StartResult start,
+                                 TextView status, Context ctx) {
+        new Thread(() -> {
+            long deadline = System.currentTimeMillis() + start.expiresInSeconds * 1000L;
+            while (System.currentTimeMillis() < deadline) {
+                try {
+                    Thread.sleep(2000L);
+                    DiscordLinkClient.StatusResult result = DiscordLinkClient.status(base, key, start.pollToken);
+                    if ("linked".equalsIgnoreCase(result.status)) {
+                        DiscordRpcConfig.saveLink(settings_prefs, result.userId, result.username, result.sessionToken);
+                        ui(() -> {
+                            status.setText("Akun tertaut: " + result.username);
+                            Toast.makeText(ctx, "Akun Discord tertaut: " + result.username, Toast.LENGTH_LONG).show();
+                        });
+                        return;
+                    }
+                    if ("expired".equalsIgnoreCase(result.status)) {
+                        ui(() -> status.setText("Kode tautan kedaluwarsa"));
+                        return;
+                    }
+                } catch (InterruptedException e) {
+                    return;
+                } catch (Exception e) {
+                    ui(() -> status.setText("Status tautan: " + e.getMessage()));
+                }
+            }
+            ui(() -> status.setText("Waktu tautan habis"));
+        }, "exsamp-discord-link-poll").start();
+    }
+
+    private void unlinkDiscordAccount(AlertDialog configDialog, TextView status, Context ctx) {
+        final String base = BuildConfig.DISCORD_LINK_BASE_URL;
+        final String key = BuildConfig.DISCORD_LINK_KEY;
+        final String token = DiscordRpcConfig.linkedToken(settings_prefs);
+        new Thread(() -> {
+            try {
+                if (!key.isEmpty() && !base.isEmpty() && !token.isEmpty()) {
+                    DiscordLinkClient.unlink(base, key, token);
+                }
+            } catch (Exception ignored) {
+            }
+            DiscordRpcConfig.clearLink(settings_prefs);
+            ui(() -> {
+                status.setText("Akun tertaut: belum");
+                if (configDialog.isShowing()) {
+                    configDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setText("Hubungkan Discord");
+                }
+                Toast.makeText(ctx, "Tautan akun Discord diputuskan", Toast.LENGTH_SHORT).show();
+            });
+        }, "exsamp-discord-unlink").start();
     }
 
     private void showAlertDialog(String message, DialogInterface.OnClickListener positiveListener, DialogInterface.OnClickListener negativeListener) {

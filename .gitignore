@@ -21,6 +21,9 @@ app/build/
 **/build/
 node_modules/
 discord-bot/node_modules/
+discord-bot/data/links.json
+app/libs/discord_partner_sdk.aar
+app/libs/discord_sdk/
 
 # Local references and generated artifacts
 /ref/

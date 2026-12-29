@@ -84,6 +84,18 @@ if (PERF_LOG)
     target_compile_definitions(${PROJECT_NAME} PRIVATE EXRN_PERF_LOG=1)
 endif()
 
+# Discord Social SDK (proprietary, tidak di-commit). Aktifkan bila header & library
+# tersedia di app/libs/discord_sdk/include/discordpp.h dan app/libs/discord_sdk/<ABI>/libdiscord_partner_sdk.so.
+set(EXSAMP_DISCORD_SDK_DIR "${CMAKE_SOURCE_DIR}/../../../libs/discord_sdk" CACHE PATH "Optional Discord Social SDK C++ package")
+if (EXISTS "${EXSAMP_DISCORD_SDK_DIR}/include/discordpp.h")
+    target_include_directories(${PROJECT_NAME} PRIVATE "${EXSAMP_DISCORD_SDK_DIR}/include")
+    target_compile_definitions(${PROJECT_NAME} PRIVATE EXSAMP_HAS_DISCORD_SDK=1)
+    target_link_libraries(${PROJECT_NAME} PRIVATE "${EXSAMP_DISCORD_SDK_DIR}/${ANDROID_ABI}/libdiscord_partner_sdk.so")
+    message(STATUS "Discord Social SDK enabled from ${EXSAMP_DISCORD_SDK_DIR}")
+else()
+    message(STATUS "Discord Social SDK not found; Discord bridge built as no-op stub")
+endif()
+
 add_subdirectory(Memory)
 add_subdirectory(Deps)
 add_subdirectory(GameSA)

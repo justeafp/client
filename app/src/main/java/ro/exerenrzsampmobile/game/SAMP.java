@@ -32,6 +32,7 @@ import java.io.File;
 import java.util.Objects;
 
 import ro.exerenrzsampmobile.game.ui.UI;
+import ro.exerenrzsampmobile.launcher.discord.DiscordRpcController;
 import ro.exerenrzsampmobile.launcher.utils.CustomModelDownloader;
 import ro.exerenrzsampmobile.launcher.utils.SignatureChecker;
 
@@ -94,6 +95,19 @@ public class SAMP extends GTASA implements SensorEventListener {
             mModelDownloader = null;
         }
         mModelDownloadJobId = -1;
+    }
+
+    /* Callback dari native (Java.cpp) untuk status Rich Presence Discord. */
+    public void onNativeServerConnected(String serverName, int players, int maxPlayers) {
+        DiscordRpcController.get(this).onServerConnected(serverName, players, maxPlayers);
+    }
+
+    public void onNativePlayersUpdated(int players, int maxPlayers) {
+        DiscordRpcController.get(this).onPlayersUpdated(players, maxPlayers);
+    }
+
+    public void onNativeServerDisconnected() {
+        DiscordRpcController.get(this).onServerDisconnected();
     }
 
     private void loadLibraries() {
@@ -255,6 +269,20 @@ public class SAMP extends GTASA implements SensorEventListener {
             initializeSAMP(ui, gameDir, isOffline);
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, Objects.requireNonNull(e.getMessage()));
+        }
+
+        try {
+            if (isOffline) {
+                DiscordRpcController.get(this).attachLauncher(this);
+            } else {
+                String serverName = getIntent().getStringExtra("discord_server_name");
+                boolean protocolDl = getSharedPreferences("samp_server", Context.MODE_PRIVATE)
+                        .getBoolean("protocol_dl", false);
+                String sammpVersion = protocolDl ? "0.3.DL" : "0.3.7";
+                DiscordRpcController.get(this).onGameStarted(this, serverName, sammpVersion);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Discord presence init dilewati: " + t.getClass().getSimpleName());
         }
 
         // fullscreen
@@ -648,6 +676,10 @@ public class SAMP extends GTASA implements SensorEventListener {
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        try {
+            DiscordRpcController.get(this).onGameStopped();
+        } catch (Throwable ignored) {
+        }
         if (ui != null) {
             ui.destroyCEF();
         }

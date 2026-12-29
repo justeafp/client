@@ -46,6 +46,15 @@ android {
         def dataDownloadEnabled = (project.findProperty("DATA_DOWNLOAD_ENABLED") ?: "false").toString().toBoolean()
         buildConfigField "boolean", "DATA_DOWNLOAD_ENABLED", dataDownloadEnabled.toString()
 
+        /* Discord Rich Presence: Application ID default (boleh dioverride pengguna
+         * di Pengaturan) dan endpoint auth bot untuk menautkan akun Discord. */
+        def discordAppId = (project.findProperty("DISCORD_APP_ID") ?: "").toString().trim()
+        def discordLinkBaseUrl = (project.findProperty("DISCORD_LINK_BASE_URL") ?: "http://43.173.15.219").toString().trim()
+        def discordLinkKey = (project.findProperty("DISCORD_LINK_KEY") ?: "").toString().trim()
+        buildConfigField "String", "DISCORD_APP_ID", "\"${discordAppId.replace('\\', '\\\\').replace('\"', '\\\"')}\""
+        buildConfigField "String", "DISCORD_LINK_BASE_URL", "\"${discordLinkBaseUrl.replace('\\', '\\\\').replace('\"', '\\\"')}\""
+        buildConfigField "String", "DISCORD_LINK_KEY", "\"${discordLinkKey.replace('\\', '\\\\').replace('\"', '\\\"')}\""
+
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         ndkVersion "25.1.8937393"
@@ -156,6 +165,12 @@ dependencies {
     implementation(libs.easypermissions)
     implementation(libs.prdownloader)
     implementation(libs.okhttp)
+
+    /* AAR Discord Social SDK bersifat proprietary dan tidak di-commit.
+     * Letakkan di app/libs/discord_partner_sdk.aar untuk mengaktifkan. */
+    if (file("libs/discord_partner_sdk.aar").exists()) {
+        implementation files("libs/discord_partner_sdk.aar")
+    }
 
     testImplementation(libs.junit)
     testImplementation 'org.json:json:20240303'

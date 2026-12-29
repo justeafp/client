@@ -197,6 +197,16 @@ public class MainActivity extends AppCompatActivity implements MaxAdListener, Ma
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        try {
+            ro.exerenrzsampmobile.launcher.discord.DiscordRpcController.get(this).attachLauncher(this);
+        } catch (Throwable t) {
+            Log.w("MainActivity", "Discord presence dilewati: " + t.getClass().getSimpleName());
+        }
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {

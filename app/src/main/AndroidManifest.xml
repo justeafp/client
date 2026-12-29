@@ -110,9 +110,13 @@
 
     </application>
 
-    <!-- Android 11+: hanya paket GTA SA yang boleh dilihat (tanpa QUERY_ALL_PACKAGES). -->
+    <!-- Android 11+: hanya paket GTA SA dan Discord (Social SDK RPC) yang boleh dilihat. -->
     <queries>
         <package android:name="com.rockstargames.gtasa" />
+        <package android:name="com.discord" />
+        <intent>
+            <action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />
+        </intent>
     </queries>
 
 </manifest>

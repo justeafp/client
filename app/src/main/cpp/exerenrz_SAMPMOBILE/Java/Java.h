@@ -30,6 +30,10 @@ public:
 	void dlStartDownload(long long jobId, const char* host, int port, unsigned int crc, const char* ext, const char* url);
 	void dlCancelDownloads();
 
+	void onServerConnected(const char* hostName, int players, int maxPlayers);
+	void onPlayersUpdated(int players, int maxPlayers);
+	void onServerDisconnected();
+
 	jobject sampActivity() { return m_sampActivity; }
 	jobject uiActivity() { return m_uiActivity; }
 
@@ -53,6 +57,10 @@ private:
 
 	jmethodID m_dlStartDownload;
 	jmethodID m_dlCancelDownloads;
+
+	jmethodID m_onServerConnected;
+	jmethodID m_onPlayersUpdated;
+	jmethodID m_onServerDisconnected;
 };
 
 extern Java* g_java;
