@@ -4,7 +4,7 @@ Gabungan: `QA-MATRIX.md`, `TEST-CHECKLIST.md`.
 
 Status konservatif: "TERVERIFIKASI KOMPILASI" = lolos build/test, belum diuji perangkat. Isi kolom bukti saat uji nyata.
 
-> **Status perangkat:** `adb devices` kosong → semua item perangkat **MENUNGGU PERANGKAT**. Status fitur hanya TERKOMPILASI + UNIT TEST (86 test).
+> **Status perangkat:** `adb devices` kosong → semua item perangkat **MENUNGGU PERANGKAT**. Status fitur hanya TERKOMPILASI + UNIT TEST (91 test).
 
 > **Protokol CEF:** dua jalur — **CEF kustom ExSAMP (0xFA over RakNet)** untuk D1-D6 dan **omp-cef lintas platform (UDP+KCP+libsodium + `.pak` OCEF2)** untuk D7-D12. Detail: `docs/DEVELOPMENT.md` bagian CEF.
 

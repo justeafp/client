@@ -5,7 +5,7 @@ Terdiri dari launcher Java dan client native C++ yang meng-hook `libGTASA.so`.
 
 - Package: `ren.exsamp.id`
 - ABI: `armeabi-v7a`, `arm64-v8a`
-- Versi kerja: `1.0.9-pre` (release debug terakhir: `v1.0.8-pre`)
+- Versi kerja: `1.0.13.3-pre` (release debug terakhir: `v1.0.13.3-pre`)
 - Asal-usul dan lisensi upstream belum terverifikasi; lihat `docs/PROJECT.md`.
   Lisensi proyek menunggu keputusan pemilik.
 
