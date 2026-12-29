@@ -14,6 +14,9 @@ Catatan ini mencatat klaim yang belum bisa diverifikasi. Status yang dipakai:
 | 2E-1 | Slot, registrasi, dan verifikasi CdSize/imgId tercatat di log | BUILD-ONLY | Log sudah ada di `DlModelRegistrar.cpp`; belum dilihat di perangkat | Logcat `0.3.DL M3` dari sesi nyata |
 | 5A-1 | Opcode 0xDC | NO-EVIDENCE | Tidak ada bukti protokol | Capture paket dari server nyata |
 | BP-1 | Block punch | NO-EVIDENCE | Sengaja dinonaktifkan sampai dikerjakan ulang oleh pihak lain | Skrip dan spesifikasi dari pemilik |
+| DRPC-1 | Rich Presence Discord (Application ID, details/state, party, tombol) tampil di profil Discord | BUILD-ONLY | Kompilasi debug + unit test lulus; AAR/header SDK proprietary belum tersedia dan belum ada uji perangkat | AAR `discord_partner_sdk.aar` + header/lib C++ SDK di `app/libs`, Application ID nyata, lalu uji di HP dengan Discord terpasang |
+| DRPC-2 | Compile path C++ SDK (`EXSAMP_HAS_DISCORD_SDK`) | NO-EVIDENCE | Belum pernah dikompilasi karena header SDK tidak ada di workspace; hanya stub no-op yang terverifikasi build | Header `discordpp.h` + `libdiscord_partner_sdk.so` per ABI dari Developer Portal |
+| DRPC-3 | Auth akun Discord via bot (`/link`, `/link/start`, `/link/status`, `/link/unlink`) | UNIT-TESTED | Logika service diuji lewat Node ad-hoc; belum diuji terhadap bot Discord nyata/HP | Token bot, `LAUNCHER_API_KEY`, server HTTP bot aktif, lalu uji tautan dari menu Pengaturan |
 
 Catatan:
 - Tidak ada hasil uji perangkat yang diklaim dalam dokumen ini.

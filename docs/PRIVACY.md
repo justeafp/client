@@ -44,8 +44,16 @@ Crash report **tidak** dikirim sebelum persetujuan.
 Bila pengguna menyalakan **"Discord Rich Presence"** dan menyetujui dialog,
 ExSAMP mengirim ke Discord:
 - Nama server (sanitized).
-- Status bermain / di launcher.
-- Versi SA-MP.
+- Status bermain / menghubungkan / di launcher.
+- Versi SA-MP dan waktu mulai sesi.
+- Jumlah pemain dan kapasitas server (party).
+- Label dan URL tombol Discord/GitHub.
+- Application ID yang diisi pengguna (bila diisi manual).
+
+Bila pengguna memilih **Hubungkan Discord** (opsional), launcher memanggil
+server bot ExSAMP dengan kunci klien untuk membuat kode tautan; akun Discord
+ditautkan lewat perintah `/link <kode>`. Session token tautan disimpan lokal.
+Token bot Discord tidak pernah dikirim ke APK.
 
 **Tidak** dikirim: nickname, IP, port, password, log, data perangkat.
 

@@ -5,6 +5,7 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const config = require('./config');
+const linkService = require('./services/linkService');
 
 // Inisialisasi Discord Client
 const client = new Client({
@@ -77,6 +78,41 @@ client.on('interactionCreate', async interaction => {
 if (config.enableHttpServer) {
     const app = express();
     app.use(cors());
+    app.use(express.json({ limit: '16kb' }));
+
+    const checkLauncherKey = (req, res) => {
+        if (!config.launcherApiKey) {
+            res.status(503).json({ error: 'Link API belum dikonfigurasi (LAUNCHER_API_KEY)' });
+            return false;
+        }
+        if (req.get('X-Launcher-Key') !== config.launcherApiKey) {
+            res.status(401).json({ error: 'Unauthorized' });
+            return false;
+        }
+        return true;
+    };
+
+    // Auth akun Discord lewat bot: mulai tautan, cek status, dan putuskan tautan.
+    app.post('/link/start', (req, res) => {
+        if (!checkLauncherKey(req, res)) return;
+        res.json(linkService.start());
+    });
+
+    app.get('/link/status', (req, res) => {
+        if (!checkLauncherKey(req, res)) return;
+        const token = String(req.query.token || '');
+        if (!token) {
+            res.status(400).json({ error: 'token wajib diisi' });
+            return;
+        }
+        res.json(linkService.status(token));
+    });
+
+    app.post('/link/unlink', (req, res) => {
+        if (!checkLauncherKey(req, res)) return;
+        const removed = linkService.unlink(req.body && req.body.sessionToken);
+        res.json({ ok: removed });
+    });
 
     // Layani file statis (previews.json, hosted.json, dll) langsung dari dataDir
     app.use(express.static(config.dataDir));

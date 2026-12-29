@@ -6,6 +6,29 @@ Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning
 (`MAJOR.MINOR.PATCH`, dengan sufiks `-pre` untuk pra-rilis). `versionCode`
 adalah bilangan bulat yang selalu naik untuk setiap unggahan APK.
 
+## [1.0.13.2-pre] - 2026-12-29
+
+### Ditambahkan
+- **Discord Rich Presence (opt-in, default MATI)**: sub-fase baru Phase 2.
+  - Konfigurasi Application ID default build (`-PDISCORD_APP_ID`) atau diisi
+    pengguna di Pengaturan (validasi 17-20 digit).
+  - Activity lengkap: details/state, aset `exsamp_logo`/`samp_play`/
+    `samp_launcher`, timestamp mulai, party jumlah pemain, tombol Discord dan
+    GitHub, status display type.
+  - Siklus hidup otomatis: launcher -> menghubungkan server -> bermain;
+    jumlah pemain diperbarui dari native; presence dibersihkan saat keluar game.
+  - Bridge native JNI opsional (`DiscordSdkBridge.cpp`): menjadi stub no-op bila
+    AAR/header Discord Social SDK proprietary belum dipasang.
+  - Auth akun Discord lewat bot: slash command `/link`, endpoint
+    `/link/start`, `/link/status`, `/link/unlink` dengan header
+    `X-Launcher-Key`; token bot tetap hanya di server.
+  - Panduan Developer Portal dan build: `docs/DISCORD-RPC-SETUP.md`.
+- Unit test `DiscordActivityBuilderTest` dan manifest `<queries>` untuk
+  `com.discord` / `com.discord.socialsdk.rpc.IDiscordRpcService`.
+
+Status: BUILD-ONLY (stub SDK) + UNIT-TESTED; jalur C++ SDK dan tampilan di
+perangkat: NO-EVIDENCE (`docs/PENDING-EVIDENCE.md` DRPC-1..3).
+
 ## [1.0.12-beta] - 2026-12-28
 
 ### Diperbaiki

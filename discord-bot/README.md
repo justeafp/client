@@ -19,6 +19,7 @@ Melalui bot ini, Admin / Staf dapat mengelola:
 | `/server-set` | Mengubah IP & Port SA-MP Server yang dibaca Launcher | Admin / Staff |
 | `/server-status` | Cek status realtime server SA-MP (Pemain, Ping, Gamemode) | Semua Pengguna |
 | `/launcher-info` | Melihat informasi sinkronisasi bot dengan launcher | Semua Pengguna |
+| `/link` | Menautkan akun Discord dengan launcher memakai kode dari menu Pengaturan Discord RPC | Semua Pengguna |
 
 ---
 
@@ -63,7 +64,16 @@ HTTP_PORT=3000
 # Default SA-MP Server
 DEFAULT_SERVER_IP=45.127.32.249
 DEFAULT_SERVER_PORT=7777
+
+# Auth akun Discord launcher (harus sama dengan DISCORD_LINK_KEY saat build APK)
+LAUNCHER_API_KEY=MASUKKAN_KUNCI_ACAK_PANJANG
+LINK_PENDING_TTL_SECONDS=300
+LINK_SESSION_TTL_SECONDS=2592000
 ```
+
+Endpoint HTTP auth akun (wajib header `X-Launcher-Key`): `POST /link/start`,
+`GET /link/status?token=...`, `POST /link/unlink`. Panduan lengkap ada di
+`docs/DISCORD-RPC-SETUP.md`.
 
 ---
 

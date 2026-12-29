@@ -242,18 +242,18 @@ Akses OBB Android 11-14: BELUM DIUJI (fallback: salin ke Downloads + picker). Lo
 - Artwork 0.3.DL: URL dari server (RPC `ModelUrl`), `CustomModelDownloader` terima `http(s)` (`CustomModelDownloader.java:119`); cleartext dibatasi config; CRC32 wajib. Domain artwork beda harus ditambah manual.
 - Perubahan: manifest `usesCleartextTraffic` diganti `networkSecurityConfig`; StrictMode cleartext di debug; release `permitAll`.
 
-## 6. Discord Rich Presence — GO (bertahap, opt-in, MATI default)
+## 6. Discord Rich Presence — GO (opt-in, MATI default)
 
-Discord Social SDK Android 7.0+ (API 24+) GA, C++20. Rich Presence tanpa account linking bila app Discord terpasang.
+Discord Social SDK Android 7.0+ (API 24+) GA, C++20. Rich Presence langsung (tanpa auth) didukung di Android sejak Social SDK 1.10+ selama aplikasi Discord terpasang dan sudah login.
 
-Fase 1 (selesai): toggle `discord_rpc` default `false` + dialog persetujuan; `DiscordPresenceFormatter` (tanpa nickname/IP/port/password); unit test.
+Fase 1 (selesai): toggle `discord_rpc` default `false` + dialog persetujuan; `DiscordPresenceFormatter`; unit test.
 
-Fase 2 (belum): butuh akun developer + Application ID. Langkah:
-1. Buat app di `discord.com/developers/applications`, aktifkan Social SDK, catat Application ID.
-2. Binary: `app/src/main/cpp/discord-sdk/` (header) + `app/libs/discord-sdk.aar` atau `jniLibs/<abi>/libdiscord_sdk.so`.
-3. CMake: `target_link_libraries(${PROJECT_NAME} discord_sdk)`.
-4. Native `Discord/DiscordRpc.cpp`: baca `discord_rpc` dari `settings.json`, `discordpp::Client`+`Activity`, format dari `DiscordPresenceFormatter` via JNI, aktif hanya bila `true`.
-5. Deep link (opsional): `<data android:scheme="discord-<APP_ID>"/>`.
-6. Privacy: default `false`, jangan kirim data sensitif, update `PRIVACY.md`.
+Fase 2 (selesai, BUILD-ONLY + UNIT-TESTED):
+1. Konfigurasi `DiscordRpcConfig`: Application ID default build (`-PDISCORD_APP_ID`) atau diisi pengguna (17-20 digit), opsi tombol dan party.
+2. Model murni: `PresenceSnapshot`, `DiscordActivity`, `DiscordActivityBuilder` (details, state, assets, timestamp, party, tombol Discord/GitHub, status display type). Tidak ada nickname/IP/port/password.
+3. `DiscordSdkBridge` (reflection + JNI `DiscordSdkBridge.cpp` stub/SDK opsional) dan `DiscordRpcController` (worker thread + ticker 1 dtk). Bila AAR/header SDK tidak ada, bridge menjadi no-op dan build tetap jalan.
+4. Siklus hidup: `MainActivity.onResume` -> launcher; `SAMP.onCreate` -> menghubungkan; `Client.cpp` poll state koneksi + jumlah pemain tiap 300 frame -> `SAMP.onNativeServerConnected/onNativePlayersUpdated/onNativeServerDisconnected`; `SAMP.onDestroy` -> clear.
+5. Auth akun (opsional): `DiscordLinkClient` + endpoint bot `/link/start`, `/link/status`, `/link/unlink` dan slash command `/link`; token bot hanya di server, APK memakai `X-Launcher-Key`.
+6. SDK proprietary: AAR di `app/libs/discord_partner_sdk.aar`, header`app/libs/discord_sdk/include/discordpp.h`, lib native per ABI; semuanya gitignored. Panduan lengkap: `docs/DISCORD-RPC-SETUP.md`.
 
-Privasi: dikirim = nama server (sanitized), mode, versi SA-MP, timestamp mulai. TIDAK dikirim = nickname, IP, port, password, log, data perangkat.
+Privasi: dikirim = nama server (sanitized), mode, versi SA-MP, timestamp mulai, jumlah/maks pemain, label+URL tombol. TIDAK dikirim = nickname, IP, port, password, log, data perangkat.
